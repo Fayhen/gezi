@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import TianCellPreview from '../../ui/TianCellPreview';
+
+const CELL_MM = 16;
+---
+
+<Base
+  lang="en"
+  title="Gézi 格子 — free Chinese writing paper"
+  description="Free, open source generator of Chinese writing paper with exact millimetre measurements."
+>
+  <main>
+    <h1>Gézi <span lang="zh-Hans">格子</span></h1>
+    <p>A {CELL_MM} mm <span lang="zh-Hans">田字格</span> cell, laid out in millimetres by the core and drawn as SVG.</p>
+    <figure>
+      <TianCellPreview client:load cell={CELL_MM} label={`${CELL_MM} mm 田字格 cell with dashed guides`} />
+    </figure>
+  </main>
+</Base>
+
+<style>
+  main {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: var(--gz-space-12) var(--gz-space-6);
+  }
+
+  h1 {
+    font-size: var(--gz-text-3xl);
+    line-height: var(--gz-leading-3xl);
+    font-weight: var(--gz-weight-semibold);
+  }
+
+  h1 span {
+    font-family: var(--gz-font-kai);
+  }
+
+  figure {
+    display: inline-block;
+    margin: var(--gz-space-6) 0 0;
+    padding: var(--gz-space-4);
+    background: var(--gz-paper);
+    border-radius: var(--gz-radius-xs);
+    box-shadow: var(--gz-shadow-sheet);
+  }
+</style>

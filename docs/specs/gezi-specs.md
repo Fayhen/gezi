@@ -64,6 +64,7 @@ O mesmo `src/core` roda no navegador e no build. Por isso o PDF pronto de cada p
 | Site e páginas | Astro (saída estática) | Páginas por modelo pré-renderizadas para SEO, rotas por idioma e [ação oficial de deploy no GitHub Pages](https://docs.astro.build/en/guides/deploy/github) |
 | Editor interativo | Uma ilha Preact + `@preact/signals` | Poucos KB, estado reativo simples, padrões de React que o Claude Code domina |
 | Linguagem | TypeScript em modo `strict` | Tipos da configuração e da cena são o contrato entre módulos |
+| Checagem de tipos | `@astrojs/check` (MIT) + `@types/node` (MIT) | `astro check` cobre `.astro` e `.ts`; fixa o TypeScript em 6.x enquanto não suportar o 7 |
 | Validação | Zod | Um schema só para URL, UI, presets e testes |
 | PDF | [`@cantoo/pdf-lib`](https://unpkg.com/@cantoo/pdf-lib@2.7.1/README.md) + `@pdf-lib/fontkit` | O pdf-lib original está parado; o fork da Cantoo é mantido. Fontkit embute só os glifos usados (essencial para fontes chinesas) |
 | Pinyin (fase 2) | [`pinyin-pro`](https://unpkg.com/pinyin-pro@3.27.0/README.md) (MIT) | Converte Hanzi em pinyin com tons e trata palavras com mais de uma leitura |
