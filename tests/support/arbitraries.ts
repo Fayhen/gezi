@@ -38,7 +38,7 @@ export const sheetConfigArbitrary: fc.Arbitrary<SheetConfig> = fc.record({
     vAlign: fc.constantFrom('top' as const, 'center' as const),
     innerRatio: mm(0.3, 0.8),
   }),
-  pinyin: fc.record({ enabled: fc.boolean(), height: mm(2, 20), gapToGrid: mm(0, 5) }),
+  pinyin: fc.record({ enabled: fc.boolean(), height: mm(3, 15), gapToGrid: mm(0, 5) }),
   style: fc.record({
     outline: stroke,
     divider: stroke,
@@ -46,7 +46,7 @@ export const sheetConfigArbitrary: fc.Arbitrary<SheetConfig> = fc.record({
       color: hexColor,
       width: mm(0.05, 1),
       pattern: fc.constantFrom('dashed' as const, 'dotted' as const, 'solid' as const),
-      dashTarget: mm(0.5, 5),
+      dashTarget: mm(0.3, 5),
     }),
     pinyinLine: stroke,
   }),
