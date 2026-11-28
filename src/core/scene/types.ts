@@ -16,6 +16,41 @@ export type LineItem = {
 
 export type RectItem = { t: 'rect'; x: Mm; y: Mm; w: Mm; h: Mm; style: StyleKey };
 
-export type Item = LineItem | RectItem;
+export type TextAnchor = 'start' | 'middle' | 'end';
+
+export type TextItem = {
+  t: 'text';
+  x: Mm;
+  y: Mm;
+  text: string;
+  size: Mm;
+  color: string;
+  anchor: TextAnchor;
+  font: 'ui' | 'kai';
+};
+
+export type Item = LineItem | RectItem | TextItem;
 
 export type Page = { width: Mm; height: Mm; items: Item[] };
+
+export type Summary = { cols: number; rows: number; cellsPerPage: number; cell: Mm; pages: number };
+
+export type WarningCode =
+  | 'margin-may-clip'
+  | 'cols-reduced'
+  | 'rows-reduced'
+  | 'grid-does-not-fit'
+  | 'counter-needs-row-gap'
+  | 'counter-every-not-multiple-of-cols'
+  | 'counter-outside-area'
+  | 'ruler-margin-too-small'
+  | 'url-invalid-field'
+  | 'url-unknown-preset';
+
+export type Warning = {
+  code: WarningCode;
+  path?: string;
+  params?: Record<string, number | string>;
+};
+
+export type Scene = { pages: Page[]; summary: Summary; warnings: Warning[] };

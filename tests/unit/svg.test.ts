@@ -29,4 +29,24 @@ describe('renderSvg', () => {
   it('exposes an accessible label', () => {
     expect(svg).toContain('role="img" aria-label="16 mm 田字格 cell"');
   });
+
+  it('leaves text items to a later renderer', () => {
+    const page = {
+      width: 10,
+      height: 10,
+      items: [
+        {
+          t: 'text' as const,
+          x: 5,
+          y: 5,
+          text: '100',
+          size: 1.9,
+          color: '#6B6B6B',
+          anchor: 'end' as const,
+          font: 'ui' as const,
+        },
+      ],
+    };
+    expect(renderSvg(page, styles, { label: 'empty' })).not.toContain('<path');
+  });
 });

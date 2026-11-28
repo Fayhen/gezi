@@ -1,5 +1,5 @@
 import type { Stroke } from '../core/config/types';
-import type { Item, Page, StyleKey } from '../core/scene/types';
+import type { Item, LineItem, Page, RectItem, StyleKey } from '../core/scene/types';
 
 export type SvgStyles = Partial<Record<StyleKey, Stroke>>;
 
@@ -7,20 +7,26 @@ export type SvgOptions = { label: string };
 
 type PathGroup = { style: StyleKey; dash: string | undefined; commands: string[] };
 
-function toPathCommand(item: Item): string {
+type StrokedItem = LineItem | RectItem;
+
+function isStroked(item: Item): item is StrokedItem {
+  return item.t !== 'text';
+}
+
+function toPathCommand(item: StrokedItem): string {
   if (item.t === 'line') {
     return `M${item.x1} ${item.y1}L${item.x2} ${item.y2}`;
   }
   return `M${item.x} ${item.y}h${item.w}v${item.h}h${-item.w}Z`;
 }
 
-function dashOf(item: Item): string | undefined {
+function dashOf(item: StrokedItem): string | undefined {
   return item.t === 'line' && item.dash ? item.dash.join(' ') : undefined;
 }
 
 function groupByStroke(items: Item[]): PathGroup[] {
   const groups = new Map<string, PathGroup>();
-  for (const item of items) {
+  for (const item of items.filter(isStroked)) {
     const dash = dashOf(item);
     const key = `${item.style}|${dash ?? ''}`;
     const group = groups.get(key) ?? { style: item.style, dash, commands: [] };
