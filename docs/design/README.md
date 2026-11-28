@@ -1,49 +1,56 @@
-# Gézi 格子 — pacote de design (direção A, Papelaria)
+# Gézi 格子 — referência de design (direção A, Papelaria)
 
-Arquivos para implementar a interface em Astro + Preact com CSS próprio. As telas estão no canvas "Gézi (格子) — interface", nas páginas "Direção A — telas" e "Sistema — tokens e componentes".
+Exportado do canvas "Gézi (格子) — interface". Esta pasta é **referência**: o Astro não a compila e nada aqui é código de produção. A implementação usa os tokens e componentes próprios em Astro + Preact.
 
-## Arquivos
+## Conteúdo
 
-- `tokens.css`: cores (claro e escuro), tipografia, espaçamento, raios, sombras e medidas fixas. O tema claro fica em `:root`, o escuro em `[data-theme="dark"]` e também segue a preferência do sistema, a menos que `data-theme="light"` esteja definido.
-- `icons/icon-*.svg`: as 7 grades em 24 × 24, traço 1,5 em `currentColor`. São decorativas (`aria-hidden="true"`): o botão que contém o ícone leva o nome, por exemplo `aria-label="田字格 (tiánzìgé)"`.
-  - fang 方格 · tian 田字格 · mi 米字格 · jing 井字格 · hui 回宫格 · mihui 米回格 · sixian 四线三格
-
-## Fontes
-
-- Interface: Source Sans 3. Ela cobre ǎ ǐ ǒ ǔ ǚ do pinyin. Figtree, DM Sans e Instrument Sans não cobrem, e o pinyin sai misturando fontes.
-- Hanzi: LXGW WenKai (OFL), aplicada só a elementos com Hanzi (`--gz-font-kai`). A fonte completa tem vários MB, então gere um subconjunto no build só com os caracteres de cada idioma. O protótipo usa um subconjunto de cerca de 26 KB.
-
-## Folha (estado inicial = PDF de referência)
-
-A4, células de 9 mm, 20 × 21 = 420 quadrados, composição com 田:
-- passo entre linhas de 12,684 mm (espaço de 3,684 mm); primeira linha a 14,267 mm do topo; laterais de 15 mm; base de 20,053 mm;
-- borda de cada fila 0,45 mm, divisórias 0,25 mm em #D23F31, guias 0,2 mm em #E89A92 tracejadas 1 mm / 1 mm, recomeçando em cada célula (o tracejado fica simétrico);
-- contador em #6B6B6B, 1,9 mm de altura, alinhado à direita da grade e 1,94 mm abaixo da fila.
-
-A folha é sempre branca, também no tema escuro.
-
-## Comportamentos novos
-
-- **Réguas da prévia:** só na tela, nunca no PDF. Ficam no grupo de visualização, com um botão "Réguas" (aria-pressed) e a unidade mm ou in. Medem 20 px, a faixa das margens fica em `--gz-ruler-margin` e os limites em `--gz-ruler-line`. Em mm: traço a cada 5, maior a cada 10 e número a cada 20. Em polegadas: traço a cada 1/8 e número a cada polegada. No celular, a opção fica na aba Página.
-- **Contador de quadrados** (Página): liga/desliga, com dois modos em grupo de opção única: "A cada 100 quadrados" (100, 200…) ou "A cada linha" (total acumulado no fim de cada fila: 20, 40, 60…).
-- **Régua de conferência** (Página): é outra coisa. Imprime 100 mm na folha para conferir a escala da impressora.
-
-## Componentes e estados
-
-Todos têm alvo de 44 px e foco de 2 px em `--gz-focus`, afastado 2 px. Estados: padrão, hover, foco, desabilitado, erro e selecionado/ligado, quando se aplicam.
-
-| Componente | Observação |
+| Caminho | O que é |
 |---|---|
-| Botão principal / secundário / discreto | "Baixar PDF" é o único principal na tela. Durante a geração mostra o progresso e Imprimir fica desabilitado |
-| Botão de ícone | sempre com aria-label |
-| Campo com unidade | "mm" sempre visível; erro com borda de 2 px, ícone e texto ligado por aria-describedby; aviso em âmbar |
-| Campo com "auto" | a pílula é um botão aria-pressed de 44 px dentro do campo |
-| Tipo de grade | ícone + Hanzi; selecionado com fundo `--gz-accent-tint` |
-| Atalho de tamanho | pílula aria-pressed (9, 12, 16, 20 mm) |
-| Estilo de linha | miniatura de célula + nome; "Cor livre" abre a escolha de cor |
-| Segmentado | papel, orientação, estilo da guia, mm/in |
-| Interruptor | role="switch" |
-| Caixa de seleção / opção única | campos do cabeçalho / modo do contador |
-| Cabeçalho de seção (sanfona) | quando fechado, mostra um resumo do estado |
-| Miniatura de modelo | aria-pressed no modelo ativo |
-| Mensagens | informação, aviso, erro e sucesso; o status é anunciado com role="status" |
+| `tokens.css` | Variáveis CSS: cores (claro e escuro), tipografia, espaçamento, raios, sombras, medidas fixas. **Fonte da verdade** para cores e medidas. |
+| `screens/*.html` | As telas em HTML estático. Abra `screens/index.html` no navegador. |
+| `icons/icon-*.svg` | As 7 grades: 24 × 24, traço 1,5, `currentColor`, decorativas (`aria-hidden`). |
+| `assets/sheets/*.svg` | Folhas usadas nas telas (prévia, miniaturas, cartões da galeria). |
+| `assets/fonts/` | Subconjunto da LXGW WenKai usado nas telas, com a licença OFL. |
+| `reference/sheetgen.py` | Gerador em Python das folhas de exemplo, com a geometria do PDF de referência. Serve para conferir números, não para usar no app. |
+
+## Telas
+
+| Arquivo | Tela | Largura × altura |
+|---|---|---|
+| 01-editor | Editor desktop, réguas em mm | 1440 × 900 |
+| 02-painel-completo | Painel com todas as seções abertas | 360 × 2640 |
+| 03-editor-escuro | Tema escuro, réguas em polegadas (a folha continua branca) | 1440 × 900 |
+| 04-celular-editor | Celular: prévia, gaveta com abas, Baixar PDF fixo | 390 × 844 |
+| 05-celular-gaveta | Celular: gaveta aberta na aba Página | 390 × 844 |
+| 06-galeria | Galeria de modelos | 1440, rolável |
+| 07-modelo-tianzige-16 | Página de um modelo, para quem chega pela busca | 1440, rolável |
+| 08-estados | Aviso de margem, erro em campo, contador, gerando PDF, link copiado | 1440 × 1240 |
+| 09-tokens / 10-componentes / 11-icones | Sistema | — |
+
+As telas desktop usam `100vh`. Para que fiquem iguais ao canvas, abra com a janela em 1440 × 900.
+
+## Regras que valem para todas as telas
+
+- Cores, tamanhos de texto, espaços, raios e sombras vêm de `tokens.css`. Não crie valores novos sem acrescentá-los ao arquivo.
+- WCAG 2.2 AA: contraste, foco visível (2 px em `--gz-focus`, afastado 2 px), alvos de pelo menos 44 px, rótulo em todo campo, unidade "mm" sempre visível.
+- Fonte da interface: Source Sans 3, que cobre ǎ ǐ ǒ ǔ ǚ do pinyin. No app, instale `@fontsource/source-sans-3` em vez de usar o Google Fonts. Hanzi só em LXGW WenKai (`--gz-font-kai`), com subconjunto gerado no build.
+- A folha é sempre branca, também no tema escuro. Sem anúncios, pop-ups, pedido de e-mail ou marca impressa na folha.
+- **Réguas da prévia:** só na tela, nunca no PDF. Mostrar/ocultar e unidade mm ou in.
+- **Contador de quadrados:** desligado, a cada 100 ou a cada linha (total acumulado no fim da fila).
+- **Régua de conferência:** é outra coisa. Imprime 100 mm na folha para conferir a escala.
+
+## Geometria do PDF de referência (estado inicial)
+
+A4, célula de 9 mm, 20 × 21 = 420 quadrados, composição com 田. A primeira fila começa a 14,267 mm do topo, o passo entre filas é de 12,684 mm (espaço de 3,684 mm), as laterais têm 15 mm e a base 20,053 mm. A borda da fila tem 0,45 mm e as divisórias 0,25 mm, em #D23F31. As guias têm 0,2 mm, em #E89A92, tracejadas 1/1 mm e recomeçando em cada célula. O contador usa #6B6B6B, com 1,9 mm de altura, alinhado à direita da grade e 1,94 mm abaixo da fila.
+
+## Trecho sugerido para o CLAUDE.md do projeto
+
+```md
+## Design
+- A referência visual fica em `design/`. Leia `design/README.md` antes de mexer em qualquer UI.
+- Use só as variáveis de `design/tokens.css`. Copie o arquivo para `src/styles/` e não invente cores ou medidas.
+- Cada tela tem um HTML em `design/screens/`. Implemente com componentes Preact próprios, sem copiar o HTML (ele usa estilos inline só para referência).
+- Ícones das grades: `design/icons/`.
+- Confira cada tela comparando screenshots da implementação e do HTML de referência na mesma viewport (desktop 1440×900, celular 390×844).
+- Não edite `design/`: ela é exportada do canvas de design.
+```

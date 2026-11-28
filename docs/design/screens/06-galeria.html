@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gézi — Modelos de folha</title>
+<!-- Referência visual exportada do canvas Gézi (1440, página rolável). Não é código de produção: use os tokens e implemente com componentes próprios. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+@font-face{font-family:"LXGW WenKai Gezi";src:url(../assets/fonts/lxgw-wenkai-subset.woff2) format("woff2");font-display:swap}
+body{margin:0;background:#EFE9DF}
+a{color:#A8322A}a:hover{color:#842620}
+.kai{font-family:"LXGW WenKai Gezi","Kaiti SC","STKaiti","KaiTi",serif;font-weight:400}
+.gz button,.gz input,.gz textarea{font:inherit;color:inherit}
+.gz :focus-visible{outline:2px solid #B0342A;outline-offset:2px}
+.gz .fld:focus-within{outline:2px solid #B0342A;outline-offset:1px}
+.gz .fld input:focus-visible{outline:none}
+.gz .hov:hover{background:#F3ECE1}
+.gz .btn2:hover{background:#F7F2EA}
+.gz .btn1:hover{background:#B0342A}
+.gz input::placeholder{color:#5E554C;opacity:1}
+.gz .rng{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:pointer}
+.gz .rng::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(#D23F31,#D23F31) 0 0/var(--p,16%) 100% no-repeat,#DCD2C3}
+.gz .rng::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:#FFFFFF;border:2px solid #D23F31;box-shadow:0 1px 3px rgba(58,40,22,.2)}
+.gz .rng::-moz-range-track{height:4px;border-radius:2px;background:#DCD2C3}
+.gz .rng::-moz-range-progress{height:4px;border-radius:2px;background:#D23F31}
+.gz .rng::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#FFFFFF;border:2px solid #D23F31}
+.gz details>summary{list-style:none}.gz details>summary::-webkit-details-marker{display:none}
+
+</style>
+</head>
+<body>
+<div class="gz" style="width: 100%; min-height: 100vh; display: flex; flex-direction: column; background: #EFE9DF; color: #2A2521; font-family: 'Source Sans 3', system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+<header style="flex: none; height: 64px; display: flex; align-items: center; gap: 28px; padding: 0 16px 0 24px; background: #FBF8F3; border-bottom: 1px solid #E3DACB; box-sizing: border-box">
+<a href="#" aria-label="Gézi 格子, início" style="display: flex; align-items: center; gap: 10px; color: #2A2521; text-decoration: none; min-height: 44px"><span style="position: relative; width: 32px; height: 32px; flex: none; display: inline-flex; align-items: center; justify-content: center"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" style="position: absolute; inset: 0"><rect x="0.75" y="0.75" width="30.5" height="30.5" fill="#FFFFFF" stroke="#D23F31" stroke-width="1.5"></rect><path d="M16.0 1.5v29M1.5 16.0h29" fill="none" stroke="#E89A92" stroke-width="1" stroke-dasharray="1.706 1.706"></path></svg><span class="kai" style="position: relative; font-size: 23px; line-height: 1; color: #2A2521">格</span></span><span style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 20px; font-weight: 700; letter-spacing: -0.01em">Gézi</span><span class="kai" style="font-size: 16px; color: #6A6056">格子</span></span></a>
+<nav class="gz-nav" aria-label="Principal" style="display: flex; align-items: center; gap: 4px">
+<a href="#" class="hov" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: #4E463E; text-decoration: none; font-weight: 500; border-radius: 8px">Editor</a>
+<a href="#" aria-current="page" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: #2A2521; text-decoration: none; font-weight: 600; box-shadow: inset 0 -2px 0 #D23F31">Modelos</a>
+<a href="#" class="hov" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: #4E463E; text-decoration: none; font-weight: 500; border-radius: 8px">Como imprimir</a>
+<a href="#" class="hov" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: #4E463E; text-decoration: none; font-weight: 500; border-radius: 8px">Sobre</a>
+</nav>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 4px">
+<button type="button" class="hov" aria-haspopup="listbox" aria-label="Idioma: Português (Brasil)" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border: 1px solid #D6CCBD; border-radius: 10px; background: #FFFFFF; cursor: pointer; font-size: 15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="8.25"></circle><path d="M3.75 12h16.5M12 3.75c2.2 2.3 3.3 5 3.3 8.25s-1.1 5.95-3.3 8.25M12 3.75C9.8 6.05 8.7 8.75 8.7 12s1.1 5.95 3.3 8.25"></path></svg><span>Português (BR)</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></button>
+<button type="button" class="hov" aria-label="Ativar tema escuro" style="width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 10px; background: transparent; cursor: pointer; color: #4E463E"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M19.5 14.6A7.6 7.6 0 0 1 9.4 4.5a7.6 7.6 0 1 0 10.1 10.1Z"></path></svg></button>
+<a href="#" class="hov" aria-label="Código-fonte no GitHub" style="width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; color: #4E463E"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m8.5 7.5-4.5 4.5 4.5 4.5M15.5 7.5l4.5 4.5-4.5 4.5M13.5 5.5l-3 13"></path></svg></a>
+</div>
+</header>
+<main style="flex: 1 0 auto">
+<div style="max-width: 1200px; margin: 0 auto; padding: 48px 24px 72px; box-sizing: border-box">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px">
+<div style="max-width: 680px">
+<h1 style="margin: 0; font-size: 40px; line-height: 1.15; font-weight: 700; letter-spacing: -0.015em">Modelos de folha</h1>
+<p style="margin: 10px 0 0; font-size: 18px; color: #5E554C">Folhas prontas em PDF vetorial. Baixe direto ou abra no editor para ajustar tamanho, cor e linhas.</p>
+</div>
+<div style="display: flex; align-items: center; gap: 12px"><span id="g-papel" style="font-size: 15px; font-weight: 600">Papel</span><div style="width: 200px"><div role="group" aria-labelledby="g-papel" style="width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 3px; box-sizing: border-box; border-radius: 12px; background: #EFE6D8"><button type="button" aria-pressed="true" style="height: 38px; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; border: 0; border-radius: 9px; cursor: pointer; font-size: 14px; background: #FFFFFF; color: #2A2521; font-weight: 600; box-shadow: 0 1px 2px rgba(58,40,22,.14)">A4</button><button type="button" aria-pressed="false" style="height: 38px; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; border: 0; border-radius: 9px; cursor: pointer; font-size: 14px; background: transparent; color: #4E463E; font-weight: 500">Letter</button></div></div></div>
+</div>
+<div role="group" aria-label="Filtrar por tipo de grade" style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px"><button type="button" aria-pressed="true" class="btn2" style="height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 22px; cursor: pointer; font-size: 15px; border: 1px solid #2A2521; background: #2A2521; color: #FBF8F3; font-weight: 600">Todos</button><button type="button" aria-pressed="false" class="btn2" style="height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 1px solid #D6CCBD; border-radius: 22px; background: #FFFFFF; color: #2A2521; cursor: pointer; font-size: 15px"><span style="color: #6A6056; display: inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.75" y="3.75" width="16.5" height="16.5"></rect><path d="M12 3.75v16.5M3.75 12h16.5" stroke-dasharray="3.3 3.3"></path></svg></span><span class="kai" style="font-size: 16px">田字格</span></button><button type="button" aria-pressed="false" class="btn2" style="height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 1px solid #D6CCBD; border-radius: 22px; background: #FFFFFF; color: #2A2521; cursor: pointer; font-size: 15px"><span style="color: #6A6056; display: inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.75" y="3.75" width="16.5" height="16.5"></rect><path d="M12 3.75v16.5M3.75 12h16.5" stroke-dasharray="3.3 3.3"></path><path d="M3.75 3.75l16.5 16.5M20.25 3.75l-16.5 16.5" stroke-dasharray="2.593 2.593"></path></svg></span><span class="kai" style="font-size: 16px">米字格</span></button><button type="button" aria-pressed="false" class="btn2" style="height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 1px solid #D6CCBD; border-radius: 22px; background: #FFFFFF; color: #2A2521; cursor: pointer; font-size: 15px"><span style="color: #6A6056; display: inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.75" y="3.75" width="16.5" height="16.5"></rect></svg></span><span class="kai" style="font-size: 16px">方格</span></button><button type="button" aria-pressed="false" class="btn2" style="height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 1px solid #D6CCBD; border-radius: 22px; background: #FFFFFF; color: #2A2521; cursor: pointer; font-size: 15px"><span style="color: #6A6056; display: inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.75" y="3.75" width="16.5" height="16.5"></rect><path d="M9.25 3.75v16.5M14.75 3.75v16.5M3.75 9.25h16.5M3.75 14.75h16.5" stroke-dasharray="2.357 2.357"></path></svg></span><span class="kai" style="font-size: 16px">井字格</span></button><button type="button" aria-pressed="false" class="btn2" style="height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 1px solid #D6CCBD; border-radius: 22px; background: #FFFFFF; color: #2A2521; cursor: pointer; font-size: 15px"><span style="color: #6A6056; display: inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.75" y="3.75" width="16.5" height="16.5"></rect><rect x="7.5" y="7.5" width="9" height="9"></rect></svg></span><span class="kai" style="font-size: 16px">回宫格</span></button><button type="button" aria-pressed="false" class="btn2" style="height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 1px solid #D6CCBD; border-radius: 22px; background: #FFFFFF; color: #2A2521; cursor: pointer; font-size: 15px"><span style="color: #6A6056; display: inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.75" y="3.75" width="16.5" height="16.5"></rect><path d="M12 3.75v16.5M3.75 12h16.5" stroke-dasharray="3.3 3.3"></path><path d="M3.75 3.75l16.5 16.5M20.25 3.75l-16.5 16.5" stroke-dasharray="2.593 2.593"></path><rect x="7.5" y="7.5" width="9" height="9"></rect></svg></span><span class="kai" style="font-size: 16px">米回格</span></button><button type="button" aria-pressed="false" class="btn2" style="height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 1px solid #D6CCBD; border-radius: 22px; background: #FFFFFF; color: #2A2521; cursor: pointer; font-size: 15px"><span style="color: #6A6056; display: inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3.75 5.25h16.5M3.75 18.75h16.5" stroke-dasharray="3.3 3.3"></path><path d="M3.75 9.75h16.5M3.75 14.25h16.5"></path></svg></span>Pinyin</button><button type="button" aria-pressed="false" class="btn2" style="height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 1px solid #D6CCBD; border-radius: 22px; background: #FFFFFF; color: #2A2521; cursor: pointer; font-size: 15px"><span class="kai" style="font-size: 16px">作文纸</span> Composição</button></div>
+<p role="status" style="margin: 20px 0 0; font-size: 15px; color: #5E554C">12 modelos</p>
+<div style="margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px"><article style="display: flex; flex-direction: column; min-width: 0; background: #FFFFFF; border: 1px solid #E3DACB; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(58,40,22,.06)">
+<a href="#" style="display: flex; flex-direction: column; color: #2A2521; text-decoration: none">
+<span style="display: block; padding: 20px 28px; background: #F3ECE1"><img src="../assets/sheets/card-tian-16.svg" alt="" style="display: block; width: 100%; aspect-ratio: 210 / 297; background: #FFFFFF; box-shadow: 0 1px 2px rgba(58,40,22,.10), 0 10px 28px rgba(58,40,22,.12)"></span>
+<span style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 0">
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="kai" style="font-size: 24px; color: #2A2521; line-height: 1.2">田字格</span><span style="flex: none; padding: 2px 10px; border-radius: 999px; background: #EFE6D8; color: #4E463E; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">16 mm</span></span>
+<span style="font-size: 15px; color: #4E463E">tiánzìgé</span>
+<span style="font-size: 14px; color: #5E554C">Grade em cruz</span>
+</span>
+</a>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 12px 16px; margin-top: auto">
+<span style="font-size: 13px; color: #5E554C; font-variant-numeric: tabular-nums">176 quadrados · A4</span>
+<button type="button" class="btn2" aria-label="Baixar 田字格 16 mm em PDF A4" style="width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #948979; border-radius: 10px; background: #FFFFFF; color: #2A2521; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg></button>
+</div>
+</article><article style="display: flex; flex-direction: column; min-width: 0; background: #FFFFFF; border: 1px solid #E3DACB; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(58,40,22,.06)">
+<a href="#" style="display: flex; flex-direction: column; color: #2A2521; text-decoration: none">
+<span style="display: block; padding: 20px 28px; background: #F3ECE1"><img src="../assets/sheets/card-tian-12.svg" alt="" style="display: block; width: 100%; aspect-ratio: 210 / 297; background: #FFFFFF; box-shadow: 0 1px 2px rgba(58,40,22,.10), 0 10px 28px rgba(58,40,22,.12)"></span>
+<span style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 0">
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="kai" style="font-size: 24px; color: #2A2521; line-height: 1.2">田字格</span><span style="flex: none; padding: 2px 10px; border-radius: 999px; background: #EFE6D8; color: #4E463E; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">12 mm</span></span>
+<span style="font-size: 15px; color: #4E463E">tiánzìgé</span>
+<span style="font-size: 14px; color: #5E554C">Grade em cruz</span>
+</span>
+</a>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 12px 16px; margin-top: auto">
+<span style="font-size: 13px; color: #5E554C; font-variant-numeric: tabular-nums">330 quadrados · A4</span>
+<button type="button" class="btn2" aria-label="Baixar 田字格 12 mm em PDF A4" style="width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #948979; border-radius: 10px; background: #FFFFFF; color: #2A2521; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg></button>
+</div>
+</article><article style="display: flex; flex-direction: column; min-width: 0; background: #FFFFFF; border: 1px solid #E3DACB; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(58,40,22,.06)">
+<a href="#" style="display: flex; flex-direction: column; color: #2A2521; text-decoration: none">
+<span style="display: block; padding: 20px 28px; background: #F3ECE1"><img src="../assets/sheets/card-tian-20.svg" alt="" style="display: block; width: 100%; aspect-ratio: 210 / 297; background: #FFFFFF; box-shadow: 0 1px 2px rgba(58,40,22,.10), 0 10px 28px rgba(58,40,22,.12)"></span>
+<span style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 0">
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="kai" style="font-size: 24px; color: #2A2521; line-height: 1.2">田字格</span><span style="flex: none; padding: 2px 10px; border-radius: 999px; background: #EFE6D8; color: #4E463E; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">20 mm</span></span>
+<span style="font-size: 15px; color: #4E463E">tiánzìgé</span>
+<span style="font-size: 14px; color: #5E554C">Grade em cruz, letra grande</span>
+</span>
+</a>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 12px 16px; margin-top: auto">
+<span style="font-size: 13px; color: #5E554C; font-variant-numeric: tabular-nums">117 quadrados · A4</span>
+<button type="button" class="btn2" aria-label="Baixar 田字格 20 mm em PDF A4" style="width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #948979; border-radius: 10px; background: #FFFFFF; color: #2A2521; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg></button>
+</div>
+</article><article style="display: flex; flex-direction: column; min-width: 0; background: #FFFFFF; border: 1px solid #E3DACB; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(58,40,22,.06)">
+<a href="#" style="display: flex; flex-direction: column; color: #2A2521; text-decoration: none">
+<span style="display: block; padding: 20px 28px; background: #F3ECE1"><img src="../assets/sheets/card-mi-16.svg" alt="" style="display: block; width: 100%; aspect-ratio: 210 / 297; background: #FFFFFF; box-shadow: 0 1px 2px rgba(58,40,22,.10), 0 10px 28px rgba(58,40,22,.12)"></span>
+<span style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 0">
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="kai" style="font-size: 24px; color: #2A2521; line-height: 1.2">米字格</span><span style="flex: none; padding: 2px 10px; border-radius: 999px; background: #EFE6D8; color: #4E463E; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">16 mm</span></span>
+<span style="font-size: 15px; color: #4E463E">mǐzìgé</span>
+<span style="font-size: 14px; color: #5E554C">Cruz e diagonais</span>
+</span>
+</a>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 12px 16px; margin-top: auto">
+<span style="font-size: 13px; color: #5E554C; font-variant-numeric: tabular-nums">176 quadrados · A4</span>
+<button type="button" class="btn2" aria-label="Baixar 米字格 16 mm em PDF A4" style="width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #948979; border-radius: 10px; background: #FFFFFF; color: #2A2521; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg></button>
+</div>
+</article><article style="display: flex; flex-direction: column; min-width: 0; background: #FFFFFF; border: 1px solid #E3DACB; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(58,40,22,.06)">
+<a href="#" style="display: flex; flex-direction: column; color: #2A2521; text-decoration: none">
+<span style="display: block; padding: 20px 28px; background: #F3ECE1"><img src="../assets/sheets/card-fang-12.svg" alt="" style="display: block; width: 100%; aspect-ratio: 210 / 297; background: #FFFFFF; box-shadow: 0 1px 2px rgba(58,40,22,.10), 0 10px 28px rgba(58,40,22,.12)"></span>
+<span style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 0">
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="kai" style="font-size: 24px; color: #2A2521; line-height: 1.2">方格</span><span style="flex: none; padding: 2px 10px; border-radius: 999px; background: #EFE6D8; color: #4E463E; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">12 mm</span></span>
+<span style="font-size: 15px; color: #4E463E">fānggé</span>
+<span style="font-size: 14px; color: #5E554C">Quadriculado simples</span>
+</span>
+</a>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 12px 16px; margin-top: auto">
+<span style="font-size: 13px; color: #5E554C; font-variant-numeric: tabular-nums">330 quadrados · A4</span>
+<button type="button" class="btn2" aria-label="Baixar 方格 12 mm em PDF A4" style="width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #948979; border-radius: 10px; background: #FFFFFF; color: #2A2521; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg></button>
+</div>
+</article><article style="display: flex; flex-direction: column; min-width: 0; background: #FFFFFF; border: 1px solid #E3DACB; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(58,40,22,.06)">
+<a href="#" style="display: flex; flex-direction: column; color: #2A2521; text-decoration: none">
+<span style="display: block; padding: 20px 28px; background: #F3ECE1"><img src="../assets/sheets/card-jing-16.svg" alt="" style="display: block; width: 100%; aspect-ratio: 210 / 297; background: #FFFFFF; box-shadow: 0 1px 2px rgba(58,40,22,.10), 0 10px 28px rgba(58,40,22,.12)"></span>
+<span style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 0">
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="kai" style="font-size: 24px; color: #2A2521; line-height: 1.2">井字格</span><span style="flex: none; padding: 2px 10px; border-radius: 999px; background: #EFE6D8; color: #4E463E; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">16 mm</span></span>
+<span style="font-size: 15px; color: #4E463E">jǐngzìgé</span>
+<span style="font-size: 14px; color: #5E554C">Três por três</span>
+</span>
+</a>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 12px 16px; margin-top: auto">
+<span style="font-size: 13px; color: #5E554C; font-variant-numeric: tabular-nums">176 quadrados · A4</span>
+<button type="button" class="btn2" aria-label="Baixar 井字格 16 mm em PDF A4" style="width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #948979; border-radius: 10px; background: #FFFFFF; color: #2A2521; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg></button>
+</div>
+</article><article style="display: flex; flex-direction: column; min-width: 0; background: #FFFFFF; border: 1px solid #E3DACB; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(58,40,22,.06)">
+<a href="#" style="display: flex; flex-direction: column; color: #2A2521; text-decoration: none">
+<span style="display: block; padding: 20px 28px; background: #F3ECE1"><img src="../assets/sheets/card-hui-20.svg" alt="" style="display: block; width: 100%; aspect-ratio: 210 / 297; background: #FFFFFF; box-shadow: 0 1px 2px rgba(58,40,22,.10), 0 10px 28px rgba(58,40,22,.12)"></span>
+<span style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 0">
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="kai" style="font-size: 24px; color: #2A2521; line-height: 1.2">回宫格</span><span style="flex: none; padding: 2px 10px; border-radius: 999px; background: #EFE6D8; color: #4E463E; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">20 mm</span></span>
+<span style="font-size: 15px; color: #4E463E">huígōnggé</span>
+<span style="font-size: 14px; color: #5E554C">Quadro central</span>
+</span>
+</a>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 12px 16px; margin-top: auto">
+<span style="font-size: 13px; color: #5E554C; font-variant-numeric: tabular-nums">117 quadrados · A4</span>
+<button type="button" class="btn2" aria-label="Baixar 回宫格 20 mm em PDF A4" style="width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #948979; border-radius: 10px; background: #FFFFFF; color: #2A2521; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg></button>
+</div>
+</article><article style="display: flex; flex-direction: column; min-width: 0; background: #FFFFFF; border: 1px solid #E3DACB; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(58,40,22,.06)">
+<a href="#" style="display: flex; flex-direction: column; color: #2A2521; text-decoration: none">
+<span style="display: block; padding: 20px 28px; background: #F3ECE1"><img src="../assets/sheets/card-mihui-20.svg" alt="" style="display: block; width: 100%; aspect-ratio: 210 / 297; background: #FFFFFF; box-shadow: 0 1px 2px rgba(58,40,22,.10), 0 10px 28px rgba(58,40,22,.12)"></span>
+<span style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 0">
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="kai" style="font-size: 24px; color: #2A2521; line-height: 1.2">米回格</span><span style="flex: none; padding: 2px 10px; border-radius: 999px; background: #EFE6D8; color: #4E463E; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">20 mm</span></span>
+<span style="font-size: 15px; color: #4E463E">mǐhuígé</span>
+<span style="font-size: 14px; color: #5E554C">Diagonais e quadro central</span>
+</span>
+</a>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 12px 16px; margin-top: auto">
+<span style="font-size: 13px; color: #5E554C; font-variant-numeric: tabular-nums">117 quadrados · A4</span>
+<button type="button" class="btn2" aria-label="Baixar 米回格 20 mm em PDF A4" style="width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #948979; border-radius: 10px; background: #FFFFFF; color: #2A2521; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg></button>
+</div>
+</article><article style="display: flex; flex-direction: column; min-width: 0; background: #FFFFFF; border: 1px solid #E3DACB; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(58,40,22,.06)">
+<a href="#" style="display: flex; flex-direction: column; color: #2A2521; text-decoration: none">
+<span style="display: block; padding: 20px 28px; background: #F3ECE1"><img src="../assets/sheets/card-pinyin-tian-12.svg" alt="" style="display: block; width: 100%; aspect-ratio: 210 / 297; background: #FFFFFF; box-shadow: 0 1px 2px rgba(58,40,22,.10), 0 10px 28px rgba(58,40,22,.12)"></span>
+<span style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 0">
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="kai" style="font-size: 24px; color: #2A2521; line-height: 1.2">拼音田字格</span><span style="flex: none; padding: 2px 10px; border-radius: 999px; background: #EFE6D8; color: #4E463E; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">12 mm</span></span>
+<span style="font-size: 15px; color: #4E463E">pīnyīn tiánzìgé</span>
+<span style="font-size: 14px; color: #5E554C">Pinyin + grade em cruz</span>
+</span>
+</a>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 12px 16px; margin-top: auto">
+<span style="font-size: 13px; color: #5E554C; font-variant-numeric: tabular-nums">180 quadrados · A4</span>
+<button type="button" class="btn2" aria-label="Baixar 拼音田字格 12 mm em PDF A4" style="width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #948979; border-radius: 10px; background: #FFFFFF; color: #2A2521; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg></button>
+</div>
+</article><article style="display: flex; flex-direction: column; min-width: 0; background: #FFFFFF; border: 1px solid #E3DACB; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(58,40,22,.06)">
+<a href="#" style="display: flex; flex-direction: column; color: #2A2521; text-decoration: none">
+<span style="display: block; padding: 20px 28px; background: #F3ECE1"><img src="../assets/sheets/card-sixian-12.svg" alt="" style="display: block; width: 100%; aspect-ratio: 210 / 297; background: #FFFFFF; box-shadow: 0 1px 2px rgba(58,40,22,.10), 0 10px 28px rgba(58,40,22,.12)"></span>
+<span style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 0">
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="kai" style="font-size: 24px; color: #2A2521; line-height: 1.2">四线三格</span><span style="flex: none; padding: 2px 10px; border-radius: 999px; background: #EFE6D8; color: #4E463E; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">12 mm</span></span>
+<span style="font-size: 15px; color: #4E463E">sìxiàn sāngé</span>
+<span style="font-size: 14px; color: #5E554C">Linhas de pinyin</span>
+</span>
+</a>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 12px 16px; margin-top: auto">
+<span style="font-size: 13px; color: #5E554C; font-variant-numeric: tabular-nums">14 linhas · A4</span>
+<button type="button" class="btn2" aria-label="Baixar 四线三格 12 mm em PDF A4" style="width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #948979; border-radius: 10px; background: #FFFFFF; color: #2A2521; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg></button>
+</div>
+</article><article style="display: flex; flex-direction: column; min-width: 0; background: #FFFFFF; border: 1px solid #E3DACB; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(58,40,22,.06)">
+<a href="#" style="display: flex; flex-direction: column; color: #2A2521; text-decoration: none">
+<span style="display: block; padding: 20px 28px; background: #F3ECE1"><img src="../assets/sheets/card-comp-tian-9.svg" alt="" style="display: block; width: 100%; aspect-ratio: 210 / 297; background: #FFFFFF; box-shadow: 0 1px 2px rgba(58,40,22,.10), 0 10px 28px rgba(58,40,22,.12)"></span>
+<span style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 0">
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="kai" style="font-size: 24px; color: #2A2521; line-height: 1.2">作文纸</span><span style="flex: none; padding: 2px 10px; border-radius: 999px; background: #EFE6D8; color: #4E463E; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">9 mm</span></span>
+<span style="font-size: 15px; color: #4E463E">zuòwénzhǐ</span>
+<span style="font-size: 14px; color: #5E554C">Composição com cruz</span>
+</span>
+</a>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 12px 16px; margin-top: auto">
+<span style="font-size: 13px; color: #5E554C; font-variant-numeric: tabular-nums">420 quadrados · A4</span>
+<button type="button" class="btn2" aria-label="Baixar 作文纸 9 mm em PDF A4" style="width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #948979; border-radius: 10px; background: #FFFFFF; color: #2A2521; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg></button>
+</div>
+</article><article style="display: flex; flex-direction: column; min-width: 0; background: #FFFFFF; border: 1px solid #E3DACB; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(58,40,22,.06)">
+<a href="#" style="display: flex; flex-direction: column; color: #2A2521; text-decoration: none">
+<span style="display: block; padding: 20px 28px; background: #F3ECE1"><img src="../assets/sheets/card-comp-fang-10.svg" alt="" style="display: block; width: 100%; aspect-ratio: 210 / 297; background: #FFFFFF; box-shadow: 0 1px 2px rgba(58,40,22,.10), 0 10px 28px rgba(58,40,22,.12)"></span>
+<span style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 0">
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="kai" style="font-size: 24px; color: #2A2521; line-height: 1.2">作文纸</span><span style="flex: none; padding: 2px 10px; border-radius: 999px; background: #EFE6D8; color: #4E463E; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">10 mm</span></span>
+<span style="font-size: 15px; color: #4E463E">zuòwénzhǐ</span>
+<span style="font-size: 14px; color: #5E554C">Composição simples</span>
+</span>
+</a>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 12px 16px; margin-top: auto">
+<span style="font-size: 13px; color: #5E554C; font-variant-numeric: tabular-nums">360 quadrados · A4</span>
+<button type="button" class="btn2" aria-label="Baixar 作文纸 10 mm em PDF A4" style="width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #948979; border-radius: 10px; background: #FFFFFF; color: #2A2521; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"></path></svg></button>
+</div>
+</article></div>
+</div>
+</main>
+<footer style="border-top: 1px solid #E3DACB; background: #FBF8F3">
+<div style="max-width: 1200px; margin: 0 auto; padding: 24px 24px 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="position: relative; width: 28px; height: 28px; flex: none; display: inline-flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="position: absolute; inset: 0"><rect x="0.75" y="0.75" width="26.5" height="26.5" fill="#FFFFFF" stroke="#D23F31" stroke-width="1.5"></rect><path d="M14.0 1.5v25M1.5 14.0h25" fill="none" stroke="#E89A92" stroke-width="1" stroke-dasharray="1.471 1.471"></path></svg><span class="kai" style="position: relative; font-size: 20px; line-height: 1; color: #2A2521">格</span></span><span style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 17px; font-weight: 700; letter-spacing: -0.01em">Gézi</span><span class="kai" style="font-size: 14px; color: #6A6056">格子</span></span></div>
+<p style="margin: 0; flex: 1 1 320px; font-size: 14px; color: #5E554C">Gerador gratuito e de código aberto de papel para escrita chinesa. Sem cadastro, sem anúncios, sem marca d'água.</p>
+<nav aria-label="Rodapé" style="display: flex; flex-wrap: wrap; margin-right: -10px"><a href="#" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: #4E463E; text-decoration: none">Modelos</a><a href="#" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: #4E463E; text-decoration: none">Como imprimir</a><a href="#" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: #4E463E; text-decoration: none">Sobre</a><a href="#" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: #4E463E; text-decoration: none">Código no GitHub</a></nav>
+</div>
+</footer>
+</div>
+</body>
+</html>
