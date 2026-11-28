@@ -265,7 +265,7 @@ Na fórmula, L é o comprimento da guia e d₀ = `dashTarget`. O padrão de 1,07
 
 ### Pinyin, cabeçalho e contador
 
-- **Faixa de pinyin (四线三格):** quatro linhas igualmente espaçadas, com altura padrão de 0,5 × `cell`, acima de cada linha de células. A terceira linha (base) PODE usar a cor do contorno para dar destaque.
+- **Faixa de pinyin (四线三格):** quatro linhas igualmente espaçadas, com altura padrão de 0,5 × `cell`, acima de cada linha de células. A 1ª e a 4ª são tracejadas no estilo `guide`, com o tracejado simétrico (célula a célula; na grade `none`, pela largura toda). A 2ª e a 3ª, que limitam a zona do meio, onde fica a maior parte das letras, são sólidas no estilo `pinyinLine` (padrão: cor do contorno, 0,25 mm). A folha só de pinyin (`none`) e a faixa acima do 拼音田字格 seguem o mesmo estilo.
 - **Cabeçalho:** faixa de 12 mm com campos sublinhados (姓名 Nome, 日期 Data, 班级 Turma) e título opcional. `labels` escolhe rótulos em chinês, no idioma da interface ou nos dois.
 - **Contador:** texto cinza #6B6B6B de 1,9 mm, alinhado à direita da linha, com a linha de base 1,94 mm abaixo dela, nas linhas em que o total acumulado de células é múltiplo de `every`. Só aparece com `rowGap` ≥ 2,5 mm. A interface oferece dois modos: "a cada 100 quadrados" e "a cada linha" (`every = cols`, total acumulado no fim de cada linha: 20, 40, 60…). Com "a cada 100", só valem valores de `every` múltiplos de `cols`.
 - **Régua:** com `ruler` ligado, uma linha de 50 mm com marcas a cada 10 mm na margem inferior, para o usuário conferir a escala da impressão.
@@ -699,13 +699,13 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | Régua de conferência | 50 mm |
 | 田字格 16 mm em A4 | 11 × 15 |
 | Catálogo da v1 | Os 15 presets do SPEC-06 |
+| Estilo do 四线三格 | O do design: 1ª e 4ª linhas tracejadas na cor da guia, 2ª e 3ª sólidas em `pinyinLine` (cor do contorno, 0,25 mm); vale também para a faixa do 拼音田字格 (issue #6) |
 
 ## Decisões em aberto
 
 | Decisão | Proposta atual | Precisa estar decidida antes de |
 | --- | --- | --- |
 | Idioma da raiz do site | Detectar o idioma do navegador; inglês como reserva | M4 |
-| Estilo do 四线三格 | Design: as duas linhas do meio sólidas na cor do contorno, as de fora tracejadas; spec: quatro linhas iguais, a 3ª PODE ter destaque | M1 |
 | Nome curto do 米字回宫格 | Design usa 米回格 (mǐhuígé) na interface | M3 |
 | Métricas de uso | Nenhuma na v1 | M4 |
 | Domínio próprio | Começar em `<usuário>.github.io/gezi` | Depois da v1.0 |
