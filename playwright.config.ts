@@ -9,7 +9,8 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${port}/gezi/` },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: `pnpm build && pnpm preview --port ${port}`,
+    // --ignore-lock: sob agentes de IA, o astro preview vai para segundo plano e o Playwright o perde.
+    command: `pnpm build && pnpm preview --port ${port} --ignore-lock`,
     url: `http://localhost:${port}/gezi/`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
