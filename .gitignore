@@ -6,6 +6,9 @@ CLAUDE.local.md
 node_modules/
 dist/
 .astro/
+public/fonts/
+out/
+.impeccable/
 
 # Testes
 coverage/

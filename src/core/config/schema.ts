@@ -10,10 +10,11 @@ const hexColor = z
 
 const mm = z.number();
 const nonNegativeMm = mm.min(0);
-const positiveMm = mm.positive();
 const margin = mm.min(0).max(50);
 const strokeWidth = mm.min(0.05).max(1);
 const count = z.number().int().min(1);
+const pinyinHeight = mm.min(3).max(15);
+const dashTarget = mm.min(0.3).max(5);
 
 const stroke = z.object({ color: hexColor, width: strokeWidth });
 
@@ -39,13 +40,13 @@ export const sheetConfigSchema = z.object({
     vAlign: z.enum(['top', 'center']),
     innerRatio: z.number().min(0.3).max(0.8),
   }),
-  pinyin: z.object({ enabled: z.boolean(), height: positiveMm, gapToGrid: nonNegativeMm }),
+  pinyin: z.object({ enabled: z.boolean(), height: pinyinHeight, gapToGrid: nonNegativeMm }),
   style: z.object({
     outline: stroke,
     divider: stroke,
     guide: stroke.extend({
       pattern: z.enum(['dashed', 'dotted', 'solid']),
-      dashTarget: positiveMm,
+      dashTarget,
     }),
     pinyinLine: stroke,
   }),

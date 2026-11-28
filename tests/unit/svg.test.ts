@@ -39,23 +39,53 @@ describe('renderSvg', () => {
     expect(svg).toContain('role="img" aria-label="16 mm 田字格 cell"');
   });
 
-  it('leaves text items to a later renderer', () => {
-    const page = {
-      width: 10,
-      height: 10,
+  it('rounds the caps of dotted guides only', () => {
+    const dotted = { ...styles.guide, pattern: 'dotted' as const, dashTarget: 1.07 };
+    const page: Page = {
+      width: 20,
+      height: 20,
       items: [
-        {
-          t: 'text' as const,
-          x: 5,
-          y: 5,
-          text: '100',
-          size: 1.9,
-          color: '#6B6B6B',
-          anchor: 'end' as const,
-          font: 'ui' as const,
-        },
+        { t: 'line', x1: 2, y1: 10, x2: 18, y2: 10, style: 'guide', dash: [0, 1] },
+        { t: 'rect', x: 2, y: 2, w: 16, h: 16, style: 'outline' },
       ],
     };
-    expect(renderSvg(page, styles, { label: 'empty' })).not.toContain('<path');
+    const paths = renderSvg(page, { ...styles, guide: dotted }, { label: 'dots' }).match(
+      /<path [^>]*\/>/g,
+    );
+    expect(paths?.[0]).toContain('stroke-linecap="round"');
+    expect(paths?.[1]).toContain('stroke-linecap="butt"');
+    expect(svg).not.toContain('stroke-linecap="round"');
+  });
+
+  it('draws texts of the same look as tspans of one text element, after the paths', () => {
+    const counter = (text: string, y: number) => ({
+      t: 'text' as const,
+      x: 18,
+      y,
+      text,
+      size: 1.9,
+      color: '#6B6B6B',
+      anchor: 'end' as const,
+      font: 'ui' as const,
+    });
+    const page: Page = {
+      width: 20,
+      height: 20,
+      items: [
+        { t: 'rect', x: 2, y: 2, w: 16, h: 16, style: 'outline' },
+        counter('100', 5),
+        counter('<&>', 9),
+        { ...counter('姓名', 1), size: 3.5, anchor: 'start', x: 2 },
+      ],
+    };
+    const output = renderSvg(page, styles, { label: 'texts' });
+    const texts = output.match(/<text [^>]*>.*?<\/text>/g) ?? [];
+    expect(texts).toHaveLength(2);
+    expect(texts[0]).toContain('font-size="1.9" fill="#6B6B6B" text-anchor="end"');
+    expect(texts[0]).toContain(
+      '<tspan x="18" y="5">100</tspan><tspan x="18" y="9">&lt;&amp;&gt;</tspan>',
+    );
+    expect(texts[1]).toContain('text-anchor="start"><tspan x="2" y="1">姓名</tspan>');
+    expect(output.indexOf('<path')).toBeLessThan(output.indexOf('<text'));
   });
 });

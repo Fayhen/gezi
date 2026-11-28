@@ -66,13 +66,16 @@ O mesmo `src/core` roda no navegador e no build. Por isso o PDF pronto de cada p
 | Linguagem | TypeScript em modo `strict` | Tipos da configuração e da cena são o contrato entre módulos |
 | Checagem de tipos | `@astrojs/check` (MIT) + `@types/node` (MIT) | `astro check` cobre `.astro` e `.ts`; fixa o TypeScript em 6.x enquanto não suportar o 7 |
 | Validação | Zod (MIT) | Um schema só para URL, UI, presets e testes |
-| PDF | [`@cantoo/pdf-lib`](https://unpkg.com/@cantoo/pdf-lib@2.7.1/README.md) + `@pdf-lib/fontkit` | O pdf-lib original está parado; o fork da Cantoo é mantido. Fontkit embute só os glifos usados (essencial para fontes chinesas) |
+| PDF | [`@cantoo/pdf-lib`](https://unpkg.com/@cantoo/pdf-lib@2.7.1/README.md) (MIT) + `@cantoo/fontkit` (MIT) | O pdf-lib original está parado; o fork da Cantoo é mantido. Fontkit embute só os glifos usados (essencial para fontes chinesas). O fork 2.x chama a API síncrona do fontkit 2; com o `@pdf-lib/fontkit` (1.x) o corte quebra, então vale o fontkit da própria Cantoo |
 | Pinyin (fase 2) | [`pinyin-pro`](https://unpkg.com/pinyin-pro@3.27.0/README.md) (MIT) | Converte Hanzi em pinyin com tons e trata palavras com mais de uma leitura |
 | Fonte modelo (fase 2) | [LXGW WenKai](https://fontsource.org/fonts/lxgw-wenkai/about) (OFL 1.1) | Estilo 楷体 (kai), bom como modelo de escrita à mão; licença permite embutir |
 | Ordem dos traços (fase 3) | [`hanzi-writer-data`](https://hanziwriter.org/license.html) | Dados sob Arphic Public License, separada do código MIT: ficam isolados em `public/data/strokes/` |
-| Testes | Vitest, fast-check (MIT), Playwright, axe-core, `pdfjs-dist` | Unidade, propriedades, ponta a ponta, acessibilidade e leitura dos PDFs gerados |
+| Testes | Vitest, fast-check (MIT), Playwright, axe-core, `pdfjs-dist` (Apache-2.0) | Unidade, propriedades, ponta a ponta, acessibilidade e leitura dos PDFs gerados |
 | Fonte da interface | Source Sans 3 via `@fontsource/source-sans-3` (OFL 1.1) | Cobre as vogais com tom do pinyin; servida pelo próprio site, sem Google Fonts. Também é a fonte de interface do PDF |
+| Fonte CJK da interface do PDF | Noto Sans SC via `@fontsource/noto-sans-sc` (OFL 1.1) | Rótulos 姓名日期班级 e títulos com Hanzi; a Source Sans 3 não tem Hanzi. Fatias servidas pelo site como sfnt (o fontkit não corta a partir de woff2), carregadas sob demanda |
+| Corte de fontes no build | `subset-font` (BSD-3-Clause, sobre `harfbuzzjs`, MIT) | Gera em `public/fonts/` os cortes base da fonte de interface (`scripts/build-fonts.mjs`) |
 | Lint e formatação | Biome | Uma ferramenta só, rápida |
+| Scripts em TypeScript | `tsx` (MIT) | Roda `scripts/*.ts` que importam `src/` sem passo de build (PDFs dos goldens; depois `build-pdfs.ts`) |
 | Runtime | Node 24 LTS + pnpm, fixados em `.tool-versions` (asdf) | Mesmo Node que a ação do Astro usa por padrão |
 | Revisão de UI | [Impeccable](https://collectivebrain.de/en/skills/impeccable/) no Claude Code | Comandos de auditoria e polimento de interface antes de cada PR de UI |
 
@@ -188,6 +191,8 @@ type SheetConfig = {
 | Margens | 0–50 mm | Abaixo de 5 mm: aviso "pode cortar na impressão" |
 | `cols` / `rows` fixos | Precisam caber na área útil | Aviso + reduz ao máximo que cabe |
 | `innerRatio` | 0,3–0,8 | Erro |
+| `pinyin.height` | 3–15 mm (0,5 × célula, para células de 6 a 30 mm) | Erro |
+| `style.guide.dashTarget` | 0,3–5 mm | Erro |
 | `pages` | 1–50 | Erro |
 | Cores | `#RRGGBB` | Erro |
 
@@ -196,6 +201,20 @@ Avisos não bloqueiam o download; erros bloqueiam e apontam o campo.
 ### URL e armazenamento
 
 - A URL guarda só a diferença em relação ao preset, com chaves curtas e legíveis: `?m=composition-400&g=tian&rows=21`.
+- Chaves curtas, na ordem do codec (`src/core/config/url.ts`):
+
+  | Chave | Campo | Chave | Campo |
+  | --- | --- | --- | --- |
+  | `m` | preset de base | `oc` / `ow` | `style.outline` (cor sem `#` / espessura) |
+  | `size` / `orient` | `page.size` / `page.orientation` | `dc` / `dw` | `style.divider` |
+  | `mt` `mr` `mb` `ml` | `page.margins` | `gc` / `gw` | `style.guide` |
+  | `g` | `grid.kind` | `gp` / `gd` | `style.guide.pattern` / `dashTarget` |
+  | `cell` | `grid.cell` | `pc` / `pw` | `style.pinyinLine` |
+  | `cols` / `rows` | `grid.cols` / `grid.rows` (número ou `auto`) | `hd` / `hf` | `header.enabled` (`1`/`0`) / `header.fields` (lista com vírgula) |
+  | `cgap` / `rgap` | `grid.colGap` / `grid.rowGap` | `ht` / `hl` | `header.title` / `header.labels` |
+  | `fit` / `valign` / `inner` | `grid.fit` / `vAlign` / `innerRatio` | `ct` / `ce` | `counter.enabled` / `counter.every` |
+  | `py` / `pyh` / `pyg` | `pinyin.enabled` / `height` / `gapToGrid` | `ruler` / `pages` | `ruler` / `pages` |
+
 - `v=1` entra na URL. Uma função `migrate()` converte versões antigas, para links compartilhados nunca quebrarem.
 - Decodificar uma URL inválida nunca quebra a página: os campos ruins voltam ao padrão e aparece um aviso.
 - `localStorage` guarda a última folha e os "Meus modelos" do usuário. Todo acesso fica em `try/catch`, porque pode falhar em modo privado.
@@ -261,18 +280,18 @@ Cada guia é desenhada célula por célula, nunca como uma linha corrida pela fi
 k = \text{ímpar mais próximo de } \frac{L}{d_0}\ (k \ge 3), \qquad \text{traço} = \text{espaço} = \frac{L}{k}
 ```
 
-Na fórmula, L é o comprimento da guia e d₀ = `dashTarget`. O padrão de 1,07 mm foi medido num 田字格 de 16 mm de referência. Exemplos: célula de 9 mm → k = 9, traço de 1,000 mm; 16 mm → k = 15, 1,067 mm; 20 mm → k = 19, 1,053 mm. As diagonais do 米 usam L = cell × √2. O pontilhado usa traço quase zero com ponta redonda, e o espaço segue a mesma regra.
+Na fórmula, L é o comprimento da guia e d₀ = `dashTarget`. O padrão de 1,07 mm foi medido num 田字格 de 16 mm de referência. Exemplos: célula de 9 mm → k = 9, traço de 1,000 mm; 16 mm → k = 15, 1,067 mm; 20 mm → k = 19, 1,053 mm. As diagonais do 米 usam L = cell × √2. O pontilhado usa traço zero (`dash = [0, espaço]`) com ponta redonda e um número **par** de intervalos (mínimo 2), para haver um ponto em cada borda e um no centro: célula de 9 mm → 8 intervalos de 1,125 mm, 9 pontos. O renderizador escolhe a ponta pelo `style.guide.pattern`: redonda no pontilhado, reta no tracejado e no sólido.
 
 ### Pinyin, cabeçalho e contador
 
 - **Faixa de pinyin (四线三格):** quatro linhas igualmente espaçadas, com altura padrão de 0,5 × `cell`, acima de cada linha de células. A 1ª e a 4ª são tracejadas no estilo `guide`, com o tracejado simétrico (célula a célula; na grade `none`, pela largura toda). A 2ª e a 3ª, que limitam a zona do meio, onde fica a maior parte das letras, são sólidas no estilo `pinyinLine` (padrão: cor do contorno, 0,25 mm). A folha só de pinyin (`none`) e a faixa acima do 拼音田字格 seguem o mesmo estilo.
-- **Cabeçalho:** faixa de 12 mm com campos sublinhados (姓名 Nome, 日期 Data, 班级 Turma) e título opcional. `labels` escolhe rótulos em chinês, no idioma da interface ou nos dois.
-- **Contador:** texto cinza #6B6B6B de 1,9 mm, alinhado à direita da linha, com a linha de base 1,94 mm abaixo dela, nas linhas em que o total acumulado de células é múltiplo de `every`. Só aparece com `rowGap` ≥ 2,5 mm. A interface oferece dois modos: "a cada 100 quadrados" e "a cada linha" (`every = cols`, total acumulado no fim de cada linha: 20, 40, 60…). Com "a cada 100", só valem valores de `every` múltiplos de `cols`.
-- **Régua:** com `ruler` ligado, uma linha de 50 mm com marcas a cada 10 mm na margem inferior, para o usuário conferir a escala da impressão.
+- **Cabeçalho:** faixa de 12 mm com campos sublinhados (姓名 Nome, 日期 Data, 班级 Turma) e título opcional. `labels` escolhe rótulos em chinês, no idioma da interface ou nos dois. Linha de base a 8 mm do topo da faixa; título de 5 mm à esquerda, ocupando 1/3 da largura; rótulos de 3,5 mm, cada campo com o sublinhado no estilo `divider` sobre a linha de base, 1 mm depois do rótulo, e 3 mm entre campos. Os rótulos no idioma da interface entram por parâmetro (`layout(config, { headerLabels })`), para o núcleo não depender de i18n.
+- **Contador:** texto cinza #6B6B6B de 1,9 mm, alinhado à direita da linha, com a linha de base 1,94 mm abaixo dela, nas linhas em que o total acumulado de células é múltiplo de `every`. Só aparece com `rowGap` ≥ 2,5 mm. A interface oferece dois modos: "a cada 100 quadrados" e "a cada linha" (`every = cols`, total acumulado no fim de cada linha: 20, 40, 60…). Com "a cada 100", só valem valores de `every` múltiplos de `cols`. O contador pode ocupar a margem inferior (é o caso do "420" na 21ª linha no modo "a cada linha"); só é omitido, com aviso, se sair da página ou cruzar a régua. O total recomeça a cada página, porque as páginas repetidas são idênticas.
+- **Régua:** com `ruler` ligado, uma linha de 50 mm com marcas a cada 10 mm na margem inferior, para o usuário conferir a escala da impressão. Começa na margem esquerda, na metade da altura da margem inferior; marcas de 2 mm no estilo `divider`; rótulo "50 mm" de 1,9 mm, 1,5 mm à direita da linha. Margem inferior abaixo de 4 mm gera aviso.
 
 ### Critérios de aceitação
 
-- [ ] Nenhum item fica fora da área útil e nenhuma célula se sobrepõe, para qualquer config válida (teste de propriedades).
+- [ ] Nenhum item fica fora da área útil (exceto a régua e o contador, que podem ocupar a margem inferior sem sair da página) e nenhuma célula se sobrepõe, para qualquer config válida (teste de propriedades).
 - [ ] O preset da folha de referência reproduz a geometria do golden nº 1 (SPEC-08) com tolerância de 0,01 mm.
 - [ ] Toda guia tracejada tem número ímpar de segmentos e é simétrica em relação ao centro da célula.
 - [ ] `layout()` de uma página A4 com células de 9 mm roda em menos de 5 ms.
@@ -477,7 +496,7 @@ A precisão física é o produto. Por isso cada regra de geometria tem teste num
 | Borda esquerda / direita | 15,000 mm / 195,000 mm |
 | Topo da 1ª linha | 14,266 mm |
 | Passo entre linhas | 12,684 mm (espaço de 3,684 mm) |
-| Base da 21ª linha | 276,947 mm (margem inferior de 20,053 mm) |
+| Base da 21ª linha | 276,946 mm (14,266 + 20 × 12,684 + 9). O PDF de referência mede 276,947 mm, que é 297 − 20,053; a diferença de 0,001 mm cabe na tolerância |
 | Contorno de cada linha | 0,45 mm, #D23F31 |
 | Divisórias | 0,25 mm, #D23F31 |
 | Guias | 0,20 mm, #E89A92, traço e espaço de 1,000 mm, 9 segmentos por guia |
@@ -699,6 +718,8 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | Régua de conferência | 50 mm |
 | 田字格 16 mm em A4 | 11 × 15 |
 | Catálogo da v1 | Os 15 presets do SPEC-06 |
+| Fonte CJK dos rótulos do PDF | Noto Sans SC (`@fontsource/noto-sans-sc`, OFL 1.1), cortada no build só com 姓名日期班级; a Source Sans 3 não tem Hanzi |
+| Título com caracteres fora do corte | Carrega sob demanda as fatias do Fontsource que cobrem o texto e embute só os glifos usados (M2) |
 | Estilo do 四线三格 | O do design: 1ª e 4ª linhas tracejadas na cor da guia, 2ª e 3ª sólidas em `pinyinLine` (cor do contorno, 0,25 mm); vale também para a faixa do 拼音田字格 (issue #6) |
 
 ## Decisões em aberto

@@ -42,7 +42,7 @@ export type WarningCode =
   | 'grid-does-not-fit'
   | 'counter-needs-row-gap'
   | 'counter-every-not-multiple-of-cols'
-  | 'counter-outside-area'
+  | 'counter-outside-page'
   | 'ruler-margin-too-small'
   | 'url-invalid-field'
   | 'url-unknown-preset';

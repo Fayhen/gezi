@@ -9,16 +9,22 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "fonts": "node scripts/build-fonts.mjs",
+    "dev": "pnpm fonts && astro dev",
+    "build": "pnpm fonts && astro build",
     "preview": "astro preview",
-    "test": "vitest run",
+    "test": "pnpm fonts && vitest run",
     "test:e2e": "playwright test",
+    "pdf:goldens": "pnpm fonts && tsx scripts/print-goldens.ts",
     "lint": "biome check . && astro check",
     "format": "biome check --write ."
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.6",
+    "@cantoo/fontkit": "^2.0.12",
+    "@cantoo/pdf-lib": "^2.11.1",
+    "@fontsource/noto-sans-sc": "^5.3.1",
+    "@fontsource/source-sans-3": "^5.3.1",
     "astro": "^7.4.13",
     "preact": "^11.2.0",
     "zod": "^4.6.7"
@@ -29,6 +35,9 @@
     "@playwright/test": "^1.65.1",
     "@types/node": "^24.19.4",
     "fast-check": "^4.11.0",
+    "pdfjs-dist": "^6.5.438",
+    "subset-font": "^2.9.0",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

@@ -54,6 +54,32 @@ describe('validateConfig', () => {
     expect(result.issues).toHaveLength(3);
   });
 
+  it('keeps the pinyin band between 3 and 15 mm', () => {
+    const tooLow = validateConfig(withChanges((c) => (c.pinyin.height = 2)));
+    const tooHigh = validateConfig(withChanges((c) => (c.pinyin.height = 16)));
+    expect(tooLow).toEqual({
+      ok: false,
+      issues: [{ path: 'pinyin.height', code: 'too-small', params: { min: 3 } }],
+    });
+    expect(tooHigh).toEqual({
+      ok: false,
+      issues: [{ path: 'pinyin.height', code: 'too-big', params: { max: 15 } }],
+    });
+  });
+
+  it('keeps the dash target between 0.3 and 5 mm', () => {
+    const tooLow = validateConfig(withChanges((c) => (c.style.guide.dashTarget = 0.2)));
+    const tooHigh = validateConfig(withChanges((c) => (c.style.guide.dashTarget = 5.5)));
+    expect(tooLow).toEqual({
+      ok: false,
+      issues: [{ path: 'style.guide.dashTarget', code: 'too-small', params: { min: 0.3 } }],
+    });
+    expect(tooHigh).toEqual({
+      ok: false,
+      issues: [{ path: 'style.guide.dashTarget', code: 'too-big', params: { max: 5 } }],
+    });
+  });
+
   it('rejects a non-integer column count', () => {
     const result = validateConfig(withChanges((c) => (c.grid.cols = 2.5)));
     expect(result.ok).toBe(false);

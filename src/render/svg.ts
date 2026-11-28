@@ -1,7 +1,8 @@
 import type { Stroke } from '../core/config/types';
-import type { Item, LineItem, Page, RectItem, StyleKey } from '../core/scene/types';
+import type { Item, LineItem, Page, RectItem, StyleKey, TextItem } from '../core/scene/types';
+import { type LineCap, lineCapFor, type RenderStyles, UI_FONT_FAMILY } from './stroke';
 
-export type SvgStyles = Partial<Record<StyleKey, Stroke>>;
+export type SvgStyles = RenderStyles;
 
 export type SvgOptions = { label: string };
 
@@ -36,19 +37,49 @@ function groupByStroke(items: Item[]): PathGroup[] {
   return [...groups.values()];
 }
 
-function escapeAttribute(value: string): string {
-  return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+function escapeText(value: string): string {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
-function renderPath(group: PathGroup, stroke: Stroke): string {
+function escapeAttribute(value: string): string {
+  return escapeText(value).replaceAll('"', '&quot;');
+}
+
+function renderPath(group: PathGroup, stroke: Stroke, cap: LineCap): string {
   const dashAttribute = group.dash ? ` stroke-dasharray="${group.dash}"` : '';
-  return `<path d="${group.commands.join('')}" fill="none" stroke="${stroke.color}" stroke-width="${stroke.width}" stroke-linecap="butt" stroke-linejoin="miter"${dashAttribute}/>`;
+  return `<path d="${group.commands.join('')}" fill="none" stroke="${stroke.color}" stroke-width="${stroke.width}" stroke-linecap="${cap}" stroke-linejoin="miter"${dashAttribute}/>`;
+}
+
+const SVG_ANCHOR: Record<TextItem['anchor'], string> = {
+  start: 'start',
+  middle: 'middle',
+  end: 'end',
+};
+
+function groupTexts(items: Item[]): TextItem[][] {
+  const groups = new Map<string, TextItem[]>();
+  for (const item of items) {
+    if (item.t !== 'text') continue;
+    const key = `${item.size}|${item.color}|${item.anchor}|${item.font}`;
+    groups.set(key, [...(groups.get(key) ?? []), item]);
+  }
+  return [...groups.values()];
+}
+
+function renderTextGroup(texts: TextItem[]): string {
+  const [first] = texts;
+  if (!first) return '';
+  const spans = texts
+    .map((text) => `<tspan x="${text.x}" y="${text.y}">${escapeText(text.text)}</tspan>`)
+    .join('');
+  return `<text font-family="${UI_FONT_FAMILY}" font-size="${first.size}" fill="${first.color}" text-anchor="${SVG_ANCHOR[first.anchor]}">${spans}</text>`;
 }
 
 export function renderSvg(page: Page, styles: SvgStyles, { label }: SvgOptions): string {
   const paths = groupByStroke(page.items).flatMap((group) => {
     const stroke = styles[group.style];
-    return stroke ? [renderPath(group, stroke)] : [];
+    return stroke ? [renderPath(group, stroke, lineCapFor(group.style, styles))] : [];
   });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${page.width} ${page.height}" role="img" aria-label="${escapeAttribute(label)}">${paths.join('')}</svg>`;
+  const texts = groupTexts(page.items).map(renderTextGroup);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${page.width} ${page.height}" role="img" aria-label="${escapeAttribute(label)}">${paths.join('')}${texts.join('')}</svg>`;
 }

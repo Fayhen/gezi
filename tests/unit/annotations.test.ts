@@ -30,13 +30,41 @@ describe('row counter', () => {
     );
   });
 
-  it('omits a counter that would fall below the usable area, with a warning', () => {
+  it('may use the bottom margin, as the 420 on row 21 does', () => {
     const scene = build({ counter: { every: 20 } }, composition);
     const counters = texts(scene.pages[0]?.items);
-    expect(counters).toHaveLength(20);
-    expect(counters.at(-1)?.text).toBe('400');
+    expect(counters).toHaveLength(21);
+    expect(counters.at(-1)).toMatchObject({ text: '420', y: 278.886 });
+    expect(scene.warnings).toEqual([]);
+  });
+
+  it('omits a counter that would leave the page, with a warning', () => {
+    const scene = build(
+      { page: { margins: { top: 20, bottom: 1 } }, grid: { rows: 'auto' }, counter: { every: 20 } },
+      composition,
+    );
+    expect(texts(scene.pages[0]?.items).at(-1)?.text).toBe('420');
     expect(scene.warnings).toContainEqual({
-      code: 'counter-outside-area',
+      code: 'counter-outside-page',
+      path: 'counter.enabled',
+      params: { omitted: 1 },
+    });
+  });
+
+  it('omits a counter that would cross the ruler', () => {
+    const overrides: PresetOverrides = {
+      page: { margins: { top: 28.3, bottom: 6, left: 120 } },
+      grid: { cols: 3, rows: 21 },
+      counter: { every: 3 },
+    };
+    const withoutRuler = build(overrides, composition);
+    const withRuler = build({ ...overrides, ruler: true }, composition);
+    const counted = (scene: typeof withRuler) =>
+      texts(scene.pages[0]?.items).filter((text) => text.anchor === 'end');
+    expect(counted(withoutRuler)).toHaveLength(21);
+    expect(counted(withRuler)).toHaveLength(20);
+    expect(withRuler.warnings).toContainEqual({
+      code: 'counter-outside-page',
       path: 'counter.enabled',
       params: { omitted: 1 },
     });

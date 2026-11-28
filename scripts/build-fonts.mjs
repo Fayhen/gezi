@@ -1,0 +1,128 @@
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import subsetFont from 'subset-font';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const outDir = join(root, 'public', 'fonts');
+const require = createRequire(import.meta.url);
+
+const HEADER_LABELS = '姓名日期班级';
+const BASIC_LATIN = range(0x20, 0x7e);
+const LATIN_1 = range(0xa0, 0xff);
+
+const FAMILIES = [
+  { id: 'source-sans-3', package: '@fontsource/source-sans-3' },
+  { id: 'noto-sans-sc', package: '@fontsource/noto-sans-sc' },
+];
+
+function range(first, last) {
+  return Array.from({ length: last - first + 1 }, (_, index) => first + index);
+}
+
+function parseUnicodeRange(value) {
+  return value.split(',').map((part) => {
+    const [first, last] = part.trim().replace(/^U\+/i, '').split('-');
+    const start = Number.parseInt(first, 16);
+    return [start, last ? Number.parseInt(last, 16) : start];
+  });
+}
+
+async function readSlices(family) {
+  const packageDir = dirname(require.resolve(`${family.package}/package.json`));
+  const css = await readFile(join(packageDir, '400.css'), 'utf8');
+  const faces = css.matchAll(/url\(\.\/files\/([^)]+\.woff2)\)[^;]*;\s*unicode-range:\s*([^;]+);/g);
+  return [...faces].map(([, file, unicodeRange]) => ({
+    family: family.id,
+    file,
+    source: join(packageDir, 'files', file),
+    ranges: parseUnicodeRange(unicodeRange),
+  }));
+}
+
+function covers(slice, codePoint) {
+  return slice.ranges.some(([start, end]) => codePoint >= start && codePoint <= end);
+}
+
+async function isFresh(target, sources) {
+  try {
+    const built = (await stat(target)).mtimeMs;
+    const times = await Promise.all(sources.map(async (source) => (await stat(source)).mtimeMs));
+    return times.every((time) => time <= built);
+  } catch {
+    return false;
+  }
+}
+
+function toRanges(codePoints) {
+  const sorted = [...new Set(codePoints)].sort((a, b) => a - b);
+  const ranges = [];
+  for (const codePoint of sorted) {
+    const last = ranges.at(-1);
+    if (last && last[1] === codePoint - 1) last[1] = codePoint;
+    else ranges.push([codePoint, codePoint]);
+  }
+  return ranges;
+}
+
+async function cutBaseFont(name, slice, codePoints) {
+  const target = join(outDir, name);
+  if (!(await isFresh(target, [slice.source, fileURLToPath(import.meta.url)]))) {
+    const text = String.fromCodePoint(...codePoints);
+    const cut = await subsetFont(await readFile(slice.source), text, { targetFormat: 'sfnt' });
+    await writeFile(target, cut);
+  }
+  return { file: name, ranges: toRanges(codePoints) };
+}
+
+async function baseFonts(slicesByFamily) {
+  const [latinSlice] = slicesByFamily['source-sans-3'].filter((slice) =>
+    slice.file.includes('-latin-400'),
+  );
+  const latinCodePoints = [...BASIC_LATIN, ...LATIN_1].filter((codePoint) =>
+    covers(latinSlice, codePoint),
+  );
+  const fonts = [await cutBaseFont('ui-latin.ttf', latinSlice, latinCodePoints)];
+
+  const labelsBySlice = new Map();
+  for (const char of HEADER_LABELS) {
+    const codePoint = char.codePointAt(0);
+    const slice = slicesByFamily['noto-sans-sc'].find((candidate) => covers(candidate, codePoint));
+    if (!slice) throw new Error(`No Noto Sans SC slice covers ${char}`);
+    labelsBySlice.set(slice, [...(labelsBySlice.get(slice) ?? []), codePoint]);
+  }
+  let index = 0;
+  for (const [slice, codePoints] of labelsBySlice) {
+    fonts.push(await cutBaseFont(`ui-cjk-${index++}.ttf`, slice, codePoints));
+  }
+  return fonts;
+}
+
+// O fontkit não consegue cortar a partir de woff2; as fatias são servidas como sfnt.
+async function convertSlices(slices) {
+  await mkdir(join(outDir, 'slices'), { recursive: true });
+  return Promise.all(
+    slices.map(async (slice) => {
+      const file = `slices/${slice.file.replace(/\.woff2$/, '.ttf')}`;
+      const target = join(outDir, file);
+      if (!(await isFresh(target, [slice.source]))) {
+        const sfnt = await subsetFont(await readFile(slice.source), null, {
+          targetFormat: 'sfnt',
+          keepAllGlyphs: true,
+        });
+        await writeFile(target, sfnt);
+      }
+      return { file, ranges: slice.ranges };
+    }),
+  );
+}
+
+await mkdir(outDir, { recursive: true });
+const slicesByFamily = Object.fromEntries(
+  await Promise.all(FAMILIES.map(async (family) => [family.id, await readSlices(family)])),
+);
+const base = await baseFonts(slicesByFamily);
+const slices = await convertSlices(FAMILIES.flatMap((family) => slicesByFamily[family.id]));
+await writeFile(join(outDir, 'base.json'), `${JSON.stringify(base)}\n`);
+await writeFile(join(outDir, 'slices.json'), `${JSON.stringify(slices)}\n`);

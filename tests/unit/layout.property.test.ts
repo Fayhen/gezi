@@ -2,6 +2,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { validateConfig } from '../../src/core/config/validate';
 import { layout } from '../../src/core/layout';
+import { COUNTER_SIZE } from '../../src/core/layout/counter';
 import { computeGrid } from '../../src/core/layout/grid';
 import type { Item } from '../../src/core/scene/types';
 import { sheetConfigArbitrary } from '../support/arbitraries';
@@ -28,6 +29,10 @@ function points(item: Item): Array<[number, number]> {
   return [[item.x, item.y]];
 }
 
+function isCounter(item: Item): boolean {
+  return item.t === 'text' && item.anchor === 'end' && item.size === COUNTER_SIZE;
+}
+
 function firstItemOutside(items: Item[], bounds: Bounds): Item | undefined {
   return items.find((item) => !points(item).every((point) => inside(point, bounds)));
 }
@@ -51,7 +56,7 @@ describe('layout properties', { timeout: PROPERTY_TIMEOUT_MS }, () => {
     );
   });
 
-  it('keeps every item inside the printable area', () => {
+  it('keeps every item inside the printable area, and counters inside the page', () => {
     fc.assert(
       fc.property(sheetConfigArbitrary, (generated) => {
         const config = { ...generated, ruler: false };
@@ -63,8 +68,17 @@ describe('layout properties', { timeout: PROPERTY_TIMEOUT_MS }, () => {
           right: grid.page.width - margins.right,
           bottom: grid.page.height - margins.bottom,
         };
+        const pageBounds: Bounds = {
+          left: 0,
+          top: 0,
+          right: grid.page.width,
+          bottom: grid.page.height,
+        };
         for (const page of layout(config).pages) {
-          expect(firstItemOutside(page.items, bounds)).toBeUndefined();
+          const counters = page.items.filter(isCounter);
+          const others = page.items.filter((item) => !isCounter(item));
+          expect(firstItemOutside(others, bounds)).toBeUndefined();
+          expect(firstItemOutside(counters, pageBounds)).toBeUndefined();
         }
       }),
       { numRuns: RUNS },

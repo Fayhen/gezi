@@ -1,0 +1,190 @@
+import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
+
+const MM_PER_PT = 25.4 / 72;
+
+const DRAW_MOVE = 0;
+const DRAW_LINE = 1;
+const DRAW_CLOSE = 4;
+
+export type ReadStroke = { color: string; width: number; dash: number[]; cap: number };
+
+export type ReadSegment = { t: 'line'; x1: number; y1: number; x2: number; y2: number };
+export type ReadRect = { t: 'rect'; x: number; y: number; w: number; h: number };
+
+export type ReadPath = { stroke: ReadStroke; shapes: Array<ReadSegment | ReadRect> };
+
+export type ReadText = {
+  text: string;
+  start: number;
+  end: number;
+  y: number;
+  size: number;
+  color: string;
+  fonts: string[];
+};
+
+export type ReadPage = {
+  widthPt: number;
+  heightPt: number;
+  width: number;
+  height: number;
+  paths: ReadPath[];
+  texts: ReadText[];
+  glyphsByFont: Map<string, Set<string>>;
+  operators: string[];
+};
+
+type State = { color: string; fill: string; width: number; dash: number[]; cap: number };
+
+const OP_NAMES = Object.fromEntries(Object.entries(OPS).map(([name, code]) => [code, name]));
+
+const toMm = (pt: number) => pt * MM_PER_PT;
+
+function shapesFrom(data: ArrayLike<number>, pageHeightPt: number): Array<ReadSegment | ReadRect> {
+  const points: Array<[number, number]> = [];
+  const shapes: Array<ReadSegment | ReadRect> = [];
+  const flushLine = () => {
+    const [start, end] = points;
+    if (points.length === 2 && start && end) {
+      shapes.push({
+        t: 'line',
+        x1: toMm(start[0]),
+        y1: toMm(pageHeightPt - start[1]),
+        x2: toMm(end[0]),
+        y2: toMm(pageHeightPt - end[1]),
+      });
+    }
+  };
+  let index = 0;
+  while (index < data.length) {
+    const op = data[index++];
+    if (op === DRAW_MOVE) {
+      flushLine();
+      points.length = 0;
+      points.push([data[index++] ?? 0, data[index++] ?? 0]);
+    } else if (op === DRAW_LINE) {
+      points.push([data[index++] ?? 0, data[index++] ?? 0]);
+    } else if (op === DRAW_CLOSE) {
+      const xs = points.map(([x]) => x);
+      const ys = points.map(([, y]) => y);
+      const left = Math.min(...xs);
+      const top = Math.max(...ys);
+      shapes.push({
+        t: 'rect',
+        x: toMm(left),
+        y: toMm(pageHeightPt - top),
+        w: toMm(Math.max(...xs) - left),
+        h: toMm(top - Math.min(...ys)),
+      });
+      points.length = 0;
+    } else {
+      throw new Error(`Unexpected path operator ${op}`);
+    }
+  }
+  flushLine();
+  return shapes;
+}
+
+type Glyph = { unicode: string; width: number } | number;
+
+export async function readPdf(bytes: Uint8Array): Promise<ReadPage[]> {
+  const document = await getDocument({ data: bytes.slice(), useSystemFonts: false }).promise;
+  const pages: ReadPage[] = [];
+  for (let number = 1; number <= document.numPages; number++) {
+    const page = await document.getPage(number);
+    const [, , widthPt = 0, heightPt = 0] = page.view;
+    const list = await page.getOperatorList();
+    const stack: State[] = [];
+    let state: State = { color: '#000000', fill: '#000000', width: 1, dash: [], cap: 0 };
+    const paths: ReadPath[] = [];
+    const texts: ReadText[] = [];
+    const glyphsByFont = new Map<string, Set<string>>();
+    let text: ReadText | undefined;
+    let fontName = '';
+    let fontSize = 0;
+    let cursor = 0;
+    list.fnArray.forEach((fn, index) => {
+      const args = list.argsArray[index];
+      switch (fn) {
+        case OPS.save:
+          stack.push({ ...state });
+          break;
+        case OPS.restore:
+          state = stack.pop() ?? state;
+          break;
+        case OPS.setStrokeRGBColor:
+          state.color = String(args[0]).toUpperCase();
+          break;
+        case OPS.setFillRGBColor:
+          state.fill = String(args[0]).toUpperCase();
+          break;
+        case OPS.setLineWidth:
+          state.width = args[0];
+          break;
+        case OPS.setLineCap:
+          state.cap = args[0];
+          break;
+        case OPS.setDash:
+          state.dash = [...args[0]];
+          break;
+        case OPS.constructPath: {
+          const [, [data]] = args;
+          paths.push({
+            stroke: {
+              color: state.color,
+              width: toMm(state.width),
+              dash: state.dash.map(toMm),
+              cap: state.cap,
+            },
+            shapes: shapesFrom(data, heightPt),
+          });
+          break;
+        }
+        case OPS.beginText:
+          text = { text: '', start: 0, end: 0, y: 0, size: 0, color: '', fonts: [] };
+          break;
+        case OPS.setFont:
+          [fontName, fontSize] = args;
+          break;
+        case OPS.setTextMatrix: {
+          const [, , , , x, y] = args[0];
+          if (text && text.text === '') {
+            text.start = toMm(x);
+            text.y = toMm(heightPt - y);
+          }
+          cursor = x;
+          break;
+        }
+        case OPS.showText:
+          if (!text) break;
+          for (const glyph of args[0] as Glyph[]) {
+            if (typeof glyph === 'number') continue;
+            text.text += glyph.unicode;
+            const used = glyphsByFont.get(fontName) ?? new Set<string>();
+            glyphsByFont.set(fontName, used.add(glyph.unicode));
+            cursor += (glyph.width / 1000) * fontSize;
+          }
+          text.end = toMm(cursor);
+          text.size = toMm(fontSize);
+          text.color = state.fill;
+          if (!text.fonts.includes(fontName)) text.fonts.push(fontName);
+          break;
+        case OPS.endText:
+          if (text) texts.push(text);
+          text = undefined;
+          break;
+      }
+    });
+    pages.push({
+      widthPt,
+      heightPt,
+      width: toMm(widthPt),
+      height: toMm(heightPt),
+      paths,
+      texts,
+      glyphsByFont,
+      operators: list.fnArray.map((fn) => OP_NAMES[fn] ?? String(fn)),
+    });
+  }
+  return pages;
+}

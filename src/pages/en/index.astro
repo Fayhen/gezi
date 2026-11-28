@@ -2,6 +2,7 @@
 import { layout } from '../../core/layout';
 import { resolvePreset } from '../../core/presets';
 import Base from '../../layouts/Base.astro';
+import DownloadPdf from '../../ui/DownloadPdf';
 import SheetPreview from '../../ui/SheetPreview';
 
 const PRESET_ID = 'tian-16';
@@ -23,6 +24,7 @@ const label = `A4, 田字格 ${summary.cell} mm, ${summary.cols} × ${summary.ro
     <figure>
       <SheetPreview client:load presetId={PRESET_ID} label={label} />
     </figure>
+    <DownloadPdf client:idle presetId={PRESET_ID} />
   </main>
 </Base>
 
@@ -55,5 +57,51 @@ const label = `A4, 田字格 ${summary.cell} mm, ${summary.cols} × ${summary.ro
 
   figure :global(.sheet-preview svg) {
     display: block;
+  }
+
+  main :global(.download-pdf) {
+    margin-top: var(--gz-space-6);
+  }
+
+  main :global(.download-pdf button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gz-space-2);
+    min-height: var(--gz-target);
+    padding: 0 var(--gz-space-5);
+    border: 0;
+    border-radius: var(--gz-radius-md);
+    background: var(--gz-accent);
+    color: var(--gz-on-accent);
+    font: inherit;
+    font-size: var(--gz-text-lg);
+    line-height: var(--gz-leading-lg);
+    font-weight: var(--gz-weight-bold);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  main :global(.download-pdf button:hover:not([aria-disabled='true'])) {
+    background: var(--gz-accent-hover);
+  }
+
+  main :global(.download-pdf button:focus-visible) {
+    outline: var(--gz-focus-ring) solid var(--gz-focus);
+    outline-offset: var(--gz-focus-ring);
+  }
+
+  main :global(.download-pdf button[aria-disabled='true']) {
+    background: var(--gz-disabled-bg);
+    color: var(--gz-disabled-text);
+    cursor: progress;
+  }
+
+  main :global(.download-pdf p) {
+    margin: var(--gz-space-2) 0 0;
+    min-height: var(--gz-leading-sm);
+    font-size: var(--gz-text-sm);
+    line-height: var(--gz-leading-sm);
+    color: var(--gz-danger);
   }
 </style>
