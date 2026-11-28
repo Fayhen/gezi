@@ -1,0 +1,245 @@
+/* Gézi 格子 — tokens da direção A (Papelaria)
+   Tema claro em :root, escuro em [data-theme="dark"] e por preferência do sistema.
+   A folha (--gz-paper e linhas) é sempre branca e não muda com o tema. */
+
+:root {
+  color-scheme: light;
+
+  /* Superfícies */
+  --gz-bg: #EFE9DF;  /* mesa atrás da folha */
+  --gz-surface: #FBF8F3;  /* cabeçalho, painel, gaveta */
+  --gz-raised: #FFFFFF;  /* campos, cartões, bandeja de ações */
+  --gz-sunken: #F3ECE1;  /* hover de linha, fundo de miniatura */
+  --gz-hover: #F7F2EA;  /* hover de botão claro */
+  --gz-chip: #EFE6D8;  /* trilho de segmentado, pílula "auto" */
+
+  /* Bordas */
+  --gz-border: #E3DACB;  /* divisórias */
+  --gz-border-subtle: #E9E1D4;  /* entre seções do painel */
+  --gz-border-control: #D6CCBD;  /* contorno de botões e cartões de opção */
+  --gz-border-input: #948979;  /* contorno de campos (≥ 3:1) */
+
+  /* Texto e ícones */
+  --gz-text: #2A2521;  /* texto principal */
+  --gz-text-2: #4E463E;  /* navegação, texto secundário */
+  --gz-text-muted: #5E554C;  /* ajuda, resumos, legendas (≥ 4,5:1) */
+  --gz-icon: #6A6056;  /* ícones neutros */
+  --gz-text-faint: #8A7F73;  /* separadores decorativos */
+
+  /* Acento 朱红 */
+  --gz-accent: #D23F31;  /* mesma cor da linha da folha; texto branco 4,7:1 */
+  --gz-accent-hover: #B0342A;  /* hover do botão principal */
+  --gz-accent-text: #A8322A;  /* links e texto em acento */
+  --gz-accent-tint: #FBE7E3;  /* fundo de opção selecionada */
+  --gz-on-accent: #FFFFFF;  /* texto sobre acento */
+  --gz-focus: #B0342A;  /* anel de foco 2 px, afastado 2 px */
+
+  /* Estados */
+  --gz-warn: #7A4F00;  /* texto de aviso */
+  --gz-warn-bg: #FFF4D6;
+  --gz-warn-border: #A87200;  /* borda de campo com aviso */
+  --gz-danger: #A3241A;  /* texto e borda de erro */
+  --gz-danger-bg: #FCEBE8;
+  --gz-success: #2E6B45;  /* confirmação */
+  --gz-success-bg: #E4F1E8;
+  --gz-disabled-bg: #F3EFE8;
+  --gz-disabled-text: #9A9085;
+  --gz-disabled-border: #DDD5C9;
+
+  /* Controles e réguas */
+  --gz-track: #DCD2C3;  /* trilho do controle deslizante */
+  --gz-knob-off: #6A6056;  /* botão do interruptor desligado */
+  --gz-ruler-bg: #FBF8F3;
+  --gz-ruler-tick: #6E655C;
+  --gz-ruler-text: #5E554C;
+  --gz-ruler-margin: #F6DDD8;  /* faixa das margens */
+  --gz-ruler-line: #D23F31;  /* limite das margens */
+
+  /* Sombras */
+  --gz-shadow-card: 0 1px 2px rgba(58,40,22,.06);
+  --gz-shadow-thumb: 0 1px 3px rgba(58,40,22,.10);
+  --gz-shadow-sheet: 0 1px 2px rgba(58,40,22,.10), 0 10px 28px rgba(58,40,22,.12);
+  --gz-shadow-tray: 0 1px 2px rgba(58,40,22,.08), 0 12px 32px rgba(58,40,22,.16);
+  --gz-shadow-drawer: 0 -8px 24px rgba(58,40,22,.12);
+
+  /* Folha — fixa em todos os temas */
+  --gz-paper: #FFFFFF;
+  --gz-sheet-line: #D23F31;
+  --gz-sheet-guide: #E89A92;
+  --gz-sheet-counter: #6B6B6B;
+
+  /* Estilos de linha prontos: linha / guia */
+  --gz-style-red-line: #D23F31;    --gz-style-red-guide: #E89A92;
+  --gz-style-green-line: #2E7D4F;  --gz-style-green-guide: #9CC7AC;
+  --gz-style-black-line: #2B2B2B;  --gz-style-black-guide: #A6A6A6;
+  --gz-style-blue-line: #2F5FA7;   --gz-style-blue-guide: #9DB5DC;
+
+  /* Tipografia */
+  --gz-font-ui: "Source Sans 3", system-ui, sans-serif;  /* cobre ǎ ǐ ǒ ǔ ǚ do pinyin */
+  --gz-font-kai: "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", serif;  /* só para Hanzi */
+  --gz-text-xs: 12px;  --gz-leading-xs: 16px;  /* legendas, tamanho nas miniaturas */
+  --gz-text-sm: 14px;  --gz-leading-sm: 20px;  /* rótulos, resumos, ajuda */
+  --gz-text-md: 15px;  --gz-leading-md: 22px;  /* corpo da interface, botões */
+  --gz-text-lg: 16px;  --gz-leading-lg: 24px;  /* títulos de seção, valores de campo, botão principal */
+  --gz-text-xl: 18px;  --gz-leading-xl: 28px;  /* corpo das páginas, perguntas do FAQ */
+  --gz-text-2xl: 20px;  --gz-leading-2xl: 28px;  /* marca, valores em destaque */
+  --gz-text-3xl: 28px;  --gz-leading-3xl: 34px;  /* títulos de seção nas páginas */
+  --gz-text-4xl: 40px;  --gz-leading-4xl: 46px;  /* título da galeria */
+  --gz-text-5xl: 44px;  --gz-leading-5xl: 50px;  /* título da página de modelo */
+  --gz-weight-regular: 400;
+  --gz-weight-medium: 500;
+  --gz-weight-semibold: 600;
+  --gz-weight-bold: 700;
+
+  /* Espaçamento — base 4 px */
+  --gz-space-1: 4px;
+  --gz-space-2: 8px;
+  --gz-space-3: 12px;
+  --gz-space-4: 16px;
+  --gz-space-5: 20px;
+  --gz-space-6: 24px;
+  --gz-space-8: 32px;
+  --gz-space-10: 40px;
+  --gz-space-12: 48px;
+  --gz-space-16: 64px;
+  --gz-space-18: 72px;
+
+  /* Raios */
+  --gz-radius-xs: 5px;  /* miniaturas */
+  --gz-radius-sm: 8px;  /* campos */
+  --gz-radius-md: 10px;  /* botões, opções */
+  --gz-radius-lg: 14px;  /* cartões, bandeja */
+  --gz-radius-xl: 16px;  /* gaveta, figura */
+  --gz-radius-pill: 999px;  /* atalhos, pílulas */
+
+  /* Medidas fixas */
+  --gz-target: 44px;       /* alvo mínimo de toque */
+  --gz-focus-ring: 2px;
+  --gz-header-h: 64px;
+  --gz-panel-w: 360px;
+  --gz-ruler: 20px;        /* espessura das réguas da prévia */
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Superfícies */
+  --gz-bg: #1A1714;  /* mesa atrás da folha */
+  --gz-surface: #23201C;  /* cabeçalho, painel, gaveta */
+  --gz-raised: #2C2824;  /* campos, cartões, bandeja de ações */
+  --gz-sunken: #34302B;  /* hover de linha, fundo de miniatura */
+  --gz-hover: #35302B;  /* hover de botão claro */
+  --gz-chip: #3A342E;  /* trilho de segmentado, pílula "auto" */
+
+  /* Bordas */
+  --gz-border: #3A342E;  /* divisórias */
+  --gz-border-subtle: #322D28;  /* entre seções do painel */
+  --gz-border-control: #4A433C;  /* contorno de botões e cartões de opção */
+  --gz-border-input: #8C8276;  /* contorno de campos (≥ 3:1) */
+
+  /* Texto e ícones */
+  --gz-text: #F1EBE2;  /* texto principal */
+  --gz-text-2: #DDD4C8;  /* navegação, texto secundário */
+  --gz-text-muted: #BDB3A6;  /* ajuda, resumos, legendas (≥ 4,5:1) */
+  --gz-icon: #B0A699;  /* ícones neutros */
+  --gz-text-faint: #7E7468;  /* separadores decorativos */
+
+  /* Acento 朱红 */
+  --gz-accent: #D23F31;  /* mesma cor da linha da folha; texto branco 4,7:1 */
+  --gz-accent-hover: #B0342A;  /* hover do botão principal */
+  --gz-accent-text: #F08A7E;  /* links e texto em acento */
+  --gz-accent-tint: #41231F;  /* fundo de opção selecionada */
+  --gz-on-accent: #FFFFFF;  /* texto sobre acento */
+  --gz-focus: #F08A7E;  /* anel de foco 2 px, afastado 2 px */
+
+  /* Estados */
+  --gz-warn: #F2C66B;  /* texto de aviso */
+  --gz-warn-bg: #3A2F17;
+  --gz-warn-border: #D9A53A;  /* borda de campo com aviso */
+  --gz-danger: #FF9A8E;  /* texto e borda de erro */
+  --gz-danger-bg: #45211D;
+  --gz-success: #8FD3A8;  /* confirmação */
+  --gz-success-bg: #1E3427;
+  --gz-disabled-bg: #29251F;
+  --gz-disabled-text: #7E7468;
+  --gz-disabled-border: #3A342E;
+
+  /* Controles e réguas */
+  --gz-track: #4A433C;  /* trilho do controle deslizante */
+  --gz-knob-off: #B0A699;  /* botão do interruptor desligado */
+  --gz-ruler-bg: #23201C;
+  --gz-ruler-tick: #A59B8E;
+  --gz-ruler-text: #CFC6B9;
+  --gz-ruler-margin: #4A2A25;  /* faixa das margens */
+  --gz-ruler-line: #E2584A;  /* limite das margens */
+
+  /* Sombras */
+  --gz-shadow-card: 0 1px 2px rgba(0,0,0,.30);
+  --gz-shadow-thumb: 0 1px 3px rgba(0,0,0,.40);
+  --gz-shadow-sheet: 0 1px 2px rgba(0,0,0,.40), 0 12px 32px rgba(0,0,0,.45);
+  --gz-shadow-tray: 0 1px 2px rgba(0,0,0,.40), 0 12px 32px rgba(0,0,0,.50);
+  --gz-shadow-drawer: 0 -8px 24px rgba(0,0,0,.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    /* Superfícies */
+    --gz-bg: #1A1714;  /* mesa atrás da folha */
+    --gz-surface: #23201C;  /* cabeçalho, painel, gaveta */
+    --gz-raised: #2C2824;  /* campos, cartões, bandeja de ações */
+    --gz-sunken: #34302B;  /* hover de linha, fundo de miniatura */
+    --gz-hover: #35302B;  /* hover de botão claro */
+    --gz-chip: #3A342E;  /* trilho de segmentado, pílula "auto" */
+
+    /* Bordas */
+    --gz-border: #3A342E;  /* divisórias */
+    --gz-border-subtle: #322D28;  /* entre seções do painel */
+    --gz-border-control: #4A433C;  /* contorno de botões e cartões de opção */
+    --gz-border-input: #8C8276;  /* contorno de campos (≥ 3:1) */
+
+    /* Texto e ícones */
+    --gz-text: #F1EBE2;  /* texto principal */
+    --gz-text-2: #DDD4C8;  /* navegação, texto secundário */
+    --gz-text-muted: #BDB3A6;  /* ajuda, resumos, legendas (≥ 4,5:1) */
+    --gz-icon: #B0A699;  /* ícones neutros */
+    --gz-text-faint: #7E7468;  /* separadores decorativos */
+
+    /* Acento 朱红 */
+    --gz-accent: #D23F31;  /* mesma cor da linha da folha; texto branco 4,7:1 */
+    --gz-accent-hover: #B0342A;  /* hover do botão principal */
+    --gz-accent-text: #F08A7E;  /* links e texto em acento */
+    --gz-accent-tint: #41231F;  /* fundo de opção selecionada */
+    --gz-on-accent: #FFFFFF;  /* texto sobre acento */
+    --gz-focus: #F08A7E;  /* anel de foco 2 px, afastado 2 px */
+
+    /* Estados */
+    --gz-warn: #F2C66B;  /* texto de aviso */
+    --gz-warn-bg: #3A2F17;
+    --gz-warn-border: #D9A53A;  /* borda de campo com aviso */
+    --gz-danger: #FF9A8E;  /* texto e borda de erro */
+    --gz-danger-bg: #45211D;
+    --gz-success: #8FD3A8;  /* confirmação */
+    --gz-success-bg: #1E3427;
+    --gz-disabled-bg: #29251F;
+    --gz-disabled-text: #7E7468;
+    --gz-disabled-border: #3A342E;
+
+    /* Controles e réguas */
+    --gz-track: #4A433C;  /* trilho do controle deslizante */
+    --gz-knob-off: #B0A699;  /* botão do interruptor desligado */
+    --gz-ruler-bg: #23201C;
+    --gz-ruler-tick: #A59B8E;
+    --gz-ruler-text: #CFC6B9;
+    --gz-ruler-margin: #4A2A25;  /* faixa das margens */
+    --gz-ruler-line: #E2584A;  /* limite das margens */
+
+    /* Sombras */
+    --gz-shadow-card: 0 1px 2px rgba(0,0,0,.30);
+    --gz-shadow-thumb: 0 1px 3px rgba(0,0,0,.40);
+    --gz-shadow-sheet: 0 1px 2px rgba(0,0,0,.40), 0 12px 32px rgba(0,0,0,.45);
+    --gz-shadow-tray: 0 1px 2px rgba(0,0,0,.40), 0 12px 32px rgba(0,0,0,.50);
+    --gz-shadow-drawer: 0 -8px 24px rgba(0,0,0,.45);
+  }
+}
