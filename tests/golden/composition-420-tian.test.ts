@@ -37,14 +37,14 @@ describe('golden #1: composition-420-tian on A4', () => {
     }
   });
 
-  it('starts at 14.266 mm, steps 12.684 mm and ends at 276.947 mm', () => {
+  it('starts at 14.266 mm, steps 12.684 mm and ends at 276.946 mm', () => {
     expect(rows).toHaveLength(21);
     rows.forEach((row, index) => {
       expect(row.y).toBeCloseTo(14.266 + index * 12.684, TOLERANCE_DIGITS);
       expect(row.h).toBeCloseTo(9, TOLERANCE_DIGITS);
     });
     const last = rows.at(-1);
-    expect((last?.y ?? 0) + (last?.h ?? 0)).toBeCloseTo(276.947, TOLERANCE_DIGITS);
+    expect((last?.y ?? 0) + (last?.h ?? 0)).toBeCloseTo(276.946, TOLERANCE_DIGITS);
   });
 
   it('uses the reference strokes', () => {
