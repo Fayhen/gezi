@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!docs", "!tests/golden/reference", "!src/styles/tokens.css"]
+    "includes": ["**", "!docs", "!**/*.md", "!tests/golden/reference", "!src/styles/tokens.css"]
   },
   "formatter": {
     "enabled": true,
