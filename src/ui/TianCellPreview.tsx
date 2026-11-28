@@ -17,7 +17,6 @@ export default function TianCellPreview({ cell, label }: Props) {
     <div
       class="tian-cell-preview"
       style={{ width: `${page.width}mm`, height: `${page.height}mm` }}
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: markup comes from our own renderer, never from user input
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );
