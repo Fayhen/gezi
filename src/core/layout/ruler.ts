@@ -18,7 +18,7 @@ export type Ruler = { lines: LineItem[]; texts: TextItem[]; warnings: Warning[] 
 export function checkRuler(config: SheetConfig, grid: GridGeometry): Ruler {
   if (!config.ruler) return { lines: [], texts: [], warnings: [] };
   const { bottom, left } = config.page.margins;
-  const y = grid.page.height - bottom / 2;
+  const y = Math.min(grid.page.height - bottom / 2, grid.page.height - TICK_HALF);
   const right = left + RULER_LENGTH;
   const ticks = Array.from({ length: RULER_LENGTH / RULER_TICK_STEP + 1 }, (_, index) => {
     const x = left + index * RULER_TICK_STEP;
