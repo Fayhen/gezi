@@ -17,7 +17,8 @@
     "test:e2e": "playwright test",
     "pdf:goldens": "pnpm fonts && tsx scripts/print-goldens.ts",
     "lint": "biome check . && astro check",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "check:bundle": "node scripts/check-bundle.mjs"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.6",
