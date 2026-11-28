@@ -62,7 +62,7 @@ O mesmo `src/core` roda no navegador e no build. Por isso o PDF pronto de cada p
 | Camada | Escolha | Por quê |
 | --- | --- | --- |
 | Site e páginas | Astro (saída estática) | Páginas por modelo pré-renderizadas para SEO, rotas por idioma e [ação oficial de deploy no GitHub Pages](https://docs.astro.build/en/guides/deploy/github) |
-| Editor interativo | Uma ilha Preact + `@preact/signals` | Poucos KB, estado reativo simples, padrões de React que o Claude Code domina |
+| Editor interativo | Uma ilha Preact + `@preact/signals` (MIT) | Poucos KB, estado reativo simples, padrões de React que o Claude Code domina |
 | Linguagem | TypeScript em modo `strict` | Tipos da configuração e da cena são o contrato entre módulos |
 | Checagem de tipos | `@astrojs/check` (MIT) + `@types/node` (MIT) | `astro check` cobre `.astro` e `.ts`; fixa o TypeScript em 6.x enquanto não suportar o 7 |
 | Validação | Zod (MIT) | Um schema só para URL, UI, presets e testes |
@@ -70,8 +70,9 @@ O mesmo `src/core` roda no navegador e no build. Por isso o PDF pronto de cada p
 | Pinyin (fase 2) | [`pinyin-pro`](https://unpkg.com/pinyin-pro@3.27.0/README.md) (MIT) | Converte Hanzi em pinyin com tons e trata palavras com mais de uma leitura |
 | Fonte modelo (fase 2) | [LXGW WenKai](https://fontsource.org/fonts/lxgw-wenkai/about) (OFL 1.1) | Estilo 楷体 (kai), bom como modelo de escrita à mão; licença permite embutir |
 | Ordem dos traços (fase 3) | [`hanzi-writer-data`](https://hanziwriter.org/license.html) | Dados sob Arphic Public License, separada do código MIT: ficam isolados em `public/data/strokes/` |
-| Testes | Vitest, fast-check (MIT), Playwright, axe-core, `pdfjs-dist` (Apache-2.0) | Unidade, propriedades, ponta a ponta, acessibilidade e leitura dos PDFs gerados |
+| Testes | Vitest, fast-check (MIT), Playwright, `axe-core` + `@axe-core/playwright` (MPL-2.0, só em dev), `pdfjs-dist` (Apache-2.0) | Unidade, propriedades, ponta a ponta, acessibilidade e leitura dos PDFs gerados |
 | Fonte da interface | Source Sans 3 via `@fontsource/source-sans-3` (OFL 1.1) | Cobre as vogais com tom do pinyin; servida pelo próprio site, sem Google Fonts. Também é a fonte de interface do PDF |
+| Hanzi da interface | LXGW WenKai via `@fontsource/lxgw-wenkai` (OFL 1.1), cortada no build | Só os Hanzi dos arquivos de mensagens (botões 方 田 米…, nomes das grades), em `--gz-font-kai`. A fonte modelo completa do SPEC-07 continua sob demanda |
 | Fonte CJK da interface do PDF | Noto Sans SC via `@fontsource/noto-sans-sc` (OFL 1.1) | Rótulos 姓名日期班级 e títulos com Hanzi; a Source Sans 3 não tem Hanzi. Fatias servidas pelo site como sfnt (o fontkit não corta a partir de woff2), carregadas sob demanda |
 | Corte de fontes no build | `subset-font` (BSD-3-Clause, sobre `harfbuzzjs`, MIT) | Gera em `public/fonts/` os cortes base da fonte de interface (`scripts/build-fonts.mjs`) |
 | Lint e formatação | Biome | Uma ferramenta só, rápida |
@@ -85,7 +86,7 @@ O mesmo `src/core` roda no navegador e no build. Por isso o PDF pronto de cada p
 2. Geometria só existe no núcleo. Renderizadores convertem unidades e desenham; não decidem posições.
 3. A cena é determinística: mesma configuração, mesma cena, com coordenadas arredondadas a 0,001 mm.
 4. Geração de PDF roda num Web Worker para não travar a interface.
-5. Toda dependência nova entra nesta tabela com sua licença. Aceitas: MIT, Apache-2.0, BSD, ISC, OFL (fontes). Arphic só para os dados de traços.
+5. Toda dependência nova entra nesta tabela com sua licença. Aceitas: MIT, Apache-2.0, BSD, ISC, OFL (fontes). Arphic só para os dados de traços. MPL-2.0 só em `devDependencies` de teste que nunca entram no bundle (axe-core).
 
 ### Estrutura do repositório
 
@@ -267,7 +268,7 @@ Ordem de desenho, de baixo para cima: guias → linhas de pinyin → divisórias
 | `mi` | 米字格 mǐzìgé, "arroz" | As de 田 mais as duas diagonais |
 | `jing` | 井字格 jǐngzìgé / 九宫格 | Duas horizontais e duas verticais, em 1/3 e 2/3 |
 | `huigong` | 回宫格 huígōnggé | Quadrado interno centrado, lado = `innerRatio × cell` |
-| `mihuigong` | 米字回宫格 | As de 米 mais o quadrado interno |
+| `mihuigong` | 米字回宫格 mǐzì huígōnggé (na UI compacta, 米回格 mǐhuígé) | As de 米 mais o quadrado interno |
 | `none` | 四线三格 sì xiàn sān gé (só pinyin) | Sem células; só as faixas de quatro linhas |
 
 FASE 2 PODE trazer grades com guia oval e com marca só no centro.
@@ -286,7 +287,7 @@ Na fórmula, L é o comprimento da guia e d₀ = `dashTarget`. O padrão de 1,07
 
 - **Faixa de pinyin (四线三格):** quatro linhas igualmente espaçadas, com altura padrão de 0,5 × `cell`, acima de cada linha de células. A 1ª e a 4ª são tracejadas no estilo `guide`, com o tracejado simétrico (célula a célula; na grade `none`, pela largura toda). A 2ª e a 3ª, que limitam a zona do meio, onde fica a maior parte das letras, são sólidas no estilo `pinyinLine` (padrão: cor do contorno, 0,25 mm). A folha só de pinyin (`none`) e a faixa acima do 拼音田字格 seguem o mesmo estilo.
 - **Cabeçalho:** faixa de 12 mm com campos sublinhados (姓名 Nome, 日期 Data, 班级 Turma) e título opcional. `labels` escolhe rótulos em chinês, no idioma da interface ou nos dois. Linha de base a 8 mm do topo da faixa; título de 5 mm à esquerda, ocupando 1/3 da largura; rótulos de 3,5 mm, cada campo com o sublinhado no estilo `divider` sobre a linha de base, 1 mm depois do rótulo, e 3 mm entre campos. Os rótulos no idioma da interface entram por parâmetro (`layout(config, { headerLabels })`), para o núcleo não depender de i18n.
-- **Contador:** texto cinza #6B6B6B de 1,9 mm, alinhado à direita da linha, com a linha de base 1,94 mm abaixo dela, nas linhas em que o total acumulado de células é múltiplo de `every`. Só aparece com `rowGap` ≥ 2,5 mm. A interface oferece dois modos: "a cada 100 quadrados" e "a cada linha" (`every = cols`, total acumulado no fim de cada linha: 20, 40, 60…). Com "a cada 100", só valem valores de `every` múltiplos de `cols`. O contador pode ocupar a margem inferior (é o caso do "420" na 21ª linha no modo "a cada linha"); só é omitido, com aviso, se sair da página ou cruzar a régua. O total recomeça a cada página, porque as páginas repetidas são idênticas.
+- **Contador:** texto cinza #6B6B6B de 1,9 mm, alinhado à direita da linha, com a linha de base 1,94 mm abaixo dela, nas linhas em que o total acumulado de células é múltiplo de `every`. Só aparece com `rowGap` ≥ 2,5 mm. A interface oferece dois modos: "a cada 100 quadrados" e "a cada linha" (`every = cols`, total acumulado no fim de cada linha: 20, 40, 60…). Com "a cada 100", só valem valores de `every` múltiplos de `cols`. O contador pode ocupar a margem inferior (é o caso do "420" na 21ª linha no modo "a cada linha"); só é omitido se sair da página (aviso `counter-outside-page`) ou cruzar a régua de conferência (aviso `counter-overlaps-ruler`; a régua tem prioridade). O total recomeça a cada página, porque as páginas repetidas são idênticas.
 - **Régua:** com `ruler` ligado, uma linha de 50 mm com marcas a cada 10 mm na margem inferior, para o usuário conferir a escala da impressão. Começa na margem esquerda, na metade da altura da margem inferior; marcas de 2 mm no estilo `divider`; rótulo "50 mm" de 1,9 mm, 1,5 mm à direita da linha. Margem inferior abaixo de 4 mm gera aviso.
 
 ### Critérios de aceitação
@@ -314,11 +315,12 @@ Dois renderizadores consomem a mesma `Scene`: SVG para a pré-visualização ao 
 - **Conversão:** mm × 72/25,4 e inversão do eixo Y, só aqui.
 - **Tracejado nativo:** usa o operador de tracejado do PDF, com pontas retas e cantos em esquina. Nunca desenhar o tracejado como retângulos preenchidos, que multiplicam o tamanho do arquivo (um 田字格 de 16 mm chega a 2.640 deles).
 - **Fontes:**
-  - Uma fonte de interface pequena (OFL), pré-cortada no build só com dígitos, latim básico e os rótulos fixos 姓名日期班级. Carrega com o app.
+  - Uma fonte de interface pequena (OFL), pré-cortada no build com latim básico, Latin-1, a pontuação comum (– — ‘ ’ “ ” …), as vogais com tom do pinyin (ā á ǎ à, ē é ě è, ī í ǐ ì, ō ó ǒ ò, ū ú ǔ ù, ǖ ǘ ǚ ǜ ü, maiúsculas e minúsculas) e os rótulos fixos 姓名日期班级. Carrega com o app.
+  - O nome PostScript embutido é o da família no peso usado (`SourceSans3-Regular`, `NotoSansSC-Regular`), com o prefixo de subconjunto.
   - Títulos com outros caracteres chineses carregam a fonte completa sob demanda e embutem só os glifos usados.
 - **Arquivo pequeno:** páginas iguais PODEM reutilizar o mesmo conteúdo (Form XObject). Meta: 1 página ≤ 80 KB; 50 páginas ≤ 400 KB.
 - **Metadados:** título descritivo ("田字格 9 mm — A4"), `Creator: Gézi`. Nada de propaganda dentro do arquivo.
-- **Nome do arquivo:** `gezi-tian-9mm-a4-21x20.pdf`.
+- **Nome do arquivo:** `gezi-{grade}-{célula}mm-{formato}-{linhas}x{colunas}.pdf`, como `gezi-tian-9mm-a4-21x20.pdf`. A orientação só entra em paisagem, depois do formato: `gezi-tian-9mm-a4-landscape-14x29.pdf`. A folha só de pinyin: `gezi-pinyin-lines-a4-24lines.pdf`.
 - **Worker:** a geração roda num Web Worker. Acima de 300 ms, o botão mostra progresso.
 
 ### Imprimir
@@ -340,7 +342,7 @@ O editor é uma tela só: controles de um lado, a folha em proporção real do o
 
 ### Estrutura
 
-- **Desktop (≥ 1024 px):** cabeçalho fino (nome, idioma, link do GitHub); painel de controles de 360 px à esquerda; pré-visualização ocupando o resto; barra de ações fixa embaixo do preview com Baixar PDF, Imprimir, Copiar link e o resumo.
+- **Desktop (≥ 1024 px):** cabeçalho fino (nome, idioma, tema, link do GitHub); painel de controles de 360 px à esquerda; pré-visualização ocupando o resto; barra de ações fixa embaixo do preview com Baixar PDF, Imprimir, Copiar link e o resumo.
 - **Celular (< 1024 px):** preview no topo; controles numa gaveta inferior com abas; Baixar PDF fixo no rodapé.
 - **Réguas da prévia:** réguas em mm ou polegadas nas bordas da pré-visualização, com a faixa das margens destacada. Só na tela, nunca no PDF; são estado da interface e não entram na `SheetConfig` nem na URL. Não confundir com a régua de conferência (`ruler`), que é impressa.
 - **Resumo vivo:** uma linha sempre visível, por exemplo "A4 · 田字格 9 mm · 20 × 21 = 420 quadrados · 1 página".
@@ -348,11 +350,11 @@ O editor é uma tela só: controles de um lado, a folha em proporção real do o
 ### Grupos de controles, em ordem
 
 1. **Modelo:** galeria de miniaturas dos presets (SPEC-06), desenhadas pelo próprio renderizador SVG.
-2. **Grade:** tipo (botões com ícone de cada grade e o Hanzi 方 田 米 井 回); tamanho da célula (controle deslizante + campo em mm + atalhos 9/12/16/20); colunas e linhas (auto ou número); espaço entre linhas; ajuste à largura.
+2. **Grade:** tipo (sete botões com ícone de cada grade e o Hanzi 方 田 米 井 / 回 米回 四线); tamanho da célula (controle deslizante + campo em mm + atalhos 9/12/16/20); colunas e linhas (auto ou número); espaço entre linhas e entre colunas; ajuste à largura; alinhamento vertical; quadrado interno (só 回 e 米回).
 3. **Linhas e cores:** paleta pronta (Vermelho, Verde, Preto, Azul) + cor livre; espessura de contorno, divisória e guia; estilo da guia (tracejada, pontilhada, sólida).
 4. **Pinyin:** ligar/desligar e altura da faixa.
-5. **Cabeçalho:** campos, título e idioma dos rótulos.
-6. **Página:** formato, orientação, margens, número de páginas, contador, régua de conferência.
+5. **Cabeçalho:** campos, título e idioma dos rótulos (chinês, idioma da interface ou os dois).
+6. **Página:** formato (A4, Letter, A5, B5), orientação, margens, número de páginas, contador, régua de conferência.
 7. **Avançado** (recolhido): restaurar padrão, salvar em "Meus modelos", exportar e importar JSON.
 
 ### Comportamento
@@ -360,13 +362,14 @@ O editor é uma tela só: controles de um lado, a folha em proporção real do o
 - Cada mudança atualiza o preview na hora e a URL via `history.replaceState`.
 - Avisos aparecem ao lado do controle que os causou, nunca em modal.
 - Copiar link mostra uma confirmação discreta de 2 s.
-- Cada tipo de grade tem uma dica com Hanzi, pinyin e uma frase sobre para que serve.
+- Cada tipo de grade tem uma dica com Hanzi, pinyin e uma frase sobre para que serve. Na UI compacta (botão, cartão da galeria) o 米字回宫格 aparece como 米回格; o nome completo fica na dica, no rótulo acessível, no título do PDF e na página de modelo.
+- `localStorage` guarda a última folha: a query da URL tem prioridade; sem query, abre a última folha; "Restaurar padrão" apaga essa memória.
 - Sem anúncios, sem pop-ups, sem pedido de e-mail. Um link "Apoie" discreto no rodapé é aceitável.
 
 ### Idiomas
 
-- v1 com inglês, português (pt-BR) e chinês simplificado, em rotas próprias (`/en/`, `/pt-br/`, `/zh/`).
-- A raiz detecta o idioma do navegador uma única vez e redireciona; a escolha manual fica salva.
+- v1 com inglês, português (pt-BR) e chinês simplificado, em rotas próprias (`/en/`, `/pt-br/`, `/zh/`). O editor é a página inicial de cada idioma.
+- A raiz detecta o idioma do navegador uma única vez e redireciona (escolha salva > `navigator.languages` > inglês; sem JavaScript, inglês); a escolha manual fica salva.
 - Textos em arquivos de mensagens; nenhum texto fixo em componente.
 
 ### Acessibilidade (DEVE)
@@ -467,7 +470,7 @@ type TraceConfig = {
 
 - [ ] "你好世界" com 1 cópia gera 4 linhas no padrão modelo / cinza / vazias, com pinyin nǐ hǎo shì jiè.
 - [ ] O PDF embute só os glifos usados: 10 caracteres somam menos de 150 KB de fonte.
-- [ ] Sem o modo caligrafia aberto, a fonte modelo nunca é baixada (verificado no Playwright).
+- [ ] Sem o modo caligrafia aberto, a fonte modelo completa nunca é baixada; só o corte da interface (SPEC-01) carrega (verificado no Playwright).
 
 ## SPEC-08 — Testes, golden files e critérios de aceitação
 
@@ -542,7 +545,7 @@ O site publica no GitHub Pages a cada push na `main`. Para competir na busca com
   - Botões "Baixar A4" e "Baixar Letter" apontando para os PDFs prontos.
   - Botão "Personalizar" que abre o editor com o preset.
   - Texto original: para que serve, como usar, dicas de escrita e FAQ curta. Nada copiado das referências.
-- Sem JavaScript na página de modelo além do necessário para o idioma; o editor carrega só em `/<idioma>/editor/`.
+- Sem JavaScript na página de modelo além do necessário para o idioma; o editor carrega só em `/<idioma>/`.
 
 ### SEO técnico
 
@@ -707,6 +710,11 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | Folhas de 回宫格 com quadrado interno de 0,56 × célula | `innerRatio` 0,5 |
 | Topo da 1ª linha da composição a 14,267 mm | 14,266 mm, medido no PDF de referência |
 | Source Sans 3 carregada do Google Fonts | `@fontsource/source-sans-3`, servida pelo site |
+| Painel com 5 botões de grade (方 田 米 井 回) | 7 botões: também 米回 e 四线 (SPEC-05) |
+| Painel só com A4 e Letter | A4, Letter, A5 e B5 (SPEC-02) |
+| Controle da célula de 5 a 30 mm | 6–30 mm (SPEC-02) |
+| "Link copiado" por 3 s | 2 s (SPEC-05) |
+| Sem ajuste à largura, entre colunas, alinhamento vertical, quadrado interno e idioma dos rótulos | No painel (SPEC-05) |
 
 ## Decisões tomadas
 
@@ -720,14 +728,15 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | Catálogo da v1 | Os 15 presets do SPEC-06 |
 | Fonte CJK dos rótulos do PDF | Noto Sans SC (`@fontsource/noto-sans-sc`, OFL 1.1), cortada no build só com 姓名日期班级; a Source Sans 3 não tem Hanzi |
 | Título com caracteres fora do corte | Carrega sob demanda as fatias do Fontsource que cobrem o texto e embute só os glifos usados (M2) |
+| Nome curto do 米字回宫格 | 米回格 (mǐhuígé) na UI compacta; 米字回宫格 na dica, no rótulo acessível, no título do PDF e na página de modelo (issue #7) |
+| Idioma da raiz do site | Detecta o idioma do navegador uma vez; escolha salva vence; inglês como reserva (M3) |
+| Licença de ferramentas de teste | MPL-2.0 aceita só em `devDependencies` de teste fora do bundle (axe-core) |
 | Estilo do 四线三格 | O do design: 1ª e 4ª linhas tracejadas na cor da guia, 2ª e 3ª sólidas em `pinyinLine` (cor do contorno, 0,25 mm); vale também para a faixa do 拼音田字格 (issue #6) |
 
 ## Decisões em aberto
 
 | Decisão | Proposta atual | Precisa estar decidida antes de |
 | --- | --- | --- |
-| Idioma da raiz do site | Detectar o idioma do navegador; inglês como reserva | M4 |
-| Nome curto do 米字回宫格 | Design usa 米回格 (mǐhuígé) na interface | M3 |
 | Métricas de uso | Nenhuma na v1 | M4 |
 | Domínio próprio | Começar em `<usuário>.github.io/gezi` | Depois da v1.0 |
 | Ordem dos traços com dados Arphic | Entrar na v1.2, isolada e com crédito | M6 |
