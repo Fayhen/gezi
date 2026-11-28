@@ -5,10 +5,10 @@ test('the root redirects to the English page', async ({ page }) => {
   await expect(page).toHaveURL(/\/gezi\/en\/$/);
 });
 
-test('the English page shows a 16 mm 田 cell drawn from the core', async ({ page }) => {
+test('the English page shows the tian-16 sheet laid out by the core', async ({ page }) => {
   await page.goto('en/');
-  const cell = page.getByRole('img', { name: '16 mm 田字格 cell with dashed guides' });
-  await expect(cell).toBeVisible();
-  await expect(cell).toHaveAttribute('viewBox', '0 0 20 20');
-  await expect(cell.locator('path')).toHaveCount(2);
+  const sheet = page.getByRole('img', { name: 'A4, 田字格 16 mm, 11 × 15 = 165 cells' });
+  await expect(sheet).toBeVisible();
+  await expect(sheet).toHaveAttribute('viewBox', '0 0 210 297');
+  await expect(sheet.locator('path')).toHaveCount(3);
 });

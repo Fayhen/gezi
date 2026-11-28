@@ -1,8 +1,12 @@
 ---
+import { layout } from '../../core/layout';
+import { resolvePreset } from '../../core/presets';
 import Base from '../../layouts/Base.astro';
-import TianCellPreview from '../../ui/TianCellPreview';
+import SheetPreview from '../../ui/SheetPreview';
 
-const CELL_MM = 16;
+const PRESET_ID = 'tian-16';
+const { summary } = layout(resolvePreset(PRESET_ID));
+const label = `A4, 田字格 ${summary.cell} mm, ${summary.cols} × ${summary.rows} = ${summary.cellsPerPage} cells`;
 ---
 
 <Base
@@ -12,16 +16,19 @@ const CELL_MM = 16;
 >
   <main>
     <h1>Gézi <span lang="zh-Hans">格子</span></h1>
-    <p>A {CELL_MM} mm <span lang="zh-Hans">田字格</span> cell, laid out in millimetres by the core and drawn as SVG.</p>
+    <p>
+      A {summary.cell} mm <span lang="zh-Hans">田字格</span> sheet, {summary.cols} × {summary.rows} cells,
+      laid out in millimetres by the core and drawn as SVG.
+    </p>
     <figure>
-      <TianCellPreview client:load cell={CELL_MM} label={`${CELL_MM} mm 田字格 cell with dashed guides`} />
+      <SheetPreview client:load presetId={PRESET_ID} label={label} />
     </figure>
   </main>
 </Base>
 
 <style>
   main {
-    max-width: 40rem;
+    max-width: 60rem;
     margin: 0 auto;
     padding: var(--gz-space-12) var(--gz-space-6);
   }
@@ -37,11 +44,16 @@ const CELL_MM = 16;
   }
 
   figure {
-    display: inline-block;
     margin: var(--gz-space-6) 0 0;
-    padding: var(--gz-space-4);
+  }
+
+  figure :global(.sheet-preview) {
     background: var(--gz-paper);
     border-radius: var(--gz-radius-xs);
     box-shadow: var(--gz-shadow-sheet);
+  }
+
+  figure :global(.sheet-preview svg) {
+    display: block;
   }
 </style>
