@@ -3,9 +3,11 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import subsetFont from 'subset-font';
+import { KAI_TEXT } from '../src/i18n/kai-text.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'public', 'fonts');
+const stylesDir = join(root, 'src', 'styles', 'generated');
 const require = createRequire(import.meta.url);
 
 const HEADER_LABELS = '姓名日期班级';
@@ -148,7 +150,28 @@ async function convertSlices(slices) {
   );
 }
 
+// O pacote da LXGW WenKai traz a fonte inteira (7 MB) num arquivo só; a interface
+// usa só os Hanzi de KAI_TEXT, cortados aqui num woff2 de poucos KB.
+async function cutKaiFont() {
+  const packageDir = dirname(require.resolve('@fontsource/lxgw-wenkai/package.json'));
+  const source = join(packageDir, 'files', 'lxgw-wenkai-latin-500-normal.woff2');
+  const target = join(stylesDir, 'ui-kai.woff2');
+  const textFile = join(stylesDir, 'ui-kai.txt');
+  let builtText;
+  try {
+    builtText = await readFile(textFile, 'utf8');
+  } catch {
+    builtText = undefined;
+  }
+  if (builtText === KAI_TEXT && (await isFresh(target, [source]))) return;
+  await mkdir(stylesDir, { recursive: true });
+  const cut = await subsetFont(await readFile(source), KAI_TEXT, { targetFormat: 'woff2' });
+  await writeFile(target, cut);
+  await writeFile(textFile, KAI_TEXT);
+}
+
 await mkdir(outDir, { recursive: true });
+await cutKaiFont();
 const slicesByFamily = Object.fromEntries(
   await Promise.all(FAMILIES.map(async (family) => [family.id, await readSlices(family)])),
 );

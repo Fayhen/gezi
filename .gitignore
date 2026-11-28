@@ -7,6 +7,7 @@ node_modules/
 dist/
 .astro/
 public/fonts/
+src/styles/generated/
 out/
 .impeccable/
 
