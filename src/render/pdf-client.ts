@@ -17,14 +17,21 @@ export function warmUpPdfWorker(): void {
   pdfWorker();
 }
 
-export function requestPdf(config: SheetConfig, options: LayoutOptions = {}): Promise<PdfFile> {
+export type PdfRequestOptions = LayoutOptions & { onProgress?: (fraction: number) => void };
+
+export function requestPdf(config: SheetConfig, request: PdfRequestOptions = {}): Promise<PdfFile> {
+  const { onProgress, ...options } = request;
   const target = pdfWorker();
   const id = nextId++;
   return new Promise((resolve, reject) => {
     const onMessage = ({ data }: MessageEvent<PdfResponse>) => {
       if (data.id !== id) return;
+      if (data.kind === 'progress') {
+        onProgress?.(data.fraction);
+        return;
+      }
       target.removeEventListener('message', onMessage);
-      if (!data.ok) {
+      if (data.kind === 'failed') {
         reject(new Error(data.message));
         return;
       }
