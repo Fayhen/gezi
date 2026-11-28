@@ -2,7 +2,9 @@ import type { Scene } from '../core/scene/types';
 
 export type CodePointRange = [first: number, last: number];
 
-export type FontFile = { file: string; ranges: CodePointRange[] };
+export type FontFile = { file: string; ranges: CodePointRange[]; postscriptName: string };
+
+export type EmbeddableFont = { bytes: Uint8Array; postscriptName: string };
 
 export type FontCatalog = 'base' | 'slices';
 
@@ -37,9 +39,13 @@ export async function fontFilesFor(scene: Scene, source: FontSource): Promise<Fo
   return [...base, ...needed];
 }
 
-export async function fontsFor(scene: Scene, source: FontSource): Promise<Uint8Array[]> {
+export async function fontsFor(scene: Scene, source: FontSource): Promise<EmbeddableFont[]> {
   const files = await fontFilesFor(scene, source);
-  return Promise.all(files.map((font) => source.bytes(font.file)));
+  return Promise.all(files.map((font) => embeddable(font, source)));
+}
+
+export async function embeddable(font: FontFile, source: FontSource): Promise<EmbeddableFont> {
+  return { bytes: await source.bytes(font.file), postscriptName: font.postscriptName };
 }
 
 export function fetchFontSource(baseUrl: string): FontSource {

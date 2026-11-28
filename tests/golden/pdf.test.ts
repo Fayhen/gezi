@@ -159,7 +159,9 @@ describe.each(Object.entries(CASES))('PDF of %s', (_, config) => {
       (sum, glyphs) => sum + glyphs.size,
       0,
     );
-    for (const font of fonts) expect(font.name).toMatch(/^\/[A-Z]{6}\+/);
+    for (const font of fonts) {
+      expect(font.name).toMatch(/^\/[A-Z]{6}\+(SourceSans3|NotoSansSC)-Regular$/);
+    }
     const notdefPerFont = 1;
     expect(fonts.reduce((sum, font) => sum + font.glyphs, 0)).toBe(
       usedGlyphs + notdefPerFont * fonts.length,

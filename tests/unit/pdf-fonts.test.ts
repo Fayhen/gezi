@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG } from '../../src/core/config/defaults';
 import { layout } from '../../src/core/layout';
 import { applyOverrides, resolvePreset } from '../../src/core/presets';
-import { type FontCatalog, type FontSource, fontFilesFor } from '../../src/render/fonts';
+import {
+  embeddable,
+  type FontCatalog,
+  type FontSource,
+  fontFilesFor,
+} from '../../src/render/fonts';
 import { renderPdf } from '../../src/render/pdf';
 import { fontSource } from '../support/fonts';
 import { readPdf } from '../support/pdf-reader';
@@ -26,6 +31,12 @@ const withTitle = (title: string, labels: 'zh' | 'ui' | 'both' = 'ui') =>
   applyOverrides(DEFAULT_CONFIG, { header: { enabled: true, title, labels } });
 
 describe('fonts for a scene', () => {
+  it('keeps pinyin tones and common punctuation on the build-time cut', async () => {
+    const { source, catalogs } = recordingSource();
+    await fontFilesFor(layout(withTitle('Lǚ Xíng “nǐ hǎo” – lesson 3…')), source);
+    expect(catalogs).toEqual(['base']);
+  });
+
   it('needs only the build-time cut for digits, Latin and the fixed labels', async () => {
     const { source, catalogs } = recordingSource();
     const scene = layout(withTitle('Practice sheet, día 1', 'both'));
@@ -36,9 +47,9 @@ describe('fonts for a scene', () => {
     expect(catalogs).toEqual(['base']);
   });
 
-  it('adds the slices that cover a title with other Hanzi and pinyin tones', async () => {
+  it('adds the slices that cover a title with other Hanzi and other Latin letters', async () => {
     const { source, catalogs } = recordingSource();
-    const files = await fontFilesFor(layout(withTitle('汉字练习 nǐ hǎo')), source);
+    const files = await fontFilesFor(layout(withTitle('汉字练习 Erdős')), source);
     const slices = files.filter((font) => font.file.startsWith('slices/'));
     expect(catalogs).toEqual(['base', 'slices']);
     expect(slices.some((font) => font.file.includes('source-sans-3-latin-ext'))).toBe(true);
@@ -57,7 +68,7 @@ describe('fonts for a scene', () => {
     const config = withTitle('A\u{E000}B');
     const scene = layout(config);
     const fonts = await Promise.all(
-      (await fontSource.catalog('base')).map((font) => fontSource.bytes(font.file)),
+      (await fontSource.catalog('base')).map((font) => embeddable(font, fontSource)),
     );
     const { bytes, warnings } = await renderPdf(scene, config.style, fonts, { title: 't' });
     expect(warnings).toEqual([{ code: 'text-glyph-missing', params: { chars: '\u{E000}' } }]);
