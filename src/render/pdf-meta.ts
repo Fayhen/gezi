@@ -11,7 +11,7 @@ const GRID_NAMES: Record<GridKind, string> = {
   none: '四线三格',
 };
 
-const PINYIN_ONLY_SLUG = 'pinyin';
+const PINYIN_ONLY_SLUG = 'pinyin-lines';
 
 export function pdfTitle(config: SheetConfig, summary: Summary): string {
   const { kind } = config.grid;
@@ -20,8 +20,13 @@ export function pdfTitle(config: SheetConfig, summary: Summary): string {
 }
 
 export function pdfFileName(config: SheetConfig, summary: Summary): string {
-  const size = config.page.size.toLowerCase();
+  const paper = paperSlug(config);
   const { kind } = config.grid;
-  if (kind === 'none') return `gezi-${PINYIN_ONLY_SLUG}-${size}-${summary.rows}.pdf`;
-  return `gezi-${kind}-${summary.cell}mm-${size}-${summary.rows}x${summary.cols}.pdf`;
+  if (kind === 'none') return `gezi-${PINYIN_ONLY_SLUG}-${paper}-${summary.rows}lines.pdf`;
+  return `gezi-${kind}-${summary.cell}mm-${paper}-${summary.rows}x${summary.cols}.pdf`;
+}
+
+function paperSlug(config: SheetConfig): string {
+  const size = config.page.size.toLowerCase();
+  return config.page.orientation === 'landscape' ? `${size}-landscape` : size;
 }
