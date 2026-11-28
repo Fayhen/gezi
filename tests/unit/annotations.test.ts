@@ -51,7 +51,7 @@ describe('row counter', () => {
     });
   });
 
-  it('omits a counter that would cross the ruler', () => {
+  it('omits a counter that would cross the ruler, with its own warning', () => {
     const overrides: PresetOverrides = {
       page: { margins: { top: 28.3, bottom: 6, left: 120 } },
       grid: { cols: 3, rows: 21 },
@@ -63,8 +63,11 @@ describe('row counter', () => {
       texts(scene.pages[0]?.items).filter((text) => text.anchor === 'end');
     expect(counted(withoutRuler)).toHaveLength(21);
     expect(counted(withRuler)).toHaveLength(20);
+    expect(withRuler.warnings).not.toContainEqual(
+      expect.objectContaining({ code: 'counter-outside-page' }),
+    );
     expect(withRuler.warnings).toContainEqual({
-      code: 'counter-outside-page',
+      code: 'counter-overlaps-ruler',
       path: 'counter.enabled',
       params: { omitted: 1 },
     });
