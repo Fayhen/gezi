@@ -4,6 +4,7 @@ import type { Item, LineItem, Page, Scene } from '../scene/types';
 import { gridBorders } from './borders';
 import { computeGrid, type GridGeometry } from './grid';
 import { cellGuides } from './guides';
+import { pinyinLines } from './pinyin';
 
 function allCellGuides(config: SheetConfig, grid: GridGeometry): LineItem[] {
   return grid.rowTops.flatMap((_, row) =>
@@ -21,7 +22,14 @@ function allCellGuides(config: SheetConfig, grid: GridGeometry): LineItem[] {
 export function layout(config: SheetConfig): Scene {
   const grid = computeGrid(config);
   const { dividers, outlines } = gridBorders(grid);
-  const items: Item[] = [...allCellGuides(config, grid), ...dividers, ...outlines];
+  const pinyin = pinyinLines(config, grid);
+  const items: Item[] = [
+    ...allCellGuides(config, grid),
+    ...pinyin.dashed,
+    ...pinyin.solid,
+    ...dividers,
+    ...outlines,
+  ];
   const width = roundMm(grid.page.width);
   const height = roundMm(grid.page.height);
   const pages: Page[] = Array.from({ length: config.pages }, () => ({
