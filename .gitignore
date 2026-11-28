@@ -1,0 +1,22 @@
+# Notas pessoais do Claude Code
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Dependências e build
+node_modules/
+dist/
+.astro/
+
+# Testes
+coverage/
+test-results/
+playwright-report/
+
+# Ambiente
+.env
+.env.*
+!.env.example
+
+# Sistema e editor
+.DS_Store
+*.log
