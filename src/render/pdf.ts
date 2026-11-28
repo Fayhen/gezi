@@ -1,0 +1,253 @@
+import fontkit from '@cantoo/fontkit';
+import {
+  beginText,
+  drawObject,
+  endText,
+  LineCapStyle,
+  LineJoinStyle,
+  lineTo,
+  moveTo,
+  PDFDocument,
+  type PDFFont,
+  type PDFOperator,
+  popGraphicsState,
+  pushGraphicsState,
+  rectangle,
+  setDashPattern,
+  setFillingRgbColor,
+  setFontAndSize,
+  setLineCap,
+  setLineJoin,
+  setLineWidth,
+  setStrokingRgbColor,
+  setTextMatrix,
+  showText,
+  stroke,
+} from '@cantoo/pdf-lib';
+import type {
+  Item,
+  LineItem,
+  Page,
+  RectItem,
+  Scene,
+  StyleKey,
+  TextItem,
+} from '../core/scene/types';
+import { openFont } from './font-file';
+import { lineCapFor, type RenderStyles } from './stroke';
+
+export const PT_PER_MM = 72 / 25.4;
+const PT_DECIMALS = 1000;
+
+export function mmToPt(mm: number): number {
+  return Math.round(mm * PT_PER_MM * PT_DECIMALS) / PT_DECIMALS;
+}
+
+export type PdfMeta = { title: string };
+
+export type PdfWarning = { code: 'text-glyph-missing'; params: { chars: string } };
+
+export type PdfResult = { bytes: Uint8Array; warnings: PdfWarning[] };
+
+export const PDF_CREATOR = 'Gézi';
+
+type StrokedItem = LineItem | RectItem;
+
+type StrokeGroup = { style: StyleKey; dash: LineItem['dash']; items: StrokedItem[] };
+
+type FontEntry = { bytes: Uint8Array; characters: Set<number>; name: string };
+
+type FontStack = {
+  entries: FontEntry[];
+  embedded: Map<FontEntry, PDFFont>;
+  embed: (entry: FontEntry) => Promise<PDFFont>;
+};
+
+type TextRun = { entry: FontEntry; text: string };
+
+const SUBSET_TAG_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+// Prefixo de subconjunto (ISO 32000-1, 9.6.4): seis maiúsculas, fixas para o PDF ser determinístico.
+function subsetTag(index: number): string {
+  return `GEZI${SUBSET_TAG_LETTERS[Math.floor(index / 26) % 26]}${SUBSET_TAG_LETTERS[index % 26]}`;
+}
+
+function rgb(hex: string): [number, number, number] {
+  const channel = (offset: number) => Number.parseInt(hex.slice(offset, offset + 2), 16) / 255;
+  return [channel(1), channel(3), channel(5)];
+}
+
+function groupStrokes(items: Item[]): StrokeGroup[] {
+  const groups = new Map<string, StrokeGroup>();
+  for (const item of items) {
+    if (item.t === 'text') continue;
+    const dash = item.t === 'line' ? item.dash : undefined;
+    const key = `${item.style}|${dash?.join(' ') ?? ''}`;
+    const group = groups.get(key) ?? { style: item.style, dash, items: [] };
+    group.items.push(item);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
+
+function pathOperators(item: StrokedItem, pageHeight: number): PDFOperator[] {
+  if (item.t === 'line') {
+    return [
+      moveTo(mmToPt(item.x1), mmToPt(pageHeight - item.y1)),
+      lineTo(mmToPt(item.x2), mmToPt(pageHeight - item.y2)),
+    ];
+  }
+  return [
+    rectangle(mmToPt(item.x), mmToPt(pageHeight - item.y - item.h), mmToPt(item.w), mmToPt(item.h)),
+  ];
+}
+
+function strokeOperators(group: StrokeGroup, styles: RenderStyles, pageHeight: number) {
+  const strokeStyle = styles[group.style];
+  if (!strokeStyle) return [];
+  const cap = lineCapFor(group.style, styles) === 'round' ? LineCapStyle.Round : LineCapStyle.Butt;
+  return [
+    pushGraphicsState(),
+    setStrokingRgbColor(...rgb(strokeStyle.color)),
+    setLineWidth(mmToPt(strokeStyle.width)),
+    setLineCap(cap),
+    setLineJoin(LineJoinStyle.Miter),
+    setDashPattern(group.dash?.map(mmToPt) ?? [], 0),
+    ...group.items.flatMap((item) => pathOperators(item, pageHeight)),
+    stroke(),
+    popGraphicsState(),
+  ];
+}
+
+function splitRuns(text: string, entries: FontEntry[], missing: Set<string>): TextRun[] {
+  const runs: TextRun[] = [];
+  for (const char of text) {
+    const codePoint = char.codePointAt(0) ?? 0;
+    const entry = entries.find((candidate) => candidate.characters.has(codePoint));
+    if (!entry) {
+      missing.add(char);
+      continue;
+    }
+    const last = runs.at(-1);
+    if (last?.entry === entry) last.text += char;
+    else runs.push({ entry, text: char });
+  }
+  return runs;
+}
+
+const ANCHOR_SHIFT: Record<TextItem['anchor'], number> = { start: 0, middle: 0.5, end: 1 };
+
+async function textOperators(
+  item: TextItem,
+  fonts: FontStack,
+  fontNames: Map<PDFFont, string>,
+  pageHeight: number,
+  missing: Set<string>,
+): Promise<PDFOperator[]> {
+  const runs = splitRuns(item.text, fonts.entries, missing);
+  if (runs.length === 0) return [];
+  const size = mmToPt(item.size);
+  const placed = await Promise.all(
+    runs.map(async (run) => {
+      const font = await fonts.embed(run.entry);
+      return { run, font, width: font.widthOfTextAtSize(run.text, size) };
+    }),
+  );
+  const totalWidth = placed.reduce((sum, { width }) => sum + width, 0);
+  let x = mmToPt(item.x) - totalWidth * ANCHOR_SHIFT[item.anchor];
+  const y = mmToPt(pageHeight - item.y);
+  const operators: PDFOperator[] = [beginText(), setFillingRgbColor(...rgb(item.color))];
+  for (const { run, font, width } of placed) {
+    const name = fontNames.get(font) ?? `F${fontNames.size}`;
+    fontNames.set(font, name);
+    operators.push(
+      setFontAndSize(name, size),
+      setTextMatrix(1, 0, 0, 1, Math.round(x * PT_DECIMALS) / PT_DECIMALS, y),
+      showText(font.encodeText(run.text)),
+    );
+    x += width;
+  }
+  operators.push(endText());
+  return operators;
+}
+
+function samePage(a: Page, b: Page): boolean {
+  return (
+    a.width === b.width &&
+    a.height === b.height &&
+    a.items.length === b.items.length &&
+    a.items.every((item, index) => item === b.items[index])
+  );
+}
+
+async function fontStack(document: PDFDocument, fonts: Uint8Array[]): Promise<FontStack> {
+  const entries = fonts.map((bytes, index) => {
+    const font = openFont(bytes);
+    return {
+      bytes,
+      characters: new Set(font.characterSet),
+      name: `${subsetTag(index)}+${font.postscriptName}`,
+    };
+  });
+  const embedded = new Map<FontEntry, PDFFont>();
+  return {
+    entries,
+    embedded,
+    async embed(entry) {
+      const known = embedded.get(entry);
+      if (known) return known;
+      const font = await document.embedFont(entry.bytes, { subset: true, customName: entry.name });
+      embedded.set(entry, font);
+      return font;
+    },
+  };
+}
+
+export async function renderPdf(
+  scene: Scene,
+  styles: RenderStyles,
+  fonts: Uint8Array[],
+  meta: PdfMeta,
+): Promise<PdfResult> {
+  const document = await PDFDocument.create({ updateMetadata: false });
+  document.registerFontkit(fontkit);
+  document.setTitle(meta.title, { showInWindowTitleBar: true });
+  document.setCreator(PDF_CREATOR);
+  document.setProducer(PDF_CREATOR);
+
+  const stack = await fontStack(document, fonts);
+  const missing = new Set<string>();
+  const forms: Array<{ page: Page; ref: ReturnType<typeof document.context.register> }> = [];
+
+  for (const page of scene.pages) {
+    let form = forms.find((candidate) => samePage(candidate.page, page));
+    if (!form) {
+      const fontNames = new Map<PDFFont, string>();
+      const operators: PDFOperator[] = groupStrokes(page.items).flatMap((group) =>
+        strokeOperators(group, styles, page.height),
+      );
+      for (const item of page.items) {
+        if (item.t !== 'text') continue;
+        operators.push(...(await textOperators(item, stack, fontNames, page.height, missing)));
+      }
+      const fontResources = Object.fromEntries(
+        [...fontNames].map(([font, name]) => [name, font.ref]),
+      );
+      const stream = document.context.formXObject(operators, {
+        BBox: [0, 0, mmToPt(page.width), mmToPt(page.height)],
+        Resources: { Font: fontResources },
+      });
+      form = { page, ref: document.context.register(stream) };
+      forms.push(form);
+    }
+    const pdfPage = document.addPage([mmToPt(page.width), mmToPt(page.height)]);
+    const name = pdfPage.node.newXObject('Sheet', form.ref);
+    pdfPage.pushOperators(drawObject(name));
+  }
+
+  const warnings: PdfWarning[] =
+    missing.size > 0
+      ? [{ code: 'text-glyph-missing', params: { chars: [...missing].join('') } }]
+      : [];
+  return { bytes: await document.save(), warnings };
+}
