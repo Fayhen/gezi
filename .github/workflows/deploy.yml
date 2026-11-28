@@ -29,6 +29,14 @@ jobs:
       - run: pnpm test
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      - if: github.event_name == 'pull_request'
+        run: pnpm pdf:goldens
+      - if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: golden-pdfs
+          path: out/print/
+          retention-days: 30
       - if: failure()
         uses: actions/upload-artifact@v7
         with:

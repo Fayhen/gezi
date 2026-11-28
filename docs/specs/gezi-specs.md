@@ -75,6 +75,7 @@ O mesmo `src/core` roda no navegador e no build. Por isso o PDF pronto de cada p
 | Fonte CJK da interface do PDF | Noto Sans SC via `@fontsource/noto-sans-sc` (OFL 1.1) | Rótulos 姓名日期班级 e títulos com Hanzi; a Source Sans 3 não tem Hanzi. Fatias servidas pelo site como sfnt (o fontkit não corta a partir de woff2), carregadas sob demanda |
 | Corte de fontes no build | `subset-font` (BSD-3-Clause, sobre `harfbuzzjs`, MIT) | Gera em `public/fonts/` os cortes base da fonte de interface (`scripts/build-fonts.mjs`) |
 | Lint e formatação | Biome | Uma ferramenta só, rápida |
+| Scripts em TypeScript | `tsx` (MIT) | Roda `scripts/*.ts` que importam `src/` sem passo de build (PDFs dos goldens; depois `build-pdfs.ts`) |
 | Runtime | Node 24 LTS + pnpm, fixados em `.tool-versions` (asdf) | Mesmo Node que a ação do Astro usa por padrão |
 | Revisão de UI | [Impeccable](https://collectivebrain.de/en/skills/impeccable/) no Claude Code | Comandos de auditoria e polimento de interface antes de cada PR de UI |
 
