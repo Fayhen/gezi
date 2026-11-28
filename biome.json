@@ -7,7 +7,14 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!docs", "!**/*.md", "!tests/golden/reference", "!src/styles/tokens.css"]
+    "includes": [
+      "**",
+      "!docs",
+      "!**/*.md",
+      "!tests/golden/reference",
+      "!tests/golden/scene",
+      "!src/styles/tokens.css"
+    ]
   },
   "formatter": {
     "enabled": true,

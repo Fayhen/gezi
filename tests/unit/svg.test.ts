@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layoutTianCellPage } from '../../src/core/layout/tian-cell';
+import type { Page } from '../../src/core/scene/types';
 import { renderSvg } from '../../src/render/svg';
 
 const styles = {
@@ -8,7 +8,16 @@ const styles = {
 } as const;
 
 describe('renderSvg', () => {
-  const svg = renderSvg(layoutTianCellPage({ cell: 16, margin: 2 }), styles, {
+  const tianCell: Page = {
+    width: 20,
+    height: 20,
+    items: [
+      { t: 'line', x1: 2, y1: 10, x2: 18, y2: 10, style: 'guide', dash: [1.067, 1.067] },
+      { t: 'line', x1: 10, y1: 2, x2: 10, y2: 18, style: 'guide', dash: [1.067, 1.067] },
+      { t: 'rect', x: 2, y: 2, w: 16, h: 16, style: 'outline' },
+    ],
+  };
+  const svg = renderSvg(tianCell, styles, {
     label: '16 mm 田字格 cell',
   });
 
@@ -28,5 +37,25 @@ describe('renderSvg', () => {
 
   it('exposes an accessible label', () => {
     expect(svg).toContain('role="img" aria-label="16 mm 田字格 cell"');
+  });
+
+  it('leaves text items to a later renderer', () => {
+    const page = {
+      width: 10,
+      height: 10,
+      items: [
+        {
+          t: 'text' as const,
+          x: 5,
+          y: 5,
+          text: '100',
+          size: 1.9,
+          color: '#6B6B6B',
+          anchor: 'end' as const,
+          font: 'ui' as const,
+        },
+      ],
+    };
+    expect(renderSvg(page, styles, { label: 'empty' })).not.toContain('<path');
   });
 });
