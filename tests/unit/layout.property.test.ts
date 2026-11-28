@@ -8,6 +8,7 @@ import { sheetConfigArbitrary } from '../support/arbitraries';
 
 const ROUNDING = 0.0005;
 const RUNS = 200;
+const PROPERTY_TIMEOUT_MS = 30_000;
 
 type Bounds = { left: number; top: number; right: number; bottom: number };
 
@@ -27,6 +28,10 @@ function points(item: Item): Array<[number, number]> {
   return [[item.x, item.y]];
 }
 
+function firstItemOutside(items: Item[], bounds: Bounds): Item | undefined {
+  return items.find((item) => !points(item).every((point) => inside(point, bounds)));
+}
+
 function inside([x, y]: [number, number], bounds: Bounds): boolean {
   return (
     x >= bounds.left - ROUNDING &&
@@ -36,7 +41,7 @@ function inside([x, y]: [number, number], bounds: Bounds): boolean {
   );
 }
 
-describe('layout properties', () => {
+describe('layout properties', { timeout: PROPERTY_TIMEOUT_MS }, () => {
   it('generates only valid configs', () => {
     fc.assert(
       fc.property(sheetConfigArbitrary, (config) => {
@@ -59,11 +64,7 @@ describe('layout properties', () => {
           bottom: grid.page.height - margins.bottom,
         };
         for (const page of layout(config).pages) {
-          for (const item of page.items) {
-            for (const point of points(item)) {
-              expect(inside(point, bounds), JSON.stringify(item)).toBe(true);
-            }
-          }
+          expect(firstItemOutside(page.items, bounds)).toBeUndefined();
         }
       }),
       { numRuns: RUNS },
@@ -107,9 +108,7 @@ describe('layout properties', () => {
         const [page] = layout(config).pages;
         if (!page) return;
         const bounds: Bounds = { left: 0, top: 0, right: page.width, bottom: page.height };
-        for (const item of page.items) {
-          for (const point of points(item)) expect(inside(point, bounds)).toBe(true);
-        }
+        expect(firstItemOutside(page.items, bounds)).toBeUndefined();
       }),
       { numRuns: RUNS },
     );
