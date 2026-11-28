@@ -72,6 +72,8 @@ O mesmo `src/core` roda no navegador e no build. Por isso o PDF pronto de cada p
 | Ordem dos traços (fase 3) | [`hanzi-writer-data`](https://hanziwriter.org/license.html) | Dados sob Arphic Public License, separada do código MIT: ficam isolados em `public/data/strokes/` |
 | Testes | Vitest, fast-check (MIT), Playwright, axe-core, `pdfjs-dist` | Unidade, propriedades, ponta a ponta, acessibilidade e leitura dos PDFs gerados |
 | Fonte da interface | Source Sans 3 via `@fontsource/source-sans-3` (OFL 1.1) | Cobre as vogais com tom do pinyin; servida pelo próprio site, sem Google Fonts. Também é a fonte de interface do PDF |
+| Fonte CJK da interface do PDF | Noto Sans SC via `@fontsource/noto-sans-sc` (OFL 1.1) | Rótulos 姓名日期班级 e títulos com Hanzi; a Source Sans 3 não tem Hanzi. Fatias servidas pelo site, carregadas sob demanda |
+| Corte de fontes no build | `subset-font` (BSD-3-Clause, sobre `harfbuzzjs`, MIT) | Gera em `public/fonts/` os cortes base da fonte de interface (`scripts/build-fonts.mjs`) |
 | Lint e formatação | Biome | Uma ferramenta só, rápida |
 | Runtime | Node 24 LTS + pnpm, fixados em `.tool-versions` (asdf) | Mesmo Node que a ação do Astro usa por padrão |
 | Revisão de UI | [Impeccable](https://collectivebrain.de/en/skills/impeccable/) no Claude Code | Comandos de auditoria e polimento de interface antes de cada PR de UI |
