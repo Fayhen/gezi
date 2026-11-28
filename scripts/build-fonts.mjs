@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -99,13 +99,21 @@ async function baseFonts(slicesByFamily) {
   return fonts;
 }
 
-async function copySlices(slices) {
+// O fontkit não consegue cortar a partir de woff2; as fatias são servidas como sfnt.
+async function convertSlices(slices) {
   await mkdir(join(outDir, 'slices'), { recursive: true });
   return Promise.all(
     slices.map(async (slice) => {
-      const target = join(outDir, 'slices', slice.file);
-      if (!(await isFresh(target, [slice.source]))) await copyFile(slice.source, target);
-      return { file: `slices/${slice.file}`, ranges: slice.ranges };
+      const file = `slices/${slice.file.replace(/\.woff2$/, '.ttf')}`;
+      const target = join(outDir, file);
+      if (!(await isFresh(target, [slice.source]))) {
+        const sfnt = await subsetFont(await readFile(slice.source), null, {
+          targetFormat: 'sfnt',
+          keepAllGlyphs: true,
+        });
+        await writeFile(target, sfnt);
+      }
+      return { file, ranges: slice.ranges };
     }),
   );
 }
@@ -115,6 +123,6 @@ const slicesByFamily = Object.fromEntries(
   await Promise.all(FAMILIES.map(async (family) => [family.id, await readSlices(family)])),
 );
 const base = await baseFonts(slicesByFamily);
-const slices = await copySlices(FAMILIES.flatMap((family) => slicesByFamily[family.id]));
+const slices = await convertSlices(FAMILIES.flatMap((family) => slicesByFamily[family.id]));
 await writeFile(join(outDir, 'base.json'), `${JSON.stringify(base)}\n`);
 await writeFile(join(outDir, 'slices.json'), `${JSON.stringify(slices)}\n`);

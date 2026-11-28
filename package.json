@@ -20,10 +20,10 @@
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.6",
+    "@cantoo/fontkit": "^2.0.12",
     "@cantoo/pdf-lib": "^2.11.1",
     "@fontsource/noto-sans-sc": "^5.3.1",
     "@fontsource/source-sans-3": "^5.3.1",
-    "@pdf-lib/fontkit": "^1.1.1",
     "astro": "^7.4.13",
     "preact": "^11.2.0",
     "zod": "^4.6.7"
