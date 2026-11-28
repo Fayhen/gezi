@@ -6,7 +6,7 @@ Nov 27, 2026 · @Diego
 
 São 10 specs (SPEC-00 a SPEC-09) em ordem de execução. Cada marco do Claude Code implementa um ou dois specs e só termina quando os critérios de aceitação deles passam.
 
-- **Nome provisório:** Gézi (格子, "quadriculado"). Trocar é só buscar e substituir.
+- **Nome:** Gézi (格子, "quadriculado"); `gezi` no repositório, no pacote e na URL.
 - **Onde guardar:** exporte este doc em Markdown para `docs/specs/gezi-specs.md` no repositório. O `CLAUDE.md` aponta para lá (SPEC-01).
 - **Unidades:** tudo em milímetros. Pontos tipográficos (pt) aparecem só dentro do renderizador de PDF, com 1 mm = 72/25,4 pt.
 - **Palavras-chave:** DEVE = obrigatório para o marco fechar; PODE = opcional; FASE 2/3 = fora da v1.
@@ -70,6 +70,7 @@ O mesmo `src/core` roda no navegador e no build. Por isso o PDF pronto de cada p
 | Fonte modelo (fase 2) | [LXGW WenKai](https://fontsource.org/fonts/lxgw-wenkai/about) (OFL 1.1) | Estilo 楷体 (kai), bom como modelo de escrita à mão; licença permite embutir |
 | Ordem dos traços (fase 3) | [`hanzi-writer-data`](https://hanziwriter.org/license.html) | Dados sob Arphic Public License, separada do código MIT: ficam isolados em `public/data/strokes/` |
 | Testes | Vitest, fast-check, Playwright, axe-core, `pdfjs-dist` | Unidade, propriedades, ponta a ponta, acessibilidade e leitura dos PDFs gerados |
+| Fonte da interface | Source Sans 3 via `@fontsource/source-sans-3` (OFL 1.1) | Cobre as vogais com tom do pinyin; servida pelo próprio site, sem Google Fonts. Também é a fonte de interface do PDF |
 | Lint e formatação | Biome | Uma ferramenta só, rápida |
 | Runtime | Node 24 LTS + pnpm, fixados em `.tool-versions` (asdf) | Mesmo Node que a ação do Astro usa por padrão |
 | Revisão de UI | [Impeccable](https://collectivebrain.de/en/skills/impeccable/) no Claude Code | Comandos de auditoria e polimento de interface antes de cada PR de UI |
@@ -89,6 +90,7 @@ gezi/
 ├─ .tool-versions            # nodejs 24.x, pnpm
 ├─ CLAUDE.md
 ├─ docs/specs/gezi-specs.md  # este documento
+├─ docs/design/              # export do Claude Design: tokens, telas, ícones (só referência)
 ├─ src/
 │  ├─ core/                   # TS puro, sem DOM
 │  │  ├─ config/              # schema, padrões, migrações, codec de URL
@@ -119,6 +121,14 @@ Gerador estático de papel para escrita chinesa. Specs: docs/specs/gezi-specs.md
 - Mudou geometria? Adicione ou atualize teste. Golden só muda com motivo no commit.
 - Dependência nova: registre no SPEC-01 com a licença.
 - PR de UI: rode /impeccable audit antes de abrir.
+
+## Design
+- A referência visual fica em docs/design/. Leia docs/design/README.md antes de mexer em UI.
+- Use só as variáveis de docs/design/tokens.css, copiado para src/styles/. Não invente cores ou medidas.
+- Implemente as telas de docs/design/screens/ com componentes Preact próprios, sem copiar o HTML.
+- Ícones das grades: docs/design/icons/.
+- Não edite docs/design/: ela é exportada do Claude Design.
+- Divergências conhecidas entre design e spec: ver "Divergências conhecidas do design" no spec. O spec prevalece.
 
 ## Comandos
 pnpm dev | pnpm test | pnpm test:e2e | pnpm lint | pnpm build
@@ -151,7 +161,7 @@ type SheetConfig = {
     rowGap: Mm;                         // 0 = grade contínua; > 0 = linhas soltas (composição)
     fit: 'exact' | 'fill-width';        // fill-width recalcula cell para ocupar a largura
     vAlign: 'top' | 'center';
-    innerRatio: number;                 // 回宫格: lado do quadrado interno / lado da célula
+    innerRatio: number;                 // 回宫格: lado do quadrado interno / lado da célula (padrão 0,5)
   };
   pinyin: { enabled: boolean; height: Mm; gapToGrid: Mm };   // faixa 四线三格 acima de cada linha
   style: {
@@ -161,7 +171,7 @@ type SheetConfig = {
     pinyinLine: Stroke;
   };
   header: { enabled: boolean; fields: Array<'name' | 'date' | 'class'>; title: string; labels: 'zh' | 'ui' | 'both' };
-  counter: { enabled: boolean; every: number };   // ex.: marca a cada 100 caracteres
+  counter: { enabled: boolean; every: number };   // a cada 100 caracteres, ou every = cols ("a cada linha")
   ruler: boolean;                       // régua de 50 mm na margem para conferir a escala
   pages: number;                        // 1–50
   trace?: TraceConfig;                  // FASE 2 (SPEC-07)
@@ -256,7 +266,7 @@ Na fórmula, L é o comprimento da guia e d₀ = `dashTarget`. O padrão de 1,07
 
 - **Faixa de pinyin (四线三格):** quatro linhas igualmente espaçadas, com altura padrão de 0,5 × `cell`, acima de cada linha de células. A terceira linha (base) PODE usar a cor do contorno para dar destaque.
 - **Cabeçalho:** faixa de 12 mm com campos sublinhados (姓名 Nome, 日期 Data, 班级 Turma) e título opcional. `labels` escolhe rótulos em chinês, no idioma da interface ou nos dois.
-- **Contador:** texto cinza #6B6B6B de 1,9 mm, alinhado à direita da linha e 0,45 mm abaixo dela, nas linhas em que o total acumulado de células é múltiplo de `every`. Só aparece com `rowGap` ≥ 2,5 mm. A interface oferece apenas valores de `every` que são múltiplos de `cols`.
+- **Contador:** texto cinza #6B6B6B de 1,9 mm, alinhado à direita da linha, com a linha de base 1,94 mm abaixo dela, nas linhas em que o total acumulado de células é múltiplo de `every`. Só aparece com `rowGap` ≥ 2,5 mm. A interface oferece dois modos: "a cada 100 quadrados" e "a cada linha" (`every = cols`, total acumulado no fim de cada linha: 20, 40, 60…). Com "a cada 100", só valem valores de `every` múltiplos de `cols`.
 - **Régua:** com `ruler` ligado, uma linha de 50 mm com marcas a cada 10 mm na margem inferior, para o usuário conferir a escala da impressão.
 
 ### Critérios de aceitação
@@ -312,6 +322,7 @@ O editor é uma tela só: controles de um lado, a folha em proporção real do o
 
 - **Desktop (≥ 1024 px):** cabeçalho fino (nome, idioma, link do GitHub); painel de controles de 360 px à esquerda; pré-visualização ocupando o resto; barra de ações fixa embaixo do preview com Baixar PDF, Imprimir, Copiar link e o resumo.
 - **Celular (< 1024 px):** preview no topo; controles numa gaveta inferior com abas; Baixar PDF fixo no rodapé.
+- **Réguas da prévia:** réguas em mm ou polegadas nas bordas da pré-visualização, com a faixa das margens destacada. Só na tela, nunca no PDF; são estado da interface e não entram na `SheetConfig` nem na URL. Não confundir com a régua de conferência (`ruler`), que é impressa.
 - **Resumo vivo:** uma linha sempre visível, por exemplo "A4 · 田字格 9 mm · 20 × 21 = 420 quadrados · 1 página".
 
 ### Grupos de controles, em ordem
@@ -361,14 +372,14 @@ A v1 sai com 15 presets, cada um em A4 e Letter e em quatro estilos de cor. Cada
 | id | Nome | Grade | Célula | Espaço entre linhas | Pinyin | Observação |
 | --- | --- | --- | --- | --- | --- | --- |
 | `tian-20` | 田字格 20 mm | tian | 20 mm | 0 | Não | Iniciantes e crianças |
-| `tian-16` | 田字格 16 mm | tian | 16 mm | 0 | Não | Golden nº 2: 11 × 15 células, bloco de 176 × 240 mm centrado |
+| `tian-16` | 田字格 16 mm | tian | 16 mm | 0 | Não | Golden nº 2: `rows: 15`, `vAlign: center`; 11 × 15 células, bloco de 176 × 240 mm centrado |
 | `tian-12` | 田字格 12 mm | tian | 12 mm | 0 | Não |  |
 | `mi-20` | 米字格 20 mm | mi | 20 mm | 0 | Não |  |
 | `mi-16` | 米字格 16 mm | mi | 16 mm | 0 | Não |  |
 | `fang-16` | 方格 16 mm | fang | 16 mm | 0 | Não |  |
 | `fang-12` | 方格 12 mm | fang | 12 mm | 0 | Não |  |
 | `jing-16` | 井字格 16 mm | jing | 16 mm | 0 | Não |  |
-| `huigong-16` | 回宫格 16 mm | huigong | 16 mm | 0 | Não | `innerRatio` padrão a confirmar |
+| `huigong-16` | 回宫格 16 mm | huigong | 16 mm | 0 | Não | `innerRatio` 0,5 |
 | `mihuigong-20` | 米字回宫格 20 mm | mihuigong | 20 mm | 0 | Não |  |
 | `pinyin-tian-20` | 拼音田字格 20 mm | tian | 20 mm | 4 mm | Sim |  |
 | `pinyin-tian-16` | 拼音田字格 16 mm | tian | 16 mm | 3 mm | Sim |  |
@@ -376,7 +387,7 @@ A v1 sai com 15 presets, cada um em A4 e Letter e em quatro estilos de cor. Cada
 | `composition-400` | 作文纸 400 | fang | 9 mm | 3,684 mm | Não | 20 × 20, contador a cada 100 |
 | `composition-420-tian` | 作文纸 420 com 田 | tian | 9 mm | 3,684 mm | Não | A folha de referência: 20 × 21, golden nº 1 |
 
-Nos dois presets de composição em A4, as margens são 15 mm nas laterais e 14,266 mm no topo, iguais à folha de referência. No Letter, as linhas e colunas são calculadas pelo motor.
+Nos dois presets de composição em A4, as margens são 15 mm nas laterais, 14,266 mm no topo e 20,053 mm na base, iguais à folha de referência. No Letter, as linhas e colunas são calculadas pelo motor.
 
 ### Estilos de cor
 
@@ -385,11 +396,11 @@ Espessuras iguais em todos os estilos, medidas nos PDFs de referência: contorno
 | Estilo | Contorno e divisórias | Guias |
 | --- | --- | --- |
 | Vermelho (padrão) | #D23F31 | #E89A92 |
-| Verde | #2E7D4F | #93C4A6 |
-| Preto (economiza tinta) | #3D3D3D | #A8A8A8 |
-| Azul | #2D5BA8 | #9BB3DB |
+| Verde | #2E7D4F | #9CC7AC |
+| Preto (economiza tinta) | #2B2B2B | #A6A6A6 |
+| Azul | #2F5FA7 | #9DB5DC |
 
-As cores Verde, Preto e Azul são propostas; conferir impressas antes do lançamento.
+Os valores vêm de `docs/design/tokens.css` (`--gz-style-*`). Conferir Verde, Preto e Azul impressos antes do lançamento.
 
 ### Critérios de aceitação
 
@@ -465,17 +476,17 @@ A precisão física é o produto. Por isso cada regra de geometria tem teste num
 | Borda esquerda / direita | 15,000 mm / 195,000 mm |
 | Topo da 1ª linha | 14,266 mm |
 | Passo entre linhas | 12,684 mm (espaço de 3,684 mm) |
-| Base da 21ª linha | 276,952 mm (margem inferior de 20,0 mm) |
+| Base da 21ª linha | 276,947 mm (margem inferior de 20,053 mm) |
 | Contorno de cada linha | 0,45 mm, #D23F31 |
 | Divisórias | 0,25 mm, #D23F31 |
 | Guias | 0,20 mm, #E89A92, traço e espaço de 1,000 mm, 9 segmentos por guia |
-| Contador | "100", "200", "300", "400" ao fim das linhas 5, 10, 15 e 20; nada na linha 21 |
+| Contador | "100", "200", "300", "400" ao fim das linhas 5, 10, 15 e 20, linha de base 1,94 mm abaixo da linha; nada na linha 21 |
 
 O PDF de referência (`hanzi-tianzige-composition-420-a4.pdf`) fica em `tests/golden/reference/` como comparação visual inicial.
 
 ### Golden nº 2 — `tian-16` (A4)
 
-- 11 colunas × 15 linhas de 16 mm, bloco de 176 × 240 mm, centrado na horizontal (17 mm de cada lado).
+- 11 colunas × 15 linhas de 16 mm, bloco de 176 × 240 mm, centrado nos dois eixos (17 mm de cada lado, 28,5 mm em cima e embaixo).
 - Guias com 15 segmentos de 1,067 mm.
 
 ### Protocolo de impressão (manual)
@@ -591,7 +602,7 @@ Marco: {M1 — Núcleo}. Specs: {SPEC-02 e SPEC-03}.
    sugestões de correção no spec.
 ```
 
-Para o M3, acrescente ao prompt os arquivos exportados do Claude Design (tokens e telas) e a instrução: "implemente fiel ao design; divergências só por acessibilidade ou pelo SPEC-05, e liste cada uma".
+Para o M3, aponte o prompt para `docs/design/` (tokens, telas e ícones exportados do Claude Design) e acrescente a instrução: "implemente fiel ao design; divergências só por acessibilidade ou pelo SPEC-05, e liste cada uma".
 
 ## Prompt para o Claude Design
 
@@ -664,14 +675,37 @@ ENTREGUE TAMBÉM
 
 Quando o design estiver aprovado, exporte tokens e telas e entregue ao Claude Code junto com o prompt do M3.
 
+### Divergências conhecidas do design
+
+O export do Claude Design em `docs/design/` é referência visual. Onde ele diverge do spec, vale o spec:
+
+| No design | No spec (vale) |
+| --- | --- |
+| Régua de conferência de 100 mm (painel, gaveta e FAQ da página de modelo) | 50 mm (SPEC-03) |
+| 田字格 16 mm em A4 com 11 × 16 = 176 quadrados | 11 × 15 = 165, golden nº 2 (SPEC-08) |
+| Galeria com 12 modelos e tamanhos próprios (回宫格 20 mm, 拼音田字格 12 mm, 作文纸 10 mm) | Os 15 presets do SPEC-06 |
+| Folhas de 回宫格 com quadrado interno de 0,56 × célula | `innerRatio` 0,5 |
+| Topo da 1ª linha da composição a 14,267 mm | 14,266 mm, medido no PDF de referência |
+| Source Sans 3 carregada do Google Fonts | `@fontsource/source-sans-3`, servida pelo site |
+
+## Decisões tomadas
+
+| Decisão | Escolha |
+| --- | --- |
+| Nome do projeto | Gézi (格子), `gezi` |
+| Proporção do quadrado interno do 回宫格 | `innerRatio` 0,5 |
+| Cores dos estilos | As do design (`tokens.css`), a conferir impressas antes do M4 |
+| Régua de conferência | 50 mm |
+| 田字格 16 mm em A4 | 11 × 15 |
+| Catálogo da v1 | Os 15 presets do SPEC-06 |
+
 ## Decisões em aberto
 
 | Decisão | Proposta atual | Precisa estar decidida antes de |
 | --- | --- | --- |
-| Nome do projeto | Gézi (格子); conferir se o nome está livre no GitHub e como domínio | M0 |
 | Idioma da raiz do site | Detectar o idioma do navegador; inglês como reserva | M4 |
-| Proporção do quadrado interno do 回宫格 | `innerRatio` 0,5, a validar com folhas reais | M1 |
-| Cores dos estilos Verde, Preto e Azul | Valores do SPEC-06, a conferir impressos | M4 |
+| Estilo do 四线三格 | Design: as duas linhas do meio sólidas na cor do contorno, as de fora tracejadas; spec: quatro linhas iguais, a 3ª PODE ter destaque | M1 |
+| Nome curto do 米字回宫格 | Design usa 米回格 (mǐhuígé) na interface | M3 |
 | Métricas de uso | Nenhuma na v1 | M4 |
 | Domínio próprio | Começar em `<usuário>.github.io/gezi` | Depois da v1.0 |
 | Ordem dos traços com dados Arphic | Entrar na v1.2, isolada e com crédito | M6 |
