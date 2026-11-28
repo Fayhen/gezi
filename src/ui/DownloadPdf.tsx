@@ -10,6 +10,7 @@ export default function DownloadPdf({ presetId }: Props) {
   const [status, setStatus] = useState<Status>('idle');
 
   const download = async () => {
+    if (status === 'generating') return;
     setStatus('generating');
     try {
       saveFile(await requestPdf(resolvePreset(presetId)));
@@ -27,7 +28,7 @@ export default function DownloadPdf({ presetId }: Props) {
         onClick={download}
         onPointerEnter={warmUpPdfWorker}
         onFocus={warmUpPdfWorker}
-        disabled={generating}
+        aria-disabled={generating}
         aria-busy={generating}
       >
         <svg

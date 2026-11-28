@@ -8,6 +8,7 @@ dist/
 .astro/
 public/fonts/
 out/
+.impeccable/
 
 # Testes
 coverage/

@@ -82,7 +82,7 @@ const label = `A4, 田字格 ${summary.cell} mm, ${summary.cols} × ${summary.ro
     cursor: pointer;
   }
 
-  main :global(.download-pdf button:hover) {
+  main :global(.download-pdf button:hover:not([aria-disabled='true'])) {
     background: var(--gz-accent-hover);
   }
 
@@ -91,7 +91,7 @@ const label = `A4, 田字格 ${summary.cell} mm, ${summary.cols} × ${summary.ro
     outline-offset: var(--gz-focus-ring);
   }
 
-  main :global(.download-pdf button:disabled) {
+  main :global(.download-pdf button[aria-disabled='true']) {
     background: var(--gz-disabled-bg);
     color: var(--gz-disabled-text);
     cursor: progress;
