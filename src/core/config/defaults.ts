@@ -1,8 +1,9 @@
 import { DEFAULT_DASH_TARGET } from '../layout/dash';
 import type { SheetConfig } from './schema';
+import { LINE_STYLES } from './styles';
 
-const RED_LINE = '#D23F31';
-const RED_GUIDE = '#E89A92';
+const RED_LINE = LINE_STYLES.red.line;
+const RED_GUIDE = LINE_STYLES.red.guide;
 
 export const DEFAULT_CONFIG: SheetConfig = {
   v: 1,
