@@ -1,5 +1,5 @@
 ---
-import { format, LOCALE_PATHS, LOCALES, type Locale, type Messages } from '../i18n';
+import { LOCALE_PATHS, LOCALES, type Locale, type Messages } from '../i18n';
 import { BRAND_HANZI, BRAND_MARK, BRAND_NAME, GITHUB_URL } from '../i18n/brand';
 import { Icon } from '../ui/icons/Icon';
 
@@ -11,7 +11,7 @@ const home = `${base}/${LOCALE_PATHS[locale]}/`;
 ---
 
 <header class="gz-header">
-  <a class="gz-brand" href={home} aria-label={m.app.home}>
+  <a class="gz-brand" href={home}>
     <span class="gz-brand-mark" aria-hidden="true">
       <svg viewBox="0 0 32 32" width="32" height="32">
         <rect x="0.75" y="0.75" width="30.5" height="30.5" class="gz-brand-cell"></rect>
@@ -19,9 +19,10 @@ const home = `${base}/${LOCALE_PATHS[locale]}/`;
       </svg>
       <span class="gz-kai">{BRAND_MARK}</span>
     </span>
-    <span class="gz-brand-name" aria-hidden="true">
+    <span class="gz-brand-name">
       <span class="gz-brand-latin">{BRAND_NAME}</span>
       <span class="gz-kai gz-brand-hanzi">{BRAND_HANZI}</span>
+      <span class="gz-visually-hidden">{m.app.home}</span>
     </span>
   </a>
 
@@ -32,11 +33,11 @@ const home = `${base}/${LOCALE_PATHS[locale]}/`;
         class="gz-lang-button"
         aria-expanded="false"
         aria-controls="gz-lang-list"
-        aria-label={format(m.language.button, { name: m.language.names[locale] })}
       >
         <Icon name="globe" />
+        <span class="gz-visually-hidden">{m.language.prefix}</span>{' '}
         <span class="gz-lang-long">{m.language.names[locale]}</span>
-        <span class="gz-lang-short">{m.language.short[locale]}</span>
+        <span class="gz-lang-short" aria-hidden="true">{m.language.short[locale]}</span>
         <Icon name="chevronDown" size={16} />
       </button>
       <ul id="gz-lang-list" class="gz-lang-list" hidden>

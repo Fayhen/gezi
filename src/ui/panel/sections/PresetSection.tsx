@@ -23,21 +23,17 @@ export function PresetSection() {
       {THUMBNAILS.map(({ id, config, page, pristineQuery }) => {
         const name = names[id] ?? id;
         const selected = state.query.value === pristineQuery;
-        const label = t(m.presets.item, { name, cell: num(config.grid.cell) });
         return (
           <li key={id}>
             <button
               type="button"
               class="gz-preset"
               aria-pressed={selected ? 'true' : 'false'}
-              aria-label={selected ? t(m.presets.selected, { label }) : label}
               onClick={() => state.loadPreset(id)}
             >
               {page && <SheetPreview page={page} styles={config.style} class="gz-preset-sheet" />}
-              <span class="gz-preset-name" aria-hidden="true">
-                {name}
-              </span>
-              <span class="gz-preset-size" aria-hidden="true">
+              <span class="gz-preset-name">{name}</span>
+              <span class="gz-preset-size">
                 {t(m.grid.quickSize, { size: num(config.grid.cell) })}
               </span>
             </button>

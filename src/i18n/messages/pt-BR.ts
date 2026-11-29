@@ -7,12 +7,12 @@ export const ptBR: Messages = {
       'Gere 田字格, 米字格 e papel de composição para caracteres chineses. PDF vetorial exato, sem cadastro e sem marca d’água.',
   },
   app: {
-    home: 'Gézi 格子, início',
+    home: ', início',
     github: 'Código-fonte no GitHub',
     skipToPanel: 'Pular para as configurações da folha',
   },
   language: {
-    button: 'Idioma: {name}',
+    prefix: 'Idioma:',
     names: { en: 'English', 'pt-BR': 'Português (Brasil)', 'zh-Hans': '简体中文' },
     short: { en: 'EN', 'pt-BR': 'PT', 'zh-Hans': '中文' },
   },
@@ -50,8 +50,6 @@ export const ptBR: Messages = {
   },
   presets: {
     label: 'Modelos',
-    item: '{name}, {cell} mm',
-    selected: '{label} (selecionado)',
     names: {
       'composition-420-tian': 'Composição com 田',
       'tian-16': '田字格 16 mm',
@@ -76,8 +74,8 @@ export const ptBR: Messages = {
     quickSize: '{size} mm',
     cols: 'Colunas',
     rows: 'Linhas',
-    colsAuto: 'Colunas automáticas',
-    rowsAuto: 'Linhas automáticas',
+    colsAuto: 'auto, colunas',
+    rowsAuto: 'auto, linhas',
     auto: 'auto',
     rowGap: 'Entre linhas',
     colGap: 'Entre colunas',

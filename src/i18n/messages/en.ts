@@ -5,12 +5,12 @@ export const en = {
       'Make 田字格, 米字格 and composition paper for Chinese characters. Exact vector PDF, no sign-up, no watermark.',
   },
   app: {
-    home: 'Gézi 格子, home',
+    home: ', home',
     github: 'Source code on GitHub',
     skipToPanel: 'Skip to sheet settings',
   },
   language: {
-    button: 'Language: {name}',
+    prefix: 'Language:',
     names: { en: 'English', 'pt-BR': 'Português (Brasil)', 'zh-Hans': '简体中文' },
     short: { en: 'EN', 'pt-BR': 'PT', 'zh-Hans': '中文' },
   },
@@ -48,8 +48,6 @@ export const en = {
   },
   presets: {
     label: 'Templates',
-    item: '{name}, {cell} mm',
-    selected: '{label} (selected)',
     names: {
       'composition-420-tian': 'Composition with 田',
       'tian-16': '田字格 16 mm',
@@ -74,8 +72,8 @@ export const en = {
     quickSize: '{size} mm',
     cols: 'Columns',
     rows: 'Rows',
-    colsAuto: 'Automatic columns',
-    rowsAuto: 'Automatic rows',
+    colsAuto: 'auto, columns',
+    rowsAuto: 'auto, rows',
     auto: 'auto',
     rowGap: 'Between rows',
     colGap: 'Between columns',

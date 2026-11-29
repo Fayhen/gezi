@@ -6,12 +6,12 @@ export const zhHans: Messages = {
     description: '生成田字格、米字格和作文纸。精确的矢量 PDF，无需注册，没有水印。',
   },
   app: {
-    home: 'Gézi 格子，首页',
+    home: '，首页',
     github: 'GitHub 上的源代码',
     skipToPanel: '跳到纸张设置',
   },
   language: {
-    button: '语言：{name}',
+    prefix: '语言：',
     names: { en: 'English', 'pt-BR': 'Português (Brasil)', 'zh-Hans': '简体中文' },
     short: { en: 'EN', 'pt-BR': 'PT', 'zh-Hans': '中文' },
   },
@@ -49,8 +49,6 @@ export const zhHans: Messages = {
   },
   presets: {
     label: '模板',
-    item: '{name}，{cell} mm',
-    selected: '{label}（已选）',
     names: {
       'composition-420-tian': '田字作文纸',
       'tian-16': '田字格 16 mm',
@@ -75,8 +73,8 @@ export const zhHans: Messages = {
     quickSize: '{size} mm',
     cols: '列数',
     rows: '行数',
-    colsAuto: '自动列数',
-    rowsAuto: '自动行数',
+    colsAuto: '自动，列数',
+    rowsAuto: '自动，行数',
     auto: '自动',
     rowGap: '行间距',
     colGap: '列间距',
