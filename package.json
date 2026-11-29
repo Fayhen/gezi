@@ -10,8 +10,9 @@
   },
   "scripts": {
     "fonts": "tsx scripts/build-fonts.mjs",
-    "dev": "pnpm fonts && astro dev",
-    "build": "pnpm fonts && astro build",
+    "assets": "pnpm fonts && tsx scripts/build-pdfs.ts",
+    "dev": "pnpm assets && astro dev",
+    "build": "pnpm assets && astro build",
     "preview": "astro preview",
     "test": "pnpm fonts && vitest run",
     "test:e2e": "playwright test",
@@ -22,6 +23,7 @@
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.6",
+    "@astrojs/sitemap": "^3.7.6",
     "@cantoo/fontkit": "^2.0.12",
     "@cantoo/pdf-lib": "^2.11.1",
     "@fontsource/lxgw-wenkai": "^5.3.0",
@@ -41,6 +43,7 @@
     "axe-core": "^4.14.1",
     "fast-check": "^4.11.0",
     "pdfjs-dist": "^6.5.438",
+    "sharp": "^0.35.5",
     "subset-font": "^2.9.0",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
