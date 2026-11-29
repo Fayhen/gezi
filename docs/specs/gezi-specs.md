@@ -65,7 +65,7 @@ O mesmo `src/core` roda no navegador e no build. Por isso o PDF pronto de cada p
 | Editor interativo | Uma ilha Preact + `@preact/signals` (MIT) | Poucos KB, estado reativo simples, padrões de React que o Claude Code domina |
 | Linguagem | TypeScript em modo `strict` | Tipos da configuração e da cena são o contrato entre módulos |
 | Checagem de tipos | `@astrojs/check` (MIT) + `@types/node` (MIT) | `astro check` cobre `.astro` e `.ts`; fixa o TypeScript em 6.x enquanto não suportar o 7 |
-| Validação | Zod (MIT) | Um schema só para URL, UI, presets e testes |
+| Validação | Zod (MIT), pela API `zod/mini` | Um schema só para URL, UI, presets e testes. A API `zod/mini` (tree-shakable) tirou 36% da ilha do editor no M4 (issue #12) |
 | PDF | [`@cantoo/pdf-lib`](https://unpkg.com/@cantoo/pdf-lib@2.7.1/README.md) (MIT) + `@cantoo/fontkit` (MIT) | O pdf-lib original está parado; o fork da Cantoo é mantido. Fontkit embute só os glifos usados (essencial para fontes chinesas). O fork 2.x chama a API síncrona do fontkit 2; com o `@pdf-lib/fontkit` (1.x) o corte quebra, então vale o fontkit da própria Cantoo |
 | Pinyin (fase 2) | [`pinyin-pro`](https://unpkg.com/pinyin-pro@3.27.0/README.md) (MIT) | Converte Hanzi em pinyin com tons e trata palavras com mais de uma leitura |
 | Fonte modelo (fase 2) | [LXGW WenKai](https://fontsource.org/fonts/lxgw-wenkai/about) (OFL 1.1) | Estilo 楷体 (kai), bom como modelo de escrita à mão; licença permite embutir |
@@ -413,7 +413,7 @@ A v1 sai com 15 presets, cada um em A4 e Letter e em quatro estilos de cor. Cada
 | `composition-400` | 作文纸 400 | fang | 9 mm | 3,684 mm | Não | 20 × 20, contador a cada 100 |
 | `composition-420-tian` | 作文纸 420 com 田 | tian | 9 mm | 3,684 mm | Não | A folha de referência: 20 × 21, golden nº 1 |
 
-Nos dois presets de composição em A4, as margens são 15 mm nas laterais, 14,266 mm no topo e 20,053 mm na base, iguais à folha de referência. No Letter, as linhas e colunas são calculadas pelo motor.
+Nos dois presets de composição em A4, as margens são 15 mm nas laterais, 14,266 mm no topo e 20,053 mm na base, iguais à folha de referência. No Letter, as linhas e colunas são calculadas pelo motor; as 20 linhas fixas do `composition-400` não cabem e o motor reduz para 19, com o aviso `rows-reduced`.
 
 ### Estilos de cor
 
@@ -719,6 +719,8 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | Painel só com A4 e Letter | A4, Letter, A5 e B5 (SPEC-02) |
 | Controle da célula de 5 a 30 mm | 6–30 mm (SPEC-02) |
 | "Link copiado" por 3 s | 2 s (SPEC-05) |
+| Página de modelo sem "Para que serve" nem "Dicas" | Ambas as seções (SPEC-09), mais a linha "Outras cores" |
+| Telas 06 e 07 só no desktop | No celular: dois cartões por linha, navegação num menu `<details>` |
 | Sem ajuste à largura, entre colunas, alinhamento vertical, quadrado interno e idioma dos rótulos | No painel (SPEC-05) |
 
 ## Decisões tomadas
@@ -751,7 +753,7 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 
 | Decisão | Proposta atual | Precisa estar decidida antes de |
 | --- | --- | --- |
-| Domínio próprio | Começar em `<usuário>.github.io/gezi` | Depois da v1.0 |
+| Domínio próprio | Começar em `<usuário>.github.io/gezi`. Num site de projeto, os buscadores só leem o `robots.txt` da raiz do domínio; até lá o sitemap vai pelo Search Console | Depois da v1.0 |
 | Ordem dos traços com dados Arphic | Entrar na v1.2, isolada e com crédito | M6 |
 
 ## Fontes
