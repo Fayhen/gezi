@@ -222,7 +222,7 @@ export const en = {
     pdfMissingGlyphs: 'Some characters have no font and were left out of the PDF: {chars}',
   },
   headerLabels: { name: 'Name', date: 'Date', class: 'Class' },
-  noscript: 'The editor needs JavaScript. The preview above shows the default sheet.',
+  noscript: 'The editor needs JavaScript. The preview shows the default sheet.',
 };
 
 export type Messages = typeof en;

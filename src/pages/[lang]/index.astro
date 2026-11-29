@@ -20,6 +20,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   <div class="gz-app">
     <a class="gz-skip-link" href="#gz-panel">{messages.app.skipToPanel}</a>
     <AppHeader locale={locale} messages={messages} />
+    <h1 class="gz-visually-hidden">{messages.meta.title}</h1>
+    <noscript><p class="gz-noscript">{messages.noscript}</p></noscript>
     <Editor client:load locale={locale} messages={messages} />
   </div>
 </Base>

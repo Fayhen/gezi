@@ -224,5 +224,5 @@ export const ptBR: Messages = {
     pdfMissingGlyphs: 'Alguns caracteres não têm fonte e ficaram fora do PDF: {chars}',
   },
   headerLabels: { name: 'Nome', date: 'Data', class: 'Turma' },
-  noscript: 'O editor precisa de JavaScript. A prévia acima mostra a folha padrão.',
+  noscript: 'O editor precisa de JavaScript. A prévia mostra a folha padrão.',
 };

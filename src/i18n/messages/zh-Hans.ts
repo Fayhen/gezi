@@ -220,5 +220,5 @@ export const zhHans: Messages = {
     pdfMissingGlyphs: '有些字符没有可用字体，未放入 PDF：{chars}',
   },
   headerLabels: { name: '姓名', date: '日期', class: '班级' },
-  noscript: '编辑器需要 JavaScript。上方预览显示的是默认纸张。',
+  noscript: '编辑器需要 JavaScript。预览显示的是默认纸张。',
 };
