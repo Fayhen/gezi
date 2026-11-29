@@ -274,3 +274,10 @@
     display: inline;
   }
 }
+
+/* Em 320 px (WCAG 1.4.10) o cabeçalho não cabe com os dois nomes; o 格 da marca continua. */
+@media (max-width: 399.98px) {
+  .gz-brand-hanzi {
+    display: none;
+  }
+}

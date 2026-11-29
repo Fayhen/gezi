@@ -88,6 +88,7 @@
   --gz-content-max: 1200px;
   --gz-intro-max: 680px;
   --gz-faq-max: 820px;
+  --gz-measure: 68ch; /* linha de leitura dos textos corridos */
   --gz-paper-switch-w: 200px;
   --gz-tagline-basis: 320px;
   --gz-card-min: 240px;

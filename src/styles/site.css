@@ -41,7 +41,15 @@
 }
 
 .gz-prose {
-  max-width: var(--gz-faq-max);
+  max-width: var(--gz-measure);
+}
+
+.gz-page :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+.gz-page p {
+  text-wrap: pretty;
 }
 
 .gz-prose p {
@@ -637,6 +645,7 @@
 }
 
 .gz-faq p {
+  max-width: var(--gz-measure);
   margin: 0;
   padding: 0 var(--gz-space-12) var(--gz-space-5) var(--gz-space-1);
   font-size: var(--gz-text-lg);

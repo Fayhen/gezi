@@ -111,3 +111,11 @@ test.describe('gallery', () => {
     });
   });
 });
+
+test('pages reflow at 320 px without horizontal scrolling (WCAG 1.4.10)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const path of ['en/', 'pt-br/templates/', 'zh/tian-zi-ge-16mm/', 'pt-br/how-to-print/']) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(320);
+  }
+});
