@@ -1,0 +1,30 @@
+---
+import TextSections from '../../../components/TextSections.astro';
+import { LOCALE_PATHS, LOCALES, type Locale } from '../../../i18n';
+import { GITHUB_URL } from '../../../i18n/brand';
+import { siteMessagesFor } from '../../../i18n/site';
+import SitePage from '../../../layouts/SitePage.astro';
+import { Icon } from '../../../ui/icons/Icon';
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { lang: LOCALE_PATHS[locale] }, props: { locale } }));
+}
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+const a = siteMessagesFor(locale).about;
+---
+
+<SitePage locale={locale} title={a.metaTitle} description={a.metaDescription} slug="about" current="about">
+  <article class="gz-text-page">
+    <h1 class="gz-page-title">{a.title}</h1>
+    <TextSections sections={Object.values(a.sections)} />
+    <p>
+      <a class="gz-see-all" href={GITHUB_URL}>
+        {a.github}
+        <Icon name="arrowRight" size={18} />
+      </a>
+    </p>
+  </article>
+</SitePage>
