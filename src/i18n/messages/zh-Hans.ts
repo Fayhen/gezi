@@ -19,6 +19,7 @@ export const zhHans: Messages = {
   units: {
     mm: 'mm',
     mmSpoken: '毫米',
+    valueWithUnit: '{value} {unit}',
     in: 'in',
     percent: '%',
     percentSpoken: '占格子的百分比',
@@ -58,6 +59,7 @@ export const zhHans: Messages = {
   grid: {
     type: '类型',
     typeValue: '{name} · {pinyin}',
+    kindLabel: '{name}（{pinyin}）',
     hints: {
       fang: '普通方格，适合自由书写和作文。',
       tian: '中间一横一竖，帮助定位笔画、写得匀称。',

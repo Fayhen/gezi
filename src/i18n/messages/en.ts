@@ -18,6 +18,7 @@ export const en = {
   units: {
     mm: 'mm',
     mmSpoken: 'millimetres',
+    valueWithUnit: '{value} {unit}',
     in: 'in',
     percent: '%',
     percentSpoken: 'percent of the cell',
@@ -57,6 +58,7 @@ export const en = {
   grid: {
     type: 'Type',
     typeValue: '{name} · {pinyin}',
+    kindLabel: '{name} ({pinyin})',
     hints: {
       fang: 'Plain squares, for free writing and compositions.',
       tian: 'A cross through the centre, to place strokes and keep characters balanced.',

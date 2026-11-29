@@ -20,6 +20,7 @@ export const ptBR: Messages = {
   units: {
     mm: 'mm',
     mmSpoken: 'milímetros',
+    valueWithUnit: '{value} {unit}',
     in: 'pol',
     percent: '%',
     percentSpoken: 'por cento da célula',
@@ -59,6 +60,7 @@ export const ptBR: Messages = {
   grid: {
     type: 'Tipo',
     typeValue: '{name} · {pinyin}',
+    kindLabel: '{name} ({pinyin})',
     hints: {
       fang: 'Quadrados simples, para escrita livre e redação.',
       tian: 'Uma cruz pelo centro, para posicionar os traços e equilibrar o caractere.',
