@@ -1,0 +1,172 @@
+---
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import DownloadActions from '../../../components/DownloadActions.astro';
+import FaqList from '../../../components/FaqList.astro';
+import JsonLd from '../../../components/JsonLd.astro';
+import TemplateCard from '../../../components/TemplateCard.astro';
+import { PRESETS, type Preset } from '../../../core/presets';
+import { format, formatNumber, LOCALE_PATHS, LOCALES, type Locale } from '../../../i18n';
+import { localePath } from '../../../i18n/routes';
+import { siteMessagesFor } from '../../../i18n/site';
+import SitePage from '../../../layouts/SitePage.astro';
+import { breadcrumbList, faqPage } from '../../../site/structured-data';
+import {
+  relatedTemplates,
+  sheetFacts,
+  summaryText,
+  templateView,
+} from '../../../site/template-view';
+import { Icon } from '../../../ui/icons/Icon';
+import { SheetPreview } from '../../../ui/preview/SheetPreview';
+
+export function getStaticPaths() {
+  return LOCALES.flatMap((locale) =>
+    PRESETS.map((preset) => ({
+      params: { lang: LOCALE_PATHS[locale], slug: preset.slug },
+      props: { locale, preset },
+    })),
+  );
+}
+
+type Props = { locale: Locale; preset: Preset };
+
+const { locale, preset } = Astro.props;
+const s = siteMessagesFor(locale);
+const t = s.template;
+const view = templateView(preset, locale);
+const summary = summaryText(view, locale);
+const { hanzi, pinyin } = view.display;
+const titleParams = { hanzi, pinyin, measure: view.measure };
+const metaTitle = format(view.measure ? t.metaTitle : t.metaTitleNoMeasure, titleParams);
+const titleRest = format(view.measure ? t.titleRest : t.titleRestNoMeasure, titleParams);
+const description = format(t.metaDescription, { name: view.fullName, summary });
+const { page, config } = view.papers.A4;
+const kind = view.contentKind;
+
+const faq = [t.faq.size, t.kindFaq[kind], t.faq.print, t.faq.paper, t.faq.classroom];
+const steps = [t.steps.print, t.steps.centre, t.steps.smaller];
+const templatesPath = localePath(locale, 'templates');
+const crumbs = [
+  { label: s.nav.templates, path: templatesPath },
+  { label: view.fullName, path: view.href },
+];
+const lead = view.sizeBand
+  ? format(t.sizeAdvice[view.sizeBand], { cell: formatNumber(locale, config.grid.cell) })
+  : `${summary}.`;
+const related = relatedTemplates(view, locale);
+---
+
+<SitePage
+  locale={locale}
+  title={metaTitle}
+  description={description}
+  slug={preset.slug}
+  current="templates"
+  ogImage={view.ogImage}
+>
+  <Fragment slot="head">
+    <JsonLd data={faqPage(faq, locale)} />
+    <JsonLd data={breadcrumbList(crumbs)} />
+  </Fragment>
+
+  <Breadcrumb
+    label={s.breadcrumb.label}
+    crumbs={[{ label: s.nav.templates, href: templatesPath }, { label: view.fullName }]}
+  />
+
+  <div class="gz-hero">
+    <figure class="gz-hero-figure">
+      <div class="gz-hero-well">
+        <SheetPreview
+          page={page}
+          styles={config.style}
+          class="gz-hero-sheet"
+          label={format(t.figureAlt, { name: view.fullName, summary })}
+        />
+      </div>
+      <figcaption>{t.figcaption}</figcaption>
+    </figure>
+
+    <div class="gz-hero-copy">
+      <p class="gz-eyebrow">{t.eyebrow}</p>
+      <h1 class="gz-model-title">
+        <span class="gz-kai" lang="zh-Hans">{hanzi}</span>
+        {' '}{titleRest}
+      </h1>
+      <p class="gz-page-lead">{lead}</p>
+      <DownloadActions view={view} locale={locale} />
+      <ul class="gz-trust">
+        {
+          Object.values(t.trust).map((item) => (
+            <li>
+              <Icon name="check" size={18} />
+              {item}
+            </li>
+          ))
+        }
+      </ul>
+      <dl class="gz-facts" aria-label={t.facts.label}>
+        {
+          sheetFacts(view, locale).map((fact) => (
+            <div>
+              <dt>{fact.term}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+
+  <section class="gz-section-block" aria-labelledby="gz-purpose">
+    <h2 id="gz-purpose" class="gz-section-title">{t.purposeTitle}</h2>
+    <div class="gz-prose">
+      <p>{t.purpose[kind]}</p>
+    </div>
+  </section>
+
+  <section class="gz-section-block" aria-labelledby="gz-how-to">
+    <h2 id="gz-how-to" class="gz-section-title">{t.howToTitle}</h2>
+    <ol class="gz-steps">
+      {
+        steps.map((step) => (
+          <li>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="gz-section-block" aria-labelledby="gz-tips">
+    <h2 id="gz-tips" class="gz-section-title">{t.tipsTitle}</h2>
+    <div class="gz-prose">
+      <p>{t.tips[kind]}</p>
+    </div>
+  </section>
+
+  <section class="gz-section-block gz-faq-block" aria-labelledby="gz-faq">
+    <h2 id="gz-faq" class="gz-section-title">{t.faqTitle}</h2>
+    <FaqList items={faq} />
+  </section>
+
+  <section class="gz-section-block" aria-labelledby="gz-related">
+    <div class="gz-related-head">
+      <h2 id="gz-related" class="gz-section-title">{t.relatedTitle}</h2>
+      <a class="gz-see-all" href={templatesPath}>
+        {t.seeAll}
+        <Icon name="arrowRight" size={18} />
+      </a>
+    </div>
+    <ul class="gz-cards gz-cards-compact">
+      {
+        related.map((other) => (
+          <li>
+            <TemplateCard view={other} locale={locale} headingLevel="h3" compact />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</SitePage>

@@ -10,7 +10,7 @@ export type NavCurrent = 'editor' | SitePage;
 
 type Props = {
   locale: Locale;
-  current?: NavCurrent;
+  current?: NavCurrent | undefined;
   // Caminho da página depois do idioma ("tian-zi-ge-16mm"), para o seletor abrir a mesma página.
   slug?: string;
 };

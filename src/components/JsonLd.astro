@@ -1,0 +1,9 @@
+---
+type Props = { data: Record<string, unknown> };
+
+const { data } = Astro.props;
+// "<" escapado: o JSON vai dentro de <script> e não pode fechar a tag.
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+<script is:inline type="application/ld+json" set:html={json} />

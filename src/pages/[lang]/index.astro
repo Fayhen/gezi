@@ -1,7 +1,11 @@
 ---
 import AppHeader from '../../components/AppHeader.astro';
+import JsonLd from '../../components/JsonLd.astro';
 import { LOCALE_PATHS, LOCALES, type Locale, messagesFor } from '../../i18n';
+import { localePath } from '../../i18n/routes';
+import { siteMessagesFor } from '../../i18n/site';
 import Base from '../../layouts/Base.astro';
+import { webApplication } from '../../site/structured-data';
 import '../../styles/editor.css';
 import Editor from '../../ui/Editor';
 
@@ -13,9 +17,16 @@ type Props = { locale: Locale };
 
 const { locale } = Astro.props;
 const messages = messagesFor(locale);
+const application = webApplication({
+  name: siteMessagesFor(locale).editor.appName,
+  description: messages.meta.description,
+  path: localePath(locale),
+  locale,
+});
 ---
 
 <Base locale={locale} title={messages.meta.title} description={messages.meta.description}>
+  <JsonLd slot="head" data={application} />
   <div class="gz-app">
     <a class="gz-skip-link" href="#gz-panel">{messages.app.skipToPanel}</a>
     <AppHeader locale={locale} current="editor" />

@@ -15,7 +15,7 @@ type Props = {
   description: string;
   // Caminho depois do idioma; a mesma página existe nos três idiomas.
   slug?: string;
-  ogImage?: string;
+  ogImage?: string | undefined;
 };
 
 const OG_LOCALES: Record<Locale, string> = { en: 'en_US', 'pt-BR': 'pt_BR', 'zh-Hans': 'zh_CN' };
