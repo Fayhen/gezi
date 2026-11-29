@@ -76,6 +76,8 @@ O mesmo `src/core` roda no navegador e no build. Por isso o PDF pronto de cada p
 | Fonte CJK da interface do PDF | Noto Sans SC via `@fontsource/noto-sans-sc` (OFL 1.1) | Rótulos 姓名日期班级 e títulos com Hanzi; a Source Sans 3 não tem Hanzi. Fatias servidas pelo site como sfnt (o fontkit não corta a partir de woff2), carregadas sob demanda |
 | Corte de fontes no build | `subset-font` (BSD-3-Clause, sobre `harfbuzzjs`, MIT) | Gera em `public/fonts/` os cortes base da fonte de interface (`scripts/build-fonts.mjs`) |
 | Lint e formatação | Biome | Uma ferramenta só, rápida |
+| Sitemap | `@astrojs/sitemap` (MIT) | `sitemap.xml` com `hreflang` entre os três idiomas (SPEC-09) |
+| Imagens no build | `sharp` (Apache-2.0; binários da libvips sob LGPL-3.0), só em `devDependencies` | Converte o SVG do renderizador em PNG (imagens Open Graph e ícones do PWA) em `scripts/build-pdfs.ts`. Nada dele vai para o bundle nem para o site. O `@resvg/resvg-js` é MPL-2.0 e ficou de fora pela regra 5 |
 | Scripts em TypeScript | `tsx` (MIT) | Roda `scripts/*.ts` que importam `src/` sem passo de build (PDFs dos goldens; depois `build-pdfs.ts`) |
 | Runtime | Node 24 LTS + pnpm, fixados em `.tool-versions` (asdf) | Mesmo Node que a ação do Astro usa por padrão |
 | Revisão de UI | [Impeccable](https://collectivebrain.de/en/skills/impeccable/) no Claude Code | Comandos de auditoria e polimento de interface antes de cada PR de UI |
@@ -430,7 +432,7 @@ Os valores vêm de `docs/design/tokens.css` (`--gz-style-*`). Conferir Verde, Pr
 
 - [ ] Todos os presets passam na validação do schema nos dois formatos de papel.
 - [ ] Cada preset tem miniatura gerada pelo renderizador, nunca imagem desenhada à mão.
-- [ ] Adicionar um preset novo exige só um arquivo em `src/core/presets/` e as traduções do nome.
+- [ ] Adicionar um preset novo exige só um arquivo em `src/core/presets/` (mais a linha que o registra em `index.ts`) e as traduções do nome. Galeria, páginas, PDFs, sitemap e miniaturas saem da lista de presets; um teste falha se um arquivo não estiver registrado ou traduzido.
 
 ## SPEC-07 — Folhas de caligrafia com caracteres e pinyin (FASE 2)
 
@@ -535,36 +537,38 @@ O site publica no GitHub Pages a cada push na `main`. Para competir na busca com
 - Workflow `.github/workflows/deploy.yml` com a ação oficial `withastro/action` e `actions/deploy-pages`, como no [guia do Astro](https://docs.astro.build/en/guides/deploy/github). Em Settings → Pages, a fonte é "GitHub Actions".
 - `site` e `base` no `astro.config.mjs`: `https://<usuário>.github.io` e `/gezi` até existir domínio próprio.
 - A CI roda lint e testes antes do build; falhou, não publica.
-- `scripts/build-pdfs.ts` roda no build e gera, para cada preset × formato × estilo, o PDF em `dist/pdf/` e a imagem de compartilhamento (PNG via resvg) em `dist/og/`.
+- `scripts/build-pdfs.ts` roda antes do `astro build` e gera, para cada preset × formato × estilo, o PDF em `dist/pdf/{preset}/{estilo}/`, com o mesmo nome de arquivo do editor, e uma imagem de compartilhamento por preset (Vermelho, A4, PNG 1200 × 630 via `sharp`, sem texto) em `dist/og/`.
 
 ### Páginas por modelo
 
-- Rota: `/<idioma>/<slug>/`, por exemplo `/pt-br/tian-zi-ge-16mm/` e `/en/tian-zi-ge-16mm/`.
+- Rota: `/<idioma>/<slug>/`, por exemplo `/pt-br/tian-zi-ge-16mm/` e `/en/tian-zi-ge-16mm/`. O slug fica no arquivo do preset e é igual nos três idiomas.
+- Outras páginas, com slug em inglês igual nos três idiomas: galeria `/<idioma>/templates/`, `/<idioma>/how-to-print/`, `/<idioma>/about/` e `/<idioma>/licenses/`.
 - Conteúdo:
   - H1 com Hanzi, pinyin e tradução, como "田字格 (tiánzìgé) 16 mm — PDF grátis".
   - Imagem da folha.
-  - Botões "Baixar A4" e "Baixar Letter" apontando para os PDFs prontos.
+  - Botões "Baixar A4" e "Baixar Letter" apontando para os PDFs prontos no estilo Vermelho, e uma linha "Outras cores" com links A4 e Letter para Verde, Preto e Azul.
   - Botão "Personalizar" que abre o editor com o preset.
   - Texto original: para que serve, como usar, dicas de escrita e FAQ curta. Nada copiado das referências.
-- Sem JavaScript na página de modelo além do necessário para o idioma; o editor carrega só em `/<idioma>/`.
+- Sem JavaScript na página de modelo além do necessário para o idioma; o editor carrega só em `/<idioma>/`. O único script é o do cabeçalho (idioma e tema, sem Preact). O seletor de idioma funciona sem JavaScript (`<details>`); o script só salva a escolha.
+- Galeria: funciona sem JavaScript (todos os cartões, download em A4). Um script pequeno, sem Preact, liga os filtros por grade e o seletor A4/Letter.
 
 ### SEO técnico
 
 - `sitemap.xml` (`@astrojs/sitemap`), `robots.txt`, `canonical` e `hreflang` entre os três idiomas.
 - Título e descrição únicos por página, com o termo que as pessoas buscam: "tian zi ge", "田字格", "papel quadriculado chinês".
-- Dados estruturados JSON-LD `WebApplication` no editor e `HowTo` ou `FAQPage` nas páginas de modelo, se o conteúdo couber.
+- Dados estruturados JSON-LD `WebApplication` no editor e `FAQPage` + `BreadcrumbList` nas páginas de modelo (o Google deixou de exibir `HowTo`).
 - Imagens Open Graph geradas pelo renderizador.
 
 ### PWA e privacidade
 
-- Manifest e service worker: o editor funciona offline depois da primeira visita.
+- Manifest e service worker: o editor funciona offline depois da primeira visita. O service worker é escrito à mão (sem dependência) e registrado só no editor.
 - Sem cookies e sem rastreadores. Métricas, se houver, só agregadas e sem cookie (decisão em aberto).
 
 ### Licenças
 
 - Código: MIT.
 - Folhas geradas: CC0. As folhas são de quem as gerou, inclusive para uso comercial em sala de aula ou apostilas.
-- Página `/licencas/` com os créditos de fontes (OFL) e, na fase 3, dos dados de traços (Arphic).
+- Página `/<idioma>/licenses/` com os créditos de fontes (OFL) e, na fase 3, dos dados de traços (Arphic).
 
 ### Critérios de aceitação
 
@@ -723,7 +727,7 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | --- | --- |
 | Nome do projeto | Gézi (格子), `gezi` |
 | Proporção do quadrado interno do 回宫格 | `innerRatio` 0,5 |
-| Cores dos estilos | As do design (`tokens.css`), a conferir impressas antes do M4 |
+| Cores dos estilos | As do design (`tokens.css`), a conferir impressas antes do lançamento |
 | Régua de conferência | 50 mm |
 | 田字格 16 mm em A4 | 11 × 15 |
 | Catálogo da v1 | Os 15 presets do SPEC-06 |
@@ -733,17 +737,22 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | Idioma da raiz do site | Detecta o idioma do navegador uma vez; escolha salva vence; inglês como reserva (M3) |
 | Licença de ferramentas de teste | MPL-2.0 aceita só em `devDependencies` de teste fora do bundle (axe-core) |
 | Estilo do 四线三格 | O do design: 1ª e 4ª linhas tracejadas na cor da guia, 2ª e 3ª sólidas em `pinyinLine` (cor do contorno, 0,25 mm); vale também para a faixa do 拼音田字格 (issue #6) |
+| Métricas de uso | Nenhuma na v1 (M4) |
+| Fonte dos Hanzi do cabeçalho na prévia | Noto Sans SC na interface por `unicode-range` (só as fatias usadas), como no PDF, carregada só no editor (M4) |
+| Idioma dos rótulos do cabeçalho em `/zh/` | O controle some em `/zh/`; o valor continua na config e na URL. Em `both`, se o rótulo da interface for igual ao chinês, sai um só (M4) |
+| Medidas fixas do design fora dos tokens | Arquivo próprio `src/styles/tokens-app.css`, com cada valor e a tela de origem; `docs/design/` fica intocado (M4) |
+| Tamanho da ilha do editor (issue #12) | Medir o `zod/mini` no M4 e trocar o schema único só se a ilha cair pelo menos 30% |
+| Imagens Open Graph | Uma por preset (Vermelho, A4, sem texto), via `sharp` só no build; o `resvg-js` é MPL-2.0 (M4) |
+| Estilos nas páginas de modelo | Vermelho nos botões Baixar A4 / Letter e uma linha "Outras cores" com Verde, Preto e Azul; 120 PDFs (M4) |
+| Navegação do site | Editor · Modelos · Como imprimir · Sobre, como no design; Licenças no rodapé (M4) |
+| Rotas das páginas | Slug em inglês igual nos três idiomas: `templates`, `how-to-print`, `about`, `licenses` e o slug de cada preset (M4) |
 
 ## Decisões em aberto
 
 | Decisão | Proposta atual | Precisa estar decidida antes de |
 | --- | --- | --- |
-| Métricas de uso | Nenhuma na v1 | M4 |
 | Domínio próprio | Começar em `<usuário>.github.io/gezi` | Depois da v1.0 |
 | Ordem dos traços com dados Arphic | Entrar na v1.2, isolada e com crédito | M6 |
-| Fonte dos Hanzi do cabeçalho na prévia | Carregar a Noto Sans SC na interface por `unicode-range` (só as fatias usadas), como no PDF; hoje a prévia usa a fonte CJK do sistema e pode divergir do papel | M4 |
-| Idioma dos rótulos do cabeçalho em `/zh/` | Esconder a escolha: em chinês, "中文" e "界面语言" geram os mesmos rótulos | M4 |
-| Medidas fixas do design fora dos tokens | Reexportar o `tokens.css` do Claude Design com as medidas que as telas usam (botão de grade 64 px, cartão de estilo 68, segmento 38, cabeçalho do celular 56, raios 9 e 12, textos de 13 e 17 px); até lá, o editor usa o token mais próximo ou o valor do design | M4 |
 
 ## Fontes
 
