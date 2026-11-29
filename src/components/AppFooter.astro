@@ -1,0 +1,40 @@
+---
+import type { Locale } from '../i18n';
+import { BRAND_HANZI, BRAND_MARK, BRAND_NAME, GITHUB_URL } from '../i18n/brand';
+import { localePath } from '../i18n/routes';
+import { siteMessagesFor } from '../i18n/site';
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+const s = siteMessagesFor(locale);
+const links = [
+  { label: s.nav.templates, href: localePath(locale, 'templates') },
+  { label: s.nav.howToPrint, href: localePath(locale, 'how-to-print') },
+  { label: s.nav.about, href: localePath(locale, 'about') },
+  { label: s.nav.licenses, href: localePath(locale, 'licenses') },
+  { label: s.footer.github, href: GITHUB_URL },
+];
+---
+
+<footer class="gz-footer">
+  <div class="gz-footer-inner">
+    <p class="gz-footer-brand">
+      <span class="gz-footer-mark gz-kai" aria-hidden="true">{BRAND_MARK}</span>
+      <span class="gz-footer-name">{BRAND_NAME}</span>
+      <span class="gz-kai gz-footer-hanzi" lang="zh-Hans">{BRAND_HANZI}</span>
+    </p>
+    <p class="gz-footer-tagline">{s.footer.tagline}</p>
+    <nav aria-label={s.footer.label}>
+      <ul class="gz-footer-links">
+        {
+          links.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</footer>

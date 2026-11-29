@@ -1,7 +1,11 @@
 ---
 import AppHeader from '../../components/AppHeader.astro';
+import JsonLd from '../../components/JsonLd.astro';
 import { LOCALE_PATHS, LOCALES, type Locale, messagesFor } from '../../i18n';
+import { localePath } from '../../i18n/routes';
+import { siteMessagesFor } from '../../i18n/site';
 import Base from '../../layouts/Base.astro';
+import { webApplication } from '../../site/structured-data';
 import '../../styles/editor.css';
 import Editor from '../../ui/Editor';
 
@@ -13,15 +17,27 @@ type Props = { locale: Locale };
 
 const { locale } = Astro.props;
 const messages = messagesFor(locale);
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const application = webApplication({
+  name: siteMessagesFor(locale).editor.appName,
+  description: messages.meta.description,
+  path: localePath(locale),
+  locale,
+});
 ---
 
-<Base lang={locale} title={messages.meta.title} description={messages.meta.description} canonical={canonical}>
+<Base locale={locale} title={messages.meta.title} description={messages.meta.description}>
+  <JsonLd slot="head" data={application} />
   <div class="gz-app">
     <a class="gz-skip-link" href="#gz-panel">{messages.app.skipToPanel}</a>
-    <AppHeader locale={locale} messages={messages} />
+    <AppHeader locale={locale} current="editor" />
     <h1 class="gz-visually-hidden">{messages.meta.title}</h1>
     <noscript><p class="gz-noscript">{messages.noscript}</p></noscript>
     <Editor client:load locale={locale} messages={messages} />
   </div>
 </Base>
+
+<script>
+  import { registerServiceWorker } from '../../ui/service-worker';
+
+  registerServiceWorker();
+</script>

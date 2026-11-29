@@ -33,9 +33,11 @@ export function PresetSection() {
             >
               {page && <SheetPreview page={page} styles={config.style} class="gz-preset-sheet" />}
               <span class="gz-preset-name">{name}</span>
-              <span class="gz-preset-size">
-                {t(m.grid.quickSize, { size: num(config.grid.cell) })}
-              </span>
+              {config.grid.kind !== 'none' && (
+                <span class="gz-preset-size">
+                  {t(m.grid.quickSize, { size: num(config.grid.cell) })}
+                </span>
+              )}
             </button>
           </li>
         );

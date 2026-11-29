@@ -9,34 +9,28 @@ function remember(key: string, value: string): void {
   }
 }
 
-function setUpLanguageMenu(menu: HTMLElement): void {
-  const button = menu.querySelector('button');
-  const list = menu.querySelector('ul');
-  if (!button || !list) return;
-  const links = [...list.querySelectorAll<HTMLAnchorElement>('a')];
-
-  const setOpen = (open: boolean) => {
-    button.setAttribute('aria-expanded', String(open));
-    list.hidden = !open;
+// Os menus são <details> e abrem sem JavaScript; o script só fecha com Esc, clique fora ou
+// foco fora, e guarda a escolha de idioma.
+function setUpDisclosure(menu: HTMLDetailsElement): void {
+  const summary = menu.querySelector('summary');
+  const close = () => {
+    menu.open = false;
   };
-
-  button.addEventListener('click', () => {
-    const open = button.getAttribute('aria-expanded') !== 'true';
-    setOpen(open);
-    if (open) (links.find((link) => link.hasAttribute('aria-current')) ?? links[0])?.focus();
-  });
   menu.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || list.hidden) return;
-    setOpen(false);
-    button.focus();
+    if (event.key !== 'Escape' || !menu.open) return;
+    close();
+    summary?.focus();
   });
   document.addEventListener('click', (event) => {
-    if (!menu.contains(event.target as Node)) setOpen(false);
+    if (!menu.contains(event.target as Node)) close();
   });
   menu.addEventListener('focusout', (event) => {
-    if (!menu.contains(event.relatedTarget as Node | null)) setOpen(false);
+    if (event.relatedTarget && !menu.contains(event.relatedTarget as Node)) close();
   });
-  for (const link of links) {
+}
+
+function setUpLanguageLinks(menu: HTMLElement): void {
+  for (const link of menu.querySelectorAll<HTMLAnchorElement>('a[data-locale]')) {
     link.addEventListener('click', () => {
       const locale = link.dataset.locale;
       if (isLocale(locale)) remember(LOCALE_STORAGE_KEY, locale);
@@ -66,8 +60,11 @@ function setUpThemeToggle(toggle: HTMLButtonElement): void {
 }
 
 export function setUpHeader(): void {
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>('details[data-disclosure]')) {
+    setUpDisclosure(menu);
+  }
   for (const menu of document.querySelectorAll<HTMLElement>('[data-lang-menu]')) {
-    setUpLanguageMenu(menu);
+    setUpLanguageLinks(menu);
   }
   for (const toggle of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
     setUpThemeToggle(toggle);

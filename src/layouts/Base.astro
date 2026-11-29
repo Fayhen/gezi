@@ -1,22 +1,56 @@
 ---
 import '../styles/tokens.css';
+import '../styles/tokens-app.css';
 import '../styles/fonts.css';
 import '../styles/base.css';
+import { LOCALES, type Locale } from '../i18n';
+import { BRAND_NAME } from '../i18n/brand';
+import { absoluteUrl, assetPath, localePath } from '../i18n/routes';
+import { THEME_COLORS } from '../styles/theme-colors';
 import { THEME_STORAGE_KEY } from '../ui/theme';
 
-type Props = { lang: string; title: string; description: string; canonical?: string };
+type Props = {
+  locale: Locale;
+  title: string;
+  description: string;
+  // Caminho depois do idioma; a mesma página existe nos três idiomas.
+  slug?: string;
+  ogImage?: string | undefined;
+};
 
-const { lang, title, description, canonical } = Astro.props;
+const OG_LOCALES: Record<Locale, string> = { en: 'en_US', 'pt-BR': 'pt_BR', 'zh-Hans': 'zh_CN' };
+
+const { locale, title, description, slug = '', ogImage } = Astro.props;
+const canonical = absoluteUrl(localePath(locale, slug));
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
-    {canonical && <link rel="canonical" href={canonical} />}
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {
+      LOCALES.map((option) => (
+        <link rel="alternate" hreflang={option} href={absoluteUrl(localePath(option, slug))} />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={absoluteUrl(localePath('en', slug))} />
+    <link rel="icon" href={assetPath('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={assetPath('icons/icon-192.png')} />
+    <link rel="manifest" href={assetPath('manifest.webmanifest')} />
+    <meta name="theme-color" content={THEME_COLORS.light} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={THEME_COLORS.dark} media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={BRAND_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={OG_LOCALES[locale]} />
+    {ogImage && <meta property="og:image" content={absoluteUrl(ogImage)} />}
+    {ogImage && <meta name="twitter:card" content="summary_large_image" />}
     <script is:inline define:vars={{ key: THEME_STORAGE_KEY }}>
       try {
         const theme = localStorage.getItem(key);

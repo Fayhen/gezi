@@ -1,5 +1,12 @@
 import { useState } from 'preact/hooks';
 import type { SheetConfig } from '../../../core/config/schema';
+import {
+  colorsFor,
+  LINE_STYLE_IDS,
+  LINE_STYLES,
+  type LineStyleId,
+  matchingStyle,
+} from '../../../core/config/styles';
 import type { HexColor } from '../../../core/config/types';
 import { useEditor, useI18n } from '../../context';
 import { NumberField } from '../../controls/NumberField';
@@ -8,39 +15,7 @@ import { Segmented } from '../../controls/Segmented';
 export const STROKE_MIN = 0.05;
 export const STROKE_MAX = 1;
 
-// SPEC-06: os quatro estilos de cor, com os valores de docs/design/tokens.css (--gz-style-*).
-export const LINE_STYLES = {
-  red: { line: '#D23F31', guide: '#E89A92' },
-  green: { line: '#2E7D4F', guide: '#9CC7AC' },
-  black: { line: '#2B2B2B', guide: '#A6A6A6' },
-  blue: { line: '#2F5FA7', guide: '#9DB5DC' },
-} as const satisfies Record<string, { line: HexColor; guide: HexColor }>;
-
-export type LineStyleId = keyof typeof LINE_STYLES;
 type StyleChoice = LineStyleId | 'custom';
-
-const STYLE_IDS = Object.keys(LINE_STYLES) as LineStyleId[];
-
-export function matchingStyle(style: SheetConfig['style']): LineStyleId | undefined {
-  const same = (a: string, b: string) => a.toUpperCase() === b.toUpperCase();
-  return STYLE_IDS.find(
-    (id) =>
-      same(style.outline.color, LINE_STYLES[id].line) &&
-      same(style.divider.color, LINE_STYLES[id].line) &&
-      same(style.guide.color, LINE_STYLES[id].guide),
-  );
-}
-
-function colorsFor(line: HexColor, guide: HexColor) {
-  return {
-    style: {
-      outline: { color: line },
-      divider: { color: line },
-      pinyinLine: { color: line },
-      guide: { color: guide },
-    },
-  };
-}
 
 function StyleSwatch({ line, guide }: { line: string; guide: string }) {
   return (
@@ -86,7 +61,7 @@ export function LinesSection() {
           state.edit(colorsFor(LINE_STYLES[next].line, LINE_STYLES[next].guide));
         }}
         options={[
-          ...STYLE_IDS.map((id) => ({
+          ...LINE_STYLE_IDS.map((id) => ({
             value: id,
             label: (
               <span class="gz-style-face">

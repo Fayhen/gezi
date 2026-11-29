@@ -1,0 +1,18 @@
+---
+type Section = { title: string; text: string };
+
+type Props = { sections: Section[] };
+
+const { sections } = Astro.props;
+---
+
+{
+  sections.map((section) => (
+    <section>
+      <h2>{section.title}</h2>
+      <div class="gz-prose">
+        <p>{section.text}</p>
+      </div>
+    </section>
+  ))
+}

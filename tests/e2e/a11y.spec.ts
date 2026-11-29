@@ -49,3 +49,36 @@ for (const { locale, m } of LOCALE_CASES) {
     });
   }
 }
+
+const SITE_PAGES = [
+  'templates/',
+  'tian-zi-ge-16mm/',
+  'si-xian-san-ge/',
+  'zuo-wen-zhi-420-tian-zi-ge/',
+  'how-to-print/',
+  'about/',
+  'licenses/',
+];
+const VIEWPORTS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
+
+for (const { locale, path } of LOCALE_CASES) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test.describe(`site pages, ${locale}, ${colorScheme}`, () => {
+      test.use({ colorScheme });
+
+      for (const [viewport, size] of Object.entries(VIEWPORTS)) {
+        test(`${viewport}: gallery, three models and the text pages`, async ({ page }) => {
+          await page.setViewportSize(size);
+          for (const sitePage of SITE_PAGES) {
+            await page.goto(`${path}${sitePage}`);
+            const menu = page.locator('details[data-lang-menu]');
+            await menu.evaluate((details) => {
+              (details as HTMLDetailsElement).open = true;
+            });
+            expect(await blockingViolations(page), sitePage).toEqual([]);
+          }
+        });
+      }
+    });
+  }
+}

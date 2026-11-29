@@ -1,0 +1,107 @@
+---
+import TemplateCard from '../../../components/TemplateCard.astro';
+import type { GridKind } from '../../../core/config/schema';
+import { LOCALE_PATHS, LOCALES, type Locale, plural } from '../../../i18n';
+import { GRID_NAMES } from '../../../i18n/grid-names';
+import { PRESET_FAMILIES, type PresetFamily } from '../../../i18n/preset-names';
+import { siteMessagesFor } from '../../../i18n/site';
+import SitePage from '../../../layouts/SitePage.astro';
+import { READY_PAPERS } from '../../../render/ready-pdfs';
+import { allTemplateViews } from '../../../site/template-view';
+import { GridIcon } from '../../../ui/icons/Icon';
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { lang: LOCALE_PATHS[locale] }, props: { locale } }));
+}
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+const s = siteMessagesFor(locale);
+const views = allTemplateViews(locale);
+const families = PRESET_FAMILIES.filter((family) => views.some((view) => view.family === family));
+type Chip = { hanzi?: string | undefined; label?: string | undefined; icon: GridKind };
+const familyChip = (family: PresetFamily): Chip => {
+  if (family === 'pinyin') return { label: s.families.pinyin, icon: 'none' };
+  if (family === 'composition') {
+    const hanzi = views.find((view) => view.family === 'composition')?.display.hanzi;
+    const label = s.families.composition === hanzi ? undefined : s.families.composition;
+    return hanzi ? { hanzi, label, icon: 'fang' } : { label: s.families.composition, icon: 'fang' };
+  }
+  return { hanzi: GRID_NAMES[family].compact, icon: family };
+};
+---
+
+<SitePage
+  locale={locale}
+  title={s.gallery.metaTitle}
+  description={s.gallery.metaDescription}
+  slug="templates"
+  current="templates"
+>
+  <div class="gz-gallery-head">
+    <div class="gz-gallery-intro">
+      <h1 class="gz-page-title">{s.gallery.title}</h1>
+      <p class="gz-page-lead">{s.gallery.intro}</p>
+    </div>
+    <fieldset class="gz-paper-switch" data-gallery-paper hidden>
+      <legend>{s.gallery.paper}</legend>
+      <div class="gz-switch-track">
+        {
+          READY_PAPERS.map((paper) => (
+            <label class="gz-switch-option">
+              <input type="radio" name="gz-gallery-paper" value={paper} checked={paper === 'A4'} />
+              <span>{paper}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="gz-chips" role="group" aria-label={s.gallery.filter} data-gallery-filter hidden>
+    <button type="button" class="gz-chip" data-family="" aria-pressed="true">{s.gallery.all}</button>
+    {
+      families.map((family) => {
+        const chip = familyChip(family);
+        return (
+          <button type="button" class="gz-chip" data-family={family} aria-pressed="false">
+            <GridIcon kind={chip.icon} size={18} />
+            {chip.hanzi && (
+              <span class="gz-kai" lang="zh-Hans">
+                {chip.hanzi}
+              </span>
+            )}
+            {chip.label}
+          </button>
+        );
+      })
+    }
+  </div>
+
+  <p
+    class="gz-gallery-count"
+    role="status"
+    data-gallery-count
+    data-one={s.gallery.count.one}
+    data-other={s.gallery.count.other}
+  >
+    {plural(locale, s.gallery.count, views.length)}
+  </p>
+
+  <ul class="gz-cards">
+    {
+      views.map((view) => (
+        <li data-family={view.family}>
+          <TemplateCard view={view} locale={locale} headingLevel="h2" bothPapers />
+        </li>
+      ))
+    }
+  </ul>
+</SitePage>
+
+<script>
+  import { setUpGallery } from '../../../ui/gallery-filter';
+
+  setUpGallery();
+</script>

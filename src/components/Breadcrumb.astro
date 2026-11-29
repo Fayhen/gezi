@@ -1,0 +1,26 @@
+---
+import { Icon } from '../ui/icons/Icon';
+
+export type Crumb = { label: string; href?: string };
+
+type Props = { label: string; crumbs: Crumb[] };
+
+const { label, crumbs } = Astro.props;
+---
+
+<nav class="gz-breadcrumb" aria-label={label}>
+  <ol>
+    {
+      crumbs.map((crumb, index) => (
+        <li>
+          {index > 0 && <Icon name="chevronRight" size={16} class="gz-breadcrumb-sep" />}
+          {crumb.href ? (
+            <a href={crumb.href}>{crumb.label}</a>
+          ) : (
+            <span aria-current="page">{crumb.label}</span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

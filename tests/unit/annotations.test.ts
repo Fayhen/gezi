@@ -102,6 +102,15 @@ describe('header', () => {
     ]);
   });
 
+  it('writes the label once when the UI language is Chinese', () => {
+    const chinese = { name: '姓名', date: '日期', class: '班级' };
+    expect(texts(header({ labels: 'both' }, chinese)).map((text) => text.text)).toEqual([
+      '姓名',
+      '日期',
+      '班级',
+    ]);
+  });
+
   it('takes the UI labels from the caller', () => {
     const labels = { name: 'Nome', date: 'Data', class: 'Turma' };
     expect(texts(header({ labels: 'ui' }, labels)).map((text) => text.text)).toEqual([

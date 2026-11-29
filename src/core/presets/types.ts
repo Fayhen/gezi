@@ -8,4 +8,11 @@ type DeepPartial<T> = T extends readonly unknown[]
 
 export type PresetOverrides = DeepPartial<SheetConfig>;
 
-export type Preset = { id: string; overrides: PresetOverrides };
+export type PresetTitle = { hanzi: string; pinyin: string };
+
+export type Preset = {
+  id: string;
+  slug: string;
+  title?: PresetTitle;
+  overrides: PresetOverrides;
+};

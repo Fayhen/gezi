@@ -30,7 +30,8 @@ function fieldLabel(
   const chinese = CHINESE_HEADER_LABELS[field];
   if (mode === 'zh') return chinese;
   if (mode === 'ui') return uiLabels[field];
-  return `${chinese} ${uiLabels[field]}`;
+  const ui = uiLabels[field];
+  return ui === chinese ? chinese : `${chinese} ${ui}`;
 }
 
 export function headerItems(

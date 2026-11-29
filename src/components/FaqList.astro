@@ -1,0 +1,23 @@
+---
+import { Icon } from '../ui/icons/Icon';
+
+export type FaqItem = { q: string; a: string };
+
+type Props = { items: FaqItem[] };
+
+const { items } = Astro.props;
+---
+
+<div class="gz-faq">
+  {
+    items.map((item, index) => (
+      <details open={index === 0}>
+        <summary>
+          <span>{item.q}</span>
+          <Icon name="chevronDown" class="gz-faq-chevron" />
+        </summary>
+        <p>{item.a}</p>
+      </details>
+    ))
+  }
+</div>

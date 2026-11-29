@@ -1,10 +1,5 @@
-import {
-  isLocale,
-  LOCALE_PATHS,
-  LOCALE_STORAGE_KEY,
-  type Locale,
-  matchLocale,
-} from '../i18n/locales';
+import { isLocale, LOCALE_STORAGE_KEY, type Locale, matchLocale } from '../i18n/locales';
+import { localePath } from '../i18n/routes';
 
 function savedLocale(): Locale | undefined {
   try {
@@ -17,6 +12,5 @@ function savedLocale(): Locale | undefined {
 
 export function redirectToLocale(): void {
   const locale = savedLocale() ?? matchLocale(navigator.languages ?? [navigator.language]);
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  location.replace(`${base}/${LOCALE_PATHS[locale]}/${location.search}${location.hash}`);
+  location.replace(`${localePath(locale)}${location.search}${location.hash}`);
 }

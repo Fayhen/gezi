@@ -1,0 +1,54 @@
+---
+import { LINE_STYLE_IDS, type LineStyleId } from '../core/config/styles';
+import { format, type Locale, messagesFor } from '../i18n';
+import { siteMessagesFor } from '../i18n/site';
+import { READY_PAPERS } from '../render/ready-pdfs';
+import type { TemplateView } from '../site/template-view';
+import { Icon } from '../ui/icons/Icon';
+
+type Props = { view: TemplateView; locale: Locale };
+
+const { view, locale } = Astro.props;
+const s = siteMessagesFor(locale);
+const m = messagesFor(locale);
+const otherStyles = LINE_STYLE_IDS.filter(
+  (style): style is Exclude<LineStyleId, 'red'> => style !== 'red',
+);
+---
+
+<div class="gz-actions">
+  <a class="gz-action gz-action-primary" href={view.papers.A4.pdfs.red} download>
+    <Icon name="download" />
+    {s.template.downloadA4}
+  </a>
+  <a class="gz-action gz-action-secondary" href={view.papers.Letter.pdfs.red} download>
+    <Icon name="download" />
+    {s.template.downloadLetter}
+  </a>
+  <a class="gz-action gz-action-ghost" href={view.editorHref}>
+    <Icon name="pencil" />
+    {s.template.customize}
+  </a>
+</div>
+
+<div class="gz-other-colors">
+  <h2 class="gz-other-colors-title">{s.template.otherColors}</h2>
+  <ul>
+    {
+      otherStyles.map((style) => (
+        <li>
+          <span class="gz-other-colors-name">{m.lines.styles[style]}</span>
+          {READY_PAPERS.map((paper) => (
+            <a
+              href={view.papers[paper].pdfs[style]}
+              download
+              aria-label={format(s.template.colorLink, { style: m.lines.styles[style], paper })}
+            >
+              {paper}
+            </a>
+          ))}
+        </li>
+      ))
+    }
+  </ul>
+</div>
