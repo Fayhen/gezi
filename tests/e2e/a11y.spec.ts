@@ -1,0 +1,51 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, test } from '@playwright/test';
+import { LOCALE_CASES, openEditor } from './editor';
+
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+const BLOCKING = new Set(['serious', 'critical']);
+const WITH_WARNINGS = '?v=1&m=composition-420-tian&mt=3&ruler=1&mb=3&hd=1&ht=Lesson';
+
+async function blockingViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  return violations
+    .filter((violation) => BLOCKING.has(violation.impact ?? ''))
+    .map((violation) => ({
+      id: violation.id,
+      impact: violation.impact,
+      targets: violation.nodes.map((node) => node.target.join(' ')),
+    }));
+}
+
+async function showErrorState(page: Page) {
+  const field = page.locator('#gz-cell');
+  await field.fill('45');
+  await expect(field).toHaveAttribute('aria-invalid', 'true');
+}
+
+for (const { locale, m } of LOCALE_CASES) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test.describe(`${locale}, ${colorScheme}`, () => {
+      test.use({ colorScheme });
+
+      test('desktop with every section open, a warning and an error', async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await openEditor(page, locale, WITH_WARNINGS);
+        const collapsed = page.locator('.gz-section-toggle[aria-expanded="false"]');
+        while ((await collapsed.count()) > 0) await collapsed.first().click();
+        await showErrorState(page);
+        expect(await blockingViolations(page)).toEqual([]);
+      });
+
+      test('phone with the drawer open on Grid and on Page', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await openEditor(page, locale, WITH_WARNINGS);
+        await page.getByRole('button', { name: m.panel.expand }).click();
+        await showErrorState(page);
+        expect(await blockingViolations(page)).toEqual([]);
+        await page.getByRole('tab', { name: m.panel.sections.page }).click();
+        expect(await blockingViolations(page)).toEqual([]);
+      });
+    });
+  }
+}
