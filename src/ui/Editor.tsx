@@ -18,6 +18,7 @@ import { PageSection } from './panel/sections/PageSection';
 import { PinyinSection } from './panel/sections/PinyinSection';
 import { PresetSection } from './panel/sections/PresetSection';
 import { PreviewViewport } from './preview/PreviewViewport';
+import { useHeaderFont } from './preview/use-header-font';
 import { createEditorState, initialSheet } from './state/editor-state';
 import { browserStorage, editorStorage } from './state/storage';
 
@@ -59,6 +60,7 @@ export default function Editor({ locale, messages }: EditorProps) {
   const fullscreen = useRef<HTMLDialogElement>(null);
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
   useSheetSync(editor);
+  useHeaderFont(editor.state);
 
   const { m, plural, num, t } = i18n;
   const config = editor.state.draft.value;

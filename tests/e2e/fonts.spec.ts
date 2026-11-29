@@ -21,3 +21,32 @@ test('interface fonts come from the site, never from Google Fonts', async ({ pag
     ),
   ).toBe(false);
 });
+
+const HEADER_HANZI = '姓名日期班级';
+
+test('header Hanzi in the preview use Noto Sans SC, loaded only with a header', async ({
+  page,
+}) => {
+  const notoRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('noto-sans-sc')) notoRequests.push(request.url());
+  });
+  await openEditor(page);
+  await page.evaluate(() => document.fonts.ready);
+  expect(notoRequests).toEqual([]);
+
+  await openEditor(page, 'en', '?v=1&hd=1&hl=zh');
+  await expect
+    .poll(() =>
+      page.evaluate((text) => document.fonts.check('16px "Noto Sans SC"', text), HEADER_HANZI),
+    )
+    .toBe(true);
+  await page.evaluate((text) => document.fonts.load('16px "Noto Sans SC"', text), HEADER_HANZI);
+  const loaded = await page.evaluate(() =>
+    [...document.fonts]
+      .filter((face) => face.family.includes('Noto Sans SC') && face.status === 'loaded')
+      .map((face) => face.family),
+  );
+  expect(loaded.length).toBeGreaterThan(0);
+  expect(loaded.length).toBeLessThanOrEqual(HEADER_HANZI.length);
+});
