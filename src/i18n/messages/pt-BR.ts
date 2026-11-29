@@ -51,8 +51,21 @@ export const ptBR: Messages = {
   presets: {
     label: 'Modelos',
     names: {
+      'tian-20': 'Grade em cruz',
+      'tian-16': 'Grade em cruz',
+      'tian-12': 'Grade em cruz',
+      'mi-20': 'Cruz e diagonais',
+      'mi-16': 'Cruz e diagonais',
+      'fang-16': 'Quadriculado simples',
+      'fang-12': 'Quadriculado simples',
+      'jing-16': 'Três por três',
+      'huigong-16': 'Quadro central',
+      'mihuigong-20': 'Diagonais e quadro central',
+      'pinyin-tian-20': 'Pinyin + grade em cruz',
+      'pinyin-tian-16': 'Pinyin + grade em cruz',
+      'pinyin-lines': 'Linhas de pinyin',
+      'composition-400': 'Composição, 400 quadrados',
       'composition-420-tian': 'Composição com 田',
-      'tian-16': '田字格 16 mm',
     },
   },
   grid: {

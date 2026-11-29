@@ -50,8 +50,21 @@ export const zhHans: Messages = {
   presets: {
     label: '模板',
     names: {
-      'composition-420-tian': '田字作文纸',
-      'tian-16': '田字格 16 mm',
+      'tian-20': '田字格',
+      'tian-16': '田字格',
+      'tian-12': '田字格',
+      'mi-20': '米字格',
+      'mi-16': '米字格',
+      'fang-16': '方格',
+      'fang-12': '方格',
+      'jing-16': '井字格',
+      'huigong-16': '回宫格',
+      'mihuigong-20': '米回格',
+      'pinyin-tian-20': '拼音田字格',
+      'pinyin-tian-16': '拼音田字格',
+      'pinyin-lines': '四线三格',
+      'composition-400': '400 格作文纸',
+      'composition-420-tian': '420 格田字作文纸',
     },
   },
   grid: {

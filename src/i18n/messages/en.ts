@@ -49,8 +49,21 @@ export const en = {
   presets: {
     label: 'Templates',
     names: {
+      'tian-20': 'Cross grid',
+      'tian-16': 'Cross grid',
+      'tian-12': 'Cross grid',
+      'mi-20': 'Cross and diagonals',
+      'mi-16': 'Cross and diagonals',
+      'fang-16': 'Plain squares',
+      'fang-12': 'Plain squares',
+      'jing-16': 'Three by three',
+      'huigong-16': 'Inner square',
+      'mihuigong-20': 'Diagonals and inner square',
+      'pinyin-tian-20': 'Pinyin + cross grid',
+      'pinyin-tian-16': 'Pinyin + cross grid',
+      'pinyin-lines': 'Pinyin lines',
+      'composition-400': 'Composition, 400 squares',
       'composition-420-tian': 'Composition with 田',
-      'tian-16': '田字格 16 mm',
     },
   },
   grid: {
