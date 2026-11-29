@@ -1,9 +1,9 @@
 import { expect, type Page, test } from '@playwright/test';
-import type { Locale } from '../../src/i18n';
-import { LOCALE_CASES, openEditor } from './editor';
+import { type Locale, messagesFor } from '../../src/i18n';
+import { openEditor } from './editor';
 
 async function openHeaderSection(page: Page, locale: Locale) {
-  const { m } = LOCALE_CASES.find((entry) => entry.locale === locale) ?? LOCALE_CASES[0];
+  const m = messagesFor(locale);
   await openEditor(page, locale);
   await page.getByRole('button', { name: m.panel.sections.header }).click();
   return page.getByRole('group', { name: m.header.labels });

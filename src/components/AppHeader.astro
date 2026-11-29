@@ -1,17 +1,35 @@
 ---
-import { LOCALE_PATHS, LOCALES, type Locale, type Messages } from '../i18n';
+import { LOCALES, type Locale, messagesFor } from '../i18n';
 import { BRAND_HANZI, BRAND_MARK, BRAND_NAME, GITHUB_URL } from '../i18n/brand';
+import { localePath, type SitePage } from '../i18n/routes';
+import { siteMessagesFor } from '../i18n/site';
 import { Icon } from '../ui/icons/Icon';
+import '../styles/header.css';
 
-type Props = { locale: Locale; messages: Messages };
+export type NavCurrent = 'editor' | SitePage;
 
-const { locale, messages: m } = Astro.props;
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const home = `${base}/${LOCALE_PATHS[locale]}/`;
+type Props = {
+  locale: Locale;
+  current?: NavCurrent;
+  // Caminho da página depois do idioma ("tian-zi-ge-16mm"), para o seletor abrir a mesma página.
+  slug?: string;
+};
+
+const { locale, current, slug = '' } = Astro.props;
+const m = messagesFor(locale);
+const s = siteMessagesFor(locale);
+
+const navItems: { id: NavCurrent; label: string; href: string }[] = [
+  { id: 'editor', label: s.nav.editor, href: localePath(locale) },
+  { id: 'templates', label: s.nav.templates, href: localePath(locale, 'templates') },
+  { id: 'how-to-print', label: s.nav.howToPrint, href: localePath(locale, 'how-to-print') },
+  { id: 'about', label: s.nav.about, href: localePath(locale, 'about') },
+];
+const ariaCurrent = (id: NavCurrent) => (id === current ? 'page' : undefined);
 ---
 
 <header class="gz-header">
-  <a class="gz-brand" href={home}>
+  <a class="gz-brand" href={localePath(locale)}>
     <span class="gz-brand-mark" aria-hidden="true">
       <svg viewBox="0 0 32 32" width="32" height="32">
         <rect x="0.75" y="0.75" width="30.5" height="30.5" class="gz-brand-cell"></rect>
@@ -26,26 +44,58 @@ const home = `${base}/${LOCALE_PATHS[locale]}/`;
     </span>
   </a>
 
+  <nav class="gz-nav gz-nav-wide" aria-label={s.nav.label}>
+    <ul>
+      {
+        navItems.map((item) => (
+          <li>
+            <a href={item.href} aria-current={ariaCurrent(item.id)}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
   <div class="gz-header-tools">
-    <div class="gz-lang" data-lang-menu>
-      <button
-        type="button"
-        class="gz-lang-button"
-        aria-expanded="false"
-        aria-controls="gz-lang-list"
-      >
+    <details class="gz-menu gz-nav-narrow" data-disclosure>
+      <summary class="gz-icon-button">
+        <Icon name="menu" size={22} />
+        <span class="gz-visually-hidden">{s.nav.menu}</span>
+      </summary>
+      <nav class="gz-menu-list" aria-label={s.nav.label}>
+        <ul>
+          {
+            navItems.map((item) => (
+              <li>
+                <a href={item.href} aria-current={ariaCurrent(item.id)}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a href={GITHUB_URL}>{s.footer.github}</a>
+          </li>
+        </ul>
+      </nav>
+    </details>
+
+    <details class="gz-menu gz-lang" data-disclosure data-lang-menu>
+      <summary class="gz-lang-button">
         <Icon name="globe" />
         <span class="gz-visually-hidden">{m.language.prefix}</span>{' '}
         <span class="gz-lang-long">{m.language.names[locale]}</span>
         <span class="gz-lang-short" aria-hidden="true">{m.language.short[locale]}</span>
-        <Icon name="chevronDown" size={16} />
-      </button>
-      <ul id="gz-lang-list" class="gz-lang-list" hidden>
+        <Icon name="chevronDown" size={16} class="gz-menu-chevron" />
+      </summary>
+      <ul class="gz-menu-list gz-lang-list">
         {
           LOCALES.map((option) => (
             <li>
               <a
-                href={`${base}/${LOCALE_PATHS[option]}/`}
+                href={localePath(option, slug)}
                 lang={option}
                 hreflang={option}
                 data-locale={option}
@@ -57,7 +107,7 @@ const home = `${base}/${LOCALE_PATHS[locale]}/`;
           ))
         }
       </ul>
-    </div>
+    </details>
     <button
       type="button"
       class="gz-icon-button"
@@ -69,7 +119,7 @@ const home = `${base}/${LOCALE_PATHS[locale]}/`;
       <span class="gz-theme-icon-dark"><Icon name="moon" size={22} /></span>
       <span class="gz-theme-icon-light"><Icon name="sun" size={22} /></span>
     </button>
-    <a class="gz-icon-button" href={GITHUB_URL} aria-label={m.app.github}>
+    <a class="gz-icon-button gz-nav-wide" href={GITHUB_URL} aria-label={m.app.github}>
       <Icon name="code" size={22} />
     </a>
   </div>

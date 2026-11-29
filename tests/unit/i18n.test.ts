@@ -8,6 +8,7 @@ import {
   parseDecimal,
   plural,
 } from '../../src/i18n';
+import { siteMessagesFor } from '../../src/i18n/site';
 
 type Tree = { [key: string]: string | Tree };
 
@@ -23,11 +24,14 @@ function leaves(tree: Tree, prefix = ''): Map<string, string> {
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
-describe('messages', () => {
-  const english = leaves(messagesFor('en') as unknown as Tree);
+describe.each([
+  ['editor messages', messagesFor],
+  ['site messages', siteMessagesFor],
+] as const)('%s', (_, messagesOf) => {
+  const english = leaves(messagesOf('en') as unknown as Tree);
 
   it.each(LOCALES)('%s has every key of English, with the same placeholders', (locale) => {
-    const translated = leaves(messagesFor(locale) as unknown as Tree);
+    const translated = leaves(messagesOf(locale) as unknown as Tree);
     expect([...translated.keys()].sort()).toEqual([...english.keys()].sort());
     for (const [key, text] of english) {
       expect(placeholders(translated.get(key) ?? ''), key).toEqual(placeholders(text));
@@ -35,7 +39,7 @@ describe('messages', () => {
   });
 
   it.each(LOCALES)('%s leaves no message empty', (locale) => {
-    for (const [key, text] of leaves(messagesFor(locale) as unknown as Tree)) {
+    for (const [key, text] of leaves(messagesOf(locale) as unknown as Tree)) {
       expect(text.trim(), key).not.toBe('');
     }
   });

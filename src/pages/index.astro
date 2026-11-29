@@ -1,7 +1,8 @@
 ---
 import { BRAND_HANZI, BRAND_NAME } from '../i18n/brand';
+import { absoluteUrl, localePath } from '../i18n/routes';
 
-const englishHome = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/en/`;
+const englishHome = localePath('en');
 ---
 
 <!doctype html>
@@ -10,7 +11,7 @@ const englishHome = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/en/`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <noscript><meta http-equiv="refresh" content={`0; url=${englishHome}`} /></noscript>
-    <link rel="canonical" href={englishHome} />
+    <link rel="canonical" href={absoluteUrl(englishHome)} />
     <title>{`${BRAND_NAME} ${BRAND_HANZI}`}</title>
     <script>
       import { redirectToLocale } from '../ui/root-redirect';
