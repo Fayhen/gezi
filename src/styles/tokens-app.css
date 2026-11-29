@@ -1,0 +1,113 @@
+/*
+ * Medidas das telas de docs/design/screens/ que o tokens.css exportado não traz.
+ * O tokens.css continua intocado (cópia de docs/design/); cada valor aqui cita a tela de origem.
+ * Se o Claude Design reexportar os tokens com estas medidas, os valores migram para lá.
+ */
+:root {
+  /* Marca — 01-editor, 06-galeria */
+  --gz-brand-gap: 10px;
+  --gz-brand-mark: 32px;
+  --gz-brand-mark-text: 23px;
+  --gz-brand-tracking: -0.01em;
+  --gz-footer-mark: 28px;
+  --gz-footer-brand-text: 17px;
+
+  /* Textos fora da escala — 01-editor (botão de grade), 06-galeria, 07-modelo */
+  --gz-text-2xs: 13px; /* pílula de tamanho, meta do cartão, termo da ficha */
+  --gz-text-kai-button: 17px; /* Hanzi do botão de grade */
+  --gz-text-button-lg: 17px; /* botão principal da página de modelo */
+  --gz-text-lead: 19px;
+  --gz-leading-lead: 28px;
+  --gz-text-card-hanzi: 24px;
+  --gz-text-card-hanzi-compact: 20px;
+  --gz-text-title-hanzi: 50px;
+  --gz-title-tracking: -0.015em;
+
+  /* Raios — 01-editor, 06-galeria */
+  --gz-radius-hairline: 2px; /* trilho do controle deslizante, barra de progresso */
+  --gz-radius-segment: 9px;
+  --gz-radius-segmented: 12px;
+  --gz-radius-chip: 22px;
+
+  /* Espaços fora da base 4 — 01-editor, 06-galeria, 07-modelo */
+  --gz-gap-hairline: 2px;
+  --gz-gap-segmented: 3px;
+  --gz-gap-tight: 6px;
+  --gz-gap-snug: 10px;
+  --gz-pad-x-button: 14px;
+  --gz-pad-thumb: 20px 28px;
+  --gz-pad-thumb-compact: 16px 22px;
+  --gz-pad-figure: 36px 40px;
+
+  /* Controles do painel — 01-editor, 02-painel-completo */
+  --gz-segment-h: 38px;
+  --gz-style-card-h: 68px;
+  --gz-grid-button-h: 64px;
+  --gz-swatch: 28px;
+  --gz-swatch-sm: 18px;
+  --gz-choice-box: 20px;
+  --gz-range-track: 4px;
+  --gz-range-thumb: 22px;
+  --gz-range-thumb-moz: 18px;
+  --gz-switch-w: 52px;
+  --gz-switch-track-w: 42px;
+  --gz-switch-track-h: 24px;
+  --gz-switch-knob: 16px;
+  --gz-switch-knob-inset: 3px;
+  --gz-switch-knob-on: 21px;
+  --gz-lang-menu-min-w: 200px;
+  --gz-field-narrow-max: 160px;
+  --gz-cell-field-w: 120px;
+  --gz-stepper-w: 88px;
+  --gz-preset-thumb-w: 76px;
+
+  /* Prévia e bandeja — 01-editor, 08-estados */
+  --gz-zoom-level-min-w: 52px;
+  --gz-toolbar-divider-h: 24px;
+  --gz-tray-divider-h: 28px;
+  --gz-ruler-corner-text: 10px;
+  --gz-ruler-text: 9px;
+  --gz-download-min-w: 190px;
+  --gz-progress-h: 3px;
+  --gz-progress-inset: 14px;
+  --gz-tray-status-offset: 10px;
+
+  /* Celular — 04-celular-editor, 05-celular-gaveta */
+  --gz-header-h-phone: 56px;
+  --gz-stage-h-phone: 336px;
+  --gz-stage-h-collapsed: 72px;
+  --gz-drawer-handle-w: 40px;
+  --gz-drawer-handle-h: 5px;
+  --gz-sections-pad-bottom-phone: 150px;
+  --gz-page-info-top-phone: 270px;
+
+  /* Páginas do site — 06-galeria, 07-modelo */
+  --gz-content-max: 1200px;
+  --gz-intro-max: 680px;
+  --gz-faq-max: 820px;
+  --gz-paper-switch-w: 200px;
+  --gz-card-min: 240px;
+  --gz-card-min-compact: 220px;
+  --gz-step-min: 260px;
+  --gz-figure-basis: 520px;
+  --gz-figure-sheet-max: 440px;
+  --gz-copy-basis: 420px;
+  --gz-action-h: 52px;
+  --gz-faq-summary-h: 60px;
+  --gz-step-badge: 32px;
+  --gz-icon-sm: 18px;
+  --gz-icon-md: 20px;
+  --gz-page-pad-bottom: 80px;
+  --gz-segment-shadow: 0 1px 2px rgba(58, 40, 22, 0.14);
+  --gz-link-hover: #842620;
+}
+
+[data-theme="dark"] {
+  --gz-link-hover: var(--gz-accent-text); /* o design não define hover de link no escuro */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --gz-link-hover: var(--gz-accent-text); /* o design não define hover de link no escuro */
+  }
+}
