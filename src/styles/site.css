@@ -809,3 +809,31 @@
     padding-right: var(--gz-space-4);
   }
 }
+
+/* Celular: dois cartões por linha, para a galeria não virar uma coluna de folhas inteiras. */
+@media (max-width: 599.98px) {
+  .gz-cards,
+  .gz-cards-compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gz-space-3);
+  }
+
+  .gz-card-thumb,
+  .gz-card-compact .gz-card-thumb {
+    padding: var(--gz-space-3);
+  }
+
+  .gz-card-text {
+    padding: var(--gz-space-2) var(--gz-space-3) 0;
+  }
+
+  .gz-card-title,
+  .gz-card-compact .gz-card-title {
+    flex-wrap: wrap;
+    font-size: var(--gz-text-2xl);
+  }
+
+  .gz-card-foot {
+    padding: var(--gz-space-2) var(--gz-space-2) var(--gz-space-2) var(--gz-space-3);
+  }
+}

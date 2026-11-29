@@ -20,10 +20,14 @@ const { locale } = Astro.props;
 const s = siteMessagesFor(locale);
 const views = allTemplateViews(locale);
 const families = PRESET_FAMILIES.filter((family) => views.some((view) => view.family === family));
-type Chip = { hanzi?: string; label?: string; icon: GridKind };
+type Chip = { hanzi?: string | undefined; label?: string | undefined; icon: GridKind };
 const familyChip = (family: PresetFamily): Chip => {
   if (family === 'pinyin') return { label: s.families.pinyin, icon: 'none' };
-  if (family === 'composition') return { label: s.families.composition, icon: 'fang' };
+  if (family === 'composition') {
+    const hanzi = views.find((view) => view.family === 'composition')?.display.hanzi;
+    const label = s.families.composition === hanzi ? undefined : s.families.composition;
+    return hanzi ? { hanzi, label, icon: 'fang' } : { label: s.families.composition, icon: 'fang' };
+  }
   return { hanzi: GRID_NAMES[family].compact, icon: family };
 };
 ---

@@ -9,6 +9,7 @@
   --gz-brand-mark: 32px;
   --gz-brand-mark-text: 23px;
   --gz-brand-tracking: -0.01em;
+  --gz-brand-ink: #2a2521; /* 格 sobre o papel branco, igual nos dois temas (03-editor-escuro) */
   --gz-footer-mark: 28px;
   --gz-footer-brand-text: 17px;
   --gz-mark-stroke: 1.5px;

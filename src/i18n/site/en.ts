@@ -46,7 +46,7 @@ export const en = {
     eyebrow: 'Free template · Vector PDF',
     titleRest: '({pinyin}) {measure} — free PDF',
     titleRestNoMeasure: '({pinyin}) — free PDF',
-    measureCell: '{cell} mm',
+    measureCell: '{cell}\u00a0mm',
     measureCount: '{count}',
     figureAlt: 'Preview of the {name} sheet on A4: {summary}',
     figcaption:

@@ -39,7 +39,7 @@
 
 .gz-brand-mark .gz-kai {
   position: relative;
-  color: var(--gz-text);
+  color: var(--gz-brand-ink);
 }
 
 .gz-brand-cell {

@@ -48,7 +48,7 @@ export const ptBR: SiteMessages = {
     eyebrow: 'Modelo gratuito · PDF vetorial',
     titleRest: '({pinyin}) {measure} — PDF grátis',
     titleRestNoMeasure: '({pinyin}) — PDF grátis',
-    measureCell: '{cell} mm',
+    measureCell: '{cell}\u00a0mm',
     measureCount: '{count}',
     figureAlt: 'Prévia da folha {name} em A4: {summary}',
     figcaption:

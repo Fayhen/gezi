@@ -26,7 +26,7 @@ describe('model page view', () => {
   it('reads the numbers of the sheet from the layout', () => {
     if (!tian16) throw new Error('tian-16 missing');
     const view = templateView(tian16, 'en');
-    expect(view.fullName).toBe('田字格 16 mm');
+    expect(view.fullName).toBe('田字格 16\u00a0mm');
     expect(view.papers.A4.summary.cellsPerPage).toBe(165);
     expect(blockMargins(view.papers.A4.page)).toEqual({
       top: 28.5,

@@ -27,7 +27,7 @@ test('a model page has a unique title, canonical, alternates and an OG image', a
   request,
 }) => {
   await page.goto('pt-br/tian-zi-ge-16mm/');
-  await expect(page).toHaveTitle(/田字格 16 mm/);
+  await expect(page).toHaveTitle(/田字格 16\u00a0mm/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
     `${ORIGIN}pt-br/tian-zi-ge-16mm/`,

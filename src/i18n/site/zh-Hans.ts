@@ -46,7 +46,7 @@ export const zhHans: SiteMessages = {
     eyebrow: '免费模板 · 矢量 PDF',
     titleRest: '（{pinyin}）{measure} — 免费 PDF',
     titleRestNoMeasure: '（{pinyin}）— 免费 PDF',
-    measureCell: '{cell} mm',
+    measureCell: '{cell}\u00a0mm',
     measureCount: '{count} 格',
     figureAlt: '{name} A4 练习纸预览：{summary}',
     figcaption: 'A4 练习纸预览。PDF 为矢量格式，任何打印机都能印出清晰的线条。',
