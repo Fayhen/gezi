@@ -35,3 +35,9 @@ const application = webApplication({
     <Editor client:load locale={locale} messages={messages} />
   </div>
 </Base>
+
+<script>
+  import { registerServiceWorker } from '../../ui/service-worker';
+
+  registerServiceWorker();
+</script>
