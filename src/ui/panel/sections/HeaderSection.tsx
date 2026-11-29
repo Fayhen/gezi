@@ -14,7 +14,8 @@ function headerEdit(
 }
 
 export function HeaderSection() {
-  const { m } = useI18n();
+  const { m, locale } = useI18n();
+  const uiLabelsAreChinese = locale === 'zh-Hans';
   const { state } = useEditor();
   const { header } = state.draft.value;
   return (
@@ -51,16 +52,18 @@ export function HeaderSection() {
           />
         </div>
       </div>
-      <Segmented
-        name="gz-header-labels"
-        legend={m.header.labels}
-        value={header.labels}
-        onChange={(labels) => state.edit({ header: { labels } })}
-        options={(['zh', 'ui', 'both'] as const).map((labels) => ({
-          value: labels,
-          label: m.header.labelOptions[labels],
-        }))}
-      />
+      {!uiLabelsAreChinese && (
+        <Segmented
+          name="gz-header-labels"
+          legend={m.header.labels}
+          value={header.labels}
+          onChange={(labels) => state.edit({ header: { labels } })}
+          options={(['zh', 'ui', 'both'] as const).map((labels) => ({
+            value: labels,
+            label: m.header.labelOptions[labels],
+          }))}
+        />
+      )}
     </>
   );
 }
