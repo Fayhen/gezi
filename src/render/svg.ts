@@ -4,7 +4,8 @@ import { type LineCap, lineCapFor, type RenderStyles, UI_FONT_FAMILY } from './s
 
 export type SvgStyles = RenderStyles;
 
-export type SvgOptions = { label: string };
+// Sem rótulo, a folha é decorativa (miniatura dentro de um botão que já tem nome).
+export type SvgOptions = { label?: string | undefined };
 
 type PathGroup = { style: StyleKey; dash: string | undefined; commands: string[] };
 
@@ -81,5 +82,9 @@ export function renderSvg(page: Page, styles: SvgStyles, { label }: SvgOptions):
     return stroke ? [renderPath(group, stroke, lineCapFor(group.style, styles))] : [];
   });
   const texts = groupTexts(page.items).map(renderTextGroup);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${page.width} ${page.height}" role="img" aria-label="${escapeAttribute(label)}">${paths.join('')}${texts.join('')}</svg>`;
+  const accessibility =
+    label === undefined
+      ? 'aria-hidden="true"'
+      : `role="img" aria-label="${escapeAttribute(label)}"`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${page.width} ${page.height}" ${accessibility}>${paths.join('')}${texts.join('')}</svg>`;
 }
