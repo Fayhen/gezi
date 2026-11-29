@@ -144,7 +144,7 @@ export const zhHans: Messages = {
     counterEvery100: '每 100 格 · 100、200…',
     counterEveryRow: '每行 · {first}、{second}、{third}…',
     ruler: '校准尺',
-    rulerHelp: '在纸上印一条 50 mm 的尺，用来检查打印比例。',
+    rulerHelp: '在纸上印一条 50 mm 的标尺线，用来检查打印比例。',
     previewRulers: '预览标尺',
     previewRulersHelp: '只在屏幕上显示，不会打印。',
   },
@@ -197,7 +197,7 @@ export const zhHans: Messages = {
     generatingPercent: '正在生成 PDF… {percent}%',
     progress: '正在生成 PDF',
     failed: 'PDF 生成失败，请重试。',
-    blocked: '请先修正标出的栏位再下载。',
+    blocked: '请先修正标出的设置项再下载。',
     print: '打印',
     printHint: '请用“实际大小”或 100% 打印，不要选“适合页面”。',
     copy: '复制链接',
@@ -214,15 +214,15 @@ export const zhHans: Messages = {
   },
   warnings: {
     'margin-may-clip':
-      '{side}边距 {value} mm。很多打印机无法打印离纸边 {min} mm 以内的内容，纸张可能被裁掉。',
+      '{side}边距 {value} mm。很多打印机无法打印离纸边 {min} mm 以内的内容，边缘内容可能印不全。',
     'cols-reduced': '只能放下 {max} 列，已改为 {max} 列。',
     'rows-reduced': '只能放下 {max} 行，已改为 {max} 行。',
     'grid-does-not-fit': '可用区域放不下任何格子。请缩小格子或页边距。',
     'counter-needs-row-gap': '计数需要至少 {min} mm 的行间距。',
     'counter-every-not-multiple-of-cols': '只有计数是 {cols} 的倍数时，数字才会落在行末。',
     'counter-outside-page': {
-      one: '1 个计数会超出纸张，已隐藏。',
-      other: '{count} 个计数会超出纸张，已隐藏。',
+      one: '1 个计数会超出页面，已隐藏。',
+      other: '{count} 个计数会超出页面，已隐藏。',
     },
     'counter-overlaps-ruler': {
       one: '为避免遮挡校准尺，1 个计数已隐藏。',

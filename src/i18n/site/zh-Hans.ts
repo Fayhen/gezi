@@ -8,16 +8,16 @@ export const zhHans: SiteMessages = {
     templates: '模板',
     howToPrint: '如何打印',
     about: '关于',
-    licenses: '许可',
+    licenses: '许可与致谢',
   },
   footer: {
     label: '网站',
-    tagline: '免费、开源的汉字书写纸生成器。无需注册，没有广告，没有水印。',
+    tagline: '免费、开源的汉字练习纸生成器。无需注册，没有广告，没有水印。',
     github: 'GitHub 上的代码',
   },
-  breadcrumb: { label: '路径' },
+  breadcrumb: { label: '面包屑导航' },
   editor: {
-    appName: 'Gézi 格子 汉字练习纸生成器',
+    appName: 'Gézi（格子）汉字练习纸生成器',
   },
   families: {
     pinyin: '拼音',
@@ -36,7 +36,7 @@ export const zhHans: SiteMessages = {
     cells: { one: '{count} 格', other: '{count} 格' },
     rows: { one: '{count} 行', other: '{count} 行' },
     meta: '{count} · {paper}',
-    download: '下载 {paper} 版 {name} PDF',
+    download: '下载 {name} 的 {paper} 版 PDF',
   },
   template: {
     metaTitle: '{hanzi} {measure}（{pinyin}）— 免费打印 PDF | Gézi',
@@ -56,7 +56,7 @@ export const zhHans: SiteMessages = {
     downloadLetter: '下载 Letter',
     customize: '在编辑器中调整',
     otherColors: '其他颜色',
-    colorLink: '下载{style}，{paper}',
+    colorLink: '下载{style}版（{paper}）',
     trust: { signup: '无需注册', ads: '没有广告', watermark: '没有水印' },
     facts: {
       label: '练习纸参数',
@@ -85,13 +85,13 @@ export const zhHans: SiteMessages = {
       pinyin:
         '拼音田字格在每一行田字格上方加了一组四线三格。上面写带声调的拼音，下面写汉字，和小学一年级课本介绍生字的方式一样。',
       pinyinLines:
-        '四线三格是书写拼音用的四条线，和中国孩子学写拉丁字母用的一样。短字母写在中格；有上伸或下伸部分的字母会碰到外面的线。',
+        '四线三格是书写拼音用的四条横线，和中国孩子学写拉丁字母用的一样。短字母写在中格；有上伸或下伸部分的字母会伸到上下两条线。',
       composition:
-        '作文纸由一行行小方格组成，行与行之间留有空隙，每格写一个字或一个标点。页边的数字记录文章的字数。',
+        '作文纸由一行行小方格组成，行与行之间留有空隙，每格写一个字或一个标点。页边的数字记录已写的格数。',
     },
     sizeAdvice: {
       large: '{cell} mm 的格子能容下每一笔，适合儿童和刚开始学习的几周。',
-      medium: '{cell} mm 的格子既让字有空间，一页又能写不少字，适合已经熟悉基本笔画的时候。',
+      medium: '{cell} mm 的格子既让字有空间，一页又能写不少字，适合熟悉基本笔画之后使用。',
       small: '{cell} mm 的格子接近日常手写的大小。在 16 mm 的格子里写稳之后，再换到这个尺寸。',
       composition: '{cell} mm 是学校作文纸的大小，用来写完整的文章。',
     },
@@ -120,7 +120,7 @@ export const zhHans: SiteMessages = {
       mihuigong: '先看着所有辅助线临摹一个范字，再只看内框重写一遍，检查比例是否不变。',
       pinyin: '先写带声调的拼音，再在下面写汉字。一边写一边读出音节，能把读音和字形联系起来。',
       pinyinLines: 'a、c、e 等短字母都写在中格里。声调符号写在字母上方的上格里。',
-      composition: '每段第一行空两格，每个标点单独占一格，和学校作文的写法一样。',
+      composition: '每段第一行空两格，一般每个标点单独占一格，和学校作文的写法一样。',
     },
     faqTitle: '常见问题',
     faq: {
@@ -138,7 +138,7 @@ export const zhHans: SiteMessages = {
       },
       classroom: {
         q: '可以为我的班级打印吗？',
-        a: '可以。练习纸以 CC0 发布：无论是给班级、做讲义还是做产品，想印多少就印多少，不需要署名。',
+        a: '可以。练习纸以 CC0 发布：无论是用于课堂教学、编入教材还是用于产品，想印多少就印多少，不需要署名。',
       },
     },
     kindFaq: {
@@ -172,7 +172,7 @@ export const zhHans: SiteMessages = {
       },
       pinyinLines: {
         q: '哪些字母写在哪一格？',
-        a: 'a、e、o、n 这样的短字母写在中格。b、d、h 这样有上伸部分的字母碰到第一条线；g、p、y 这样有下伸部分的字母碰到第四条线。',
+        a: 'a、e、o、n 这样的短字母写在中格。b、d、h 这样有上伸部分的字母伸到第一条线；g、p、y 这样有下伸部分的字母伸到第四条线。',
       },
       composition: {
         q: '页边的数字是做什么用的？',
@@ -228,7 +228,7 @@ export const zhHans: SiteMessages = {
       },
       why: {
         title: '为什么做它',
-        text: '找这类练习纸时，常常会遇到要求填写邮箱、限制页数，或在每张纸上印自己标志的网站。Gézi 不做这些事：练习纸免费、精确到毫米，归你使用。',
+        text: '找这类练习纸时，常常会遇到要求填写邮箱、限制页数，或在每张纸上印上自己标志的网站。Gézi 不做这些事：练习纸免费、精确到毫米，归你使用。',
       },
       privacy: {
         title: '隐私',
@@ -251,12 +251,12 @@ export const zhHans: SiteMessages = {
     },
     sheets: {
       title: '练习纸',
-      text: '你生成的练习纸以 CC0 1.0 发布：归你所有，不需要署名，也可以用于课堂和讲义等商业用途。',
+      text: '你生成的练习纸以 CC0 1.0 发布：归你所有，不需要署名，也可用于商业用途，例如课堂教学和教材。',
     },
     fonts: {
       title: '字体',
       intro:
-        '这三款字体都由本站自己提供，从不经过第三方，采用 SIL 开源字体许可证 1.1。Source Sans 3 和 Noto Sans SC 还会嵌入 PDF，只包含每张练习纸用到的字符。',
+        '这三款字体都由本站自己提供，不经过任何第三方，采用 SIL 开源字体许可证 1.1。Source Sans 3 和 Noto Sans SC 还会嵌入 PDF，只包含每张练习纸用到的字符。',
       sourceSans: 'Source Sans 3，Adobe 出品：界面和 PDF 的文字。',
       notoSansSc: 'Noto Sans SC，Google 与 Adobe 出品：练习纸页眉中的汉字。',
       wenkai: '霞鹜文楷（LXGW WenKai），霞鹜出品：界面中的汉字。',
