@@ -11,6 +11,7 @@
   --gz-brand-tracking: -0.01em;
   --gz-footer-mark: 28px;
   --gz-footer-brand-text: 17px;
+  --gz-mark-stroke: 1.5px;
 
   /* Textos fora da escala — 01-editor (botão de grade), 06-galeria, 07-modelo */
   --gz-text-2xs: 13px; /* pílula de tamanho, meta do cartão, termo da ficha */
@@ -19,6 +20,7 @@
   --gz-text-lead: 19px;
   --gz-leading-lead: 28px;
   --gz-text-card-hanzi: 24px;
+  --gz-leading-card-hanzi: 29px;
   --gz-text-card-hanzi-compact: 20px;
   --gz-text-title-hanzi: 50px;
   --gz-title-tracking: -0.015em;
@@ -86,6 +88,7 @@
   --gz-intro-max: 680px;
   --gz-faq-max: 820px;
   --gz-paper-switch-w: 200px;
+  --gz-tagline-basis: 320px;
   --gz-card-min: 240px;
   --gz-card-min-compact: 220px;
   --gz-step-min: 260px;

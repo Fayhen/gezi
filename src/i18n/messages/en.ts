@@ -8,6 +8,7 @@ export const en = {
     home: ', home',
     github: 'Source code on GitHub',
     skipToPanel: 'Skip to sheet settings',
+    skipToContent: 'Skip to content',
   },
   language: {
     prefix: 'Language:',

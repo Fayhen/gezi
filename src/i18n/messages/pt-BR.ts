@@ -10,6 +10,7 @@ export const ptBR: Messages = {
     home: ', início',
     github: 'Código-fonte no GitHub',
     skipToPanel: 'Pular para as configurações da folha',
+    skipToContent: 'Pular para o conteúdo',
   },
   language: {
     prefix: 'Idioma:',

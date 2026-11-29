@@ -9,6 +9,7 @@ export const zhHans: Messages = {
     home: '，首页',
     github: 'GitHub 上的源代码',
     skipToPanel: '跳到纸张设置',
+    skipToContent: '跳到正文',
   },
   language: {
     prefix: '语言：',

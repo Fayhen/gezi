@@ -1,0 +1,29 @@
+---
+import AppFooter from '../components/AppFooter.astro';
+import AppHeader, { type NavCurrent } from '../components/AppHeader.astro';
+import { type Locale, messagesFor } from '../i18n';
+import Base from './Base.astro';
+import '../styles/site.css';
+
+type Props = {
+  locale: Locale;
+  title: string;
+  description: string;
+  slug: string;
+  current?: NavCurrent | undefined;
+  ogImage?: string | undefined;
+};
+
+const { locale, title, description, slug, current, ogImage } = Astro.props;
+const m = messagesFor(locale);
+---
+
+<Base locale={locale} title={title} description={description} slug={slug} ogImage={ogImage}>
+  <slot name="head" slot="head" />
+  <a class="gz-skip-link" href="#gz-main">{m.app.skipToContent}</a>
+  <AppHeader locale={locale} current={current} slug={slug} />
+  <main id="gz-main" class="gz-page">
+    <slot />
+  </main>
+  <AppFooter locale={locale} />
+</Base>

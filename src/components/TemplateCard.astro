@@ -1,0 +1,61 @@
+---
+import { format, type Locale } from '../i18n';
+import { siteMessagesFor } from '../i18n/site';
+import { READY_PAPERS } from '../render/ready-pdfs';
+import type { TemplateView } from '../site/template-view';
+import { Icon } from '../ui/icons/Icon';
+import { SheetPreview } from '../ui/preview/SheetPreview';
+
+type Props = {
+  view: TemplateView;
+  locale: Locale;
+  headingLevel: 'h2' | 'h3';
+  compact?: boolean;
+  // Na galeria os dois papéis vão no HTML; o script mostra o escolhido. Sem script, fica o A4.
+  bothPapers?: boolean;
+};
+
+const { view, locale, headingLevel: Heading, compact = false, bothPapers = false } = Astro.props;
+const s = siteMessagesFor(locale);
+const papers = bothPapers ? READY_PAPERS : (['A4'] as const);
+const { page, config } = view.papers.A4;
+---
+
+<article class:list={['gz-card', { 'gz-card-compact': compact }]} data-family={view.family}>
+  <a class="gz-card-link" href={view.href}>
+    <div class="gz-card-thumb">
+      <SheetPreview page={page} styles={config.style} class="gz-card-sheet" />
+    </div>
+    <div class="gz-card-text">
+      <Heading class="gz-card-title">
+        <span class="gz-kai" lang="zh-Hans">{view.display.compact}</span>
+        {view.measure && <span class="gz-pill">{view.measure}</span>}
+      </Heading>
+      <p class="gz-card-pinyin" lang="zh-Latn-pinyin">{view.display.pinyin}</p>
+      <p class="gz-card-name">{view.name}</p>
+    </div>
+  </a>
+  <div class="gz-card-foot">
+    {
+      papers.map((paper) => (
+        <span class="gz-card-meta" data-paper={paper} hidden={paper !== 'A4'}>
+          {format(s.gallery.meta, { count: view.papers[paper].countText, paper })}
+        </span>
+      ))
+    }
+    {
+      papers.map((paper) => (
+        <a
+          class="gz-card-download"
+          href={view.papers[paper].pdfs.red}
+          download
+          data-paper={paper}
+          hidden={paper !== 'A4'}
+          aria-label={format(s.gallery.download, { name: view.fullName, paper })}
+        >
+          <Icon name="download" />
+        </a>
+      ))
+    }
+  </div>
+</article>
