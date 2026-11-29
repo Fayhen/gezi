@@ -1,0 +1,146 @@
+import { effect } from '@preact/signals';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { Locale, Messages } from '../i18n';
+import { ActionTray } from './actions/ActionTray';
+import {
+  createI18n,
+  createPreviewPrefs,
+  EditorContext,
+  type Editor as EditorModel,
+  I18nContext,
+} from './context';
+import { ControlPanel, type PanelSection } from './panel/ControlPanel';
+import { AdvancedSection } from './panel/sections/AdvancedSection';
+import { GridSection } from './panel/sections/GridSection';
+import { HeaderSection } from './panel/sections/HeaderSection';
+import { LinesSection, linesSummary } from './panel/sections/LinesSection';
+import { PageSection } from './panel/sections/PageSection';
+import { PinyinSection } from './panel/sections/PinyinSection';
+import { PresetSection } from './panel/sections/PresetSection';
+import { PreviewViewport } from './preview/PreviewViewport';
+import { createEditorState, initialSheet } from './state/editor-state';
+import { browserStorage, editorStorage } from './state/storage';
+
+type EditorProps = { locale: Locale; messages: Messages };
+
+const OPEN_ON_DESKTOP = ['model', 'grid'] as const;
+const FIRST_TAB = 'grid';
+
+function useEditorModel(messages: Messages): EditorModel {
+  return useMemo(() => {
+    const storage = editorStorage(typeof window === 'undefined' ? undefined : browserStorage());
+    return {
+      state: createEditorState({ headerLabels: messages.headerLabels }),
+      storage,
+      preview: createPreviewPrefs({ rulers: true, unit: 'mm' }),
+    };
+  }, [messages]);
+}
+
+// Depois da hidratação: a URL (ou a última folha) substitui o padrão renderizado no build,
+// e daí em diante cada mudança vai para a URL e para o localStorage.
+function useSheetSync({ state, storage, preview }: EditorModel) {
+  useEffect(() => {
+    preview.value = storage.previewPrefs();
+    const restored = initialSheet(location.search, storage.lastSheet());
+    if (restored) state.load(restored.config, restored.presetId, restored.warnings);
+    return effect(() => {
+      const query = state.query.value;
+      history.replaceState(history.state, '', `${location.pathname}?${query}${location.hash}`);
+      storage.saveSheet(query);
+    });
+  }, [state, storage, preview]);
+}
+
+export default function Editor({ locale, messages }: EditorProps) {
+  const i18n = useMemo(() => createI18n(locale, messages), [locale, messages]);
+  const editor = useEditorModel(messages);
+  const [drawerExpanded, setDrawerExpanded] = useState(false);
+  const fullscreen = useRef<HTMLDialogElement>(null);
+  const [fullscreenOpen, setFullscreenOpen] = useState(false);
+  useSheetSync(editor);
+
+  const { m, plural, num, t } = i18n;
+  const config = editor.state.draft.value;
+  const { header, pinyin, page, counter } = config;
+  const orientation = m.page[page.orientation];
+  const sections: PanelSection[] = [
+    { id: 'model', title: m.panel.sections.model, content: <PresetSection /> },
+    { id: 'grid', title: m.panel.sections.grid, content: <GridSection /> },
+    {
+      id: 'lines',
+      title: m.panel.sections.lines,
+      summary: linesSummary(config.style, m),
+      content: <LinesSection />,
+    },
+    {
+      id: 'pinyin',
+      title: m.panel.sections.pinyin,
+      summary: pinyin.enabled
+        ? t(m.units.valueWithUnit, { value: num(pinyin.height), unit: m.units.mm })
+        : m.panel.summaries.off,
+      content: <PinyinSection />,
+    },
+    {
+      id: 'header',
+      title: m.panel.sections.header,
+      summary:
+        header.enabled && header.fields.length > 0
+          ? plural(m.panel.summaries.fields, header.fields.length)
+          : m.panel.summaries.noFields,
+      content: <HeaderSection />,
+    },
+    {
+      id: 'page',
+      title: m.panel.sections.page,
+      summary: counter.enabled
+        ? t(m.panel.summaries.pageWithCounter, {
+            paper: page.size,
+            orientation,
+            every: num(counter.every),
+          })
+        : t(m.panel.summaries.page, { paper: page.size, orientation }),
+      content: <PageSection />,
+    },
+    {
+      id: 'advanced',
+      title: m.panel.sections.advanced,
+      summary: m.panel.summaries.advanced,
+      content: <AdvancedSection />,
+    },
+  ];
+
+  const openFullscreen = () => {
+    setFullscreenOpen(true);
+    fullscreen.current?.showModal();
+  };
+  const closeFullscreen = () => fullscreen.current?.close();
+
+  return (
+    <I18nContext.Provider value={i18n}>
+      <EditorContext.Provider value={editor}>
+        <div class="gz-editor" data-drawer={drawerExpanded ? 'expanded' : 'collapsed'}>
+          <ControlPanel
+            sections={sections}
+            initiallyOpen={OPEN_ON_DESKTOP}
+            initialTab={FIRST_TAB}
+            drawerExpanded={drawerExpanded}
+            onDrawerToggle={() => setDrawerExpanded(!drawerExpanded)}
+          />
+          <main id="gz-preview" class="gz-stage" aria-label={m.preview.label}>
+            <PreviewViewport variant="stage" onOpenFullscreen={openFullscreen} />
+          </main>
+          <ActionTray />
+          <dialog
+            ref={fullscreen}
+            class="gz-fullscreen"
+            aria-label={m.preview.label}
+            onClose={() => setFullscreenOpen(false)}
+          >
+            {fullscreenOpen && <PreviewViewport variant="fullscreen" onClose={closeFullscreen} />}
+          </dialog>
+        </div>
+      </EditorContext.Provider>
+    </I18nContext.Provider>
+  );
+}

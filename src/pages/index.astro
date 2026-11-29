@@ -1,4 +1,6 @@
 ---
+import { BRAND_HANZI, BRAND_NAME } from '../i18n/brand';
+
 const englishHome = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/en/`;
 ---
 
@@ -6,11 +8,17 @@ const englishHome = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/en/`;
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="refresh" content={`0; url=${englishHome}`} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <noscript><meta http-equiv="refresh" content={`0; url=${englishHome}`} /></noscript>
     <link rel="canonical" href={englishHome} />
-    <title>Gézi 格子</title>
+    <title>{`${BRAND_NAME} ${BRAND_HANZI}`}</title>
+    <script>
+      import { redirectToLocale } from '../ui/root-redirect';
+
+      redirectToLocale();
+    </script>
   </head>
   <body>
-    <a href={englishHome}>Gézi 格子</a>
+    <a href={englishHome}>{`${BRAND_NAME} ${BRAND_HANZI}`}</a>
   </body>
 </html>

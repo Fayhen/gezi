@@ -1,0 +1,25 @@
+---
+import AppHeader from '../../components/AppHeader.astro';
+import { LOCALE_PATHS, LOCALES, type Locale, messagesFor } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+import '../../styles/editor.css';
+import Editor from '../../ui/Editor';
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { lang: LOCALE_PATHS[locale] }, props: { locale } }));
+}
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+const messages = messagesFor(locale);
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<Base lang={locale} title={messages.meta.title} description={messages.meta.description} canonical={canonical}>
+  <div class="gz-app">
+    <a class="gz-skip-link" href="#gz-panel">{messages.app.skipToPanel}</a>
+    <AppHeader locale={locale} messages={messages} />
+    <Editor client:load locale={locale} messages={messages} />
+  </div>
+</Base>
