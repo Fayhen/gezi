@@ -56,7 +56,7 @@ export const zhHans: SiteMessages = {
     downloadLetter: '下载 Letter',
     customize: '在编辑器中调整',
     otherColors: '其他颜色',
-    colorLink: '下载{style}版（{paper}）',
+    colorLink: '下载{style}版 {paper}',
     trust: { signup: '无需注册', ads: '没有广告', watermark: '没有水印' },
     facts: {
       label: '练习纸参数',

@@ -16,7 +16,8 @@ export default defineConfig({
     // --ignore-lock: sob agentes de IA, o astro preview vai para segundo plano e o Playwright o perde.
     command: `pnpm build && pnpm preview --port ${port} --ignore-lock`,
     url: `http://localhost:${port}/gezi/`,
-    reuseExistingServer: !process.env.CI,
+    // Nunca reaproveitar: um preview esquecido serve um dist antigo e os testes passam no código errado.
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });
