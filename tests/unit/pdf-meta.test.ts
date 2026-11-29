@@ -22,8 +22,25 @@ describe('PDF metadata', () => {
       page: { size: 'Letter' },
     });
     const { rows } = layout(config).summary;
-    expect(pdfFileName(config, layout(config).summary)).toBe(`gezi-pinyin-letter-${rows}.pdf`);
+    expect(pdfFileName(config, layout(config).summary)).toBe(
+      `gezi-pinyin-lines-letter-${rows}lines.pdf`,
+    );
     expect(pdfTitle(config, layout(config).summary)).toBe('四线三格 — Letter');
+  });
+
+  it('adds the orientation only for landscape', () => {
+    const landscape = applyOverrides(golden, {
+      page: { orientation: 'landscape' },
+      grid: { rows: 'auto', cols: 'auto' },
+    });
+    const { rows, cols } = layout(landscape).summary;
+    expect(pdfFileName(landscape, layout(landscape).summary)).toBe(
+      `gezi-tian-9mm-a4-landscape-${rows}x${cols}.pdf`,
+    );
+    const pinyin = applyOverrides(landscape, { grid: { kind: 'none' } });
+    expect(pdfFileName(pinyin, layout(pinyin).summary)).toMatch(
+      /^gezi-pinyin-lines-a4-landscape-\d+lines\.pdf$/,
+    );
   });
 
   it('titles the document descriptively', () => {

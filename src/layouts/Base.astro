@@ -1,10 +1,12 @@
 ---
 import '../styles/tokens.css';
+import '../styles/fonts.css';
 import '../styles/base.css';
+import { THEME_STORAGE_KEY } from '../ui/theme';
 
-type Props = { lang: string; title: string; description: string };
+type Props = { lang: string; title: string; description: string; canonical?: string };
 
-const { lang, title, description } = Astro.props;
+const { lang, title, description, canonical } = Astro.props;
 ---
 
 <!doctype html>
@@ -13,7 +15,15 @@ const { lang, title, description } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
     <title>{title}</title>
+    <script is:inline define:vars={{ key: THEME_STORAGE_KEY }}>
+      try {
+        const theme = localStorage.getItem(key);
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+    <slot name="head" />
   </head>
   <body>
     <slot />

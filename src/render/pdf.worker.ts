@@ -20,12 +20,16 @@ const ready = preloadBaseFonts();
 scope.addEventListener('message', async ({ data: { id, config, options } }) => {
   try {
     await ready;
-    const { bytes, fileName, warnings } = await generatePdf(config, fonts, options);
-    scope.postMessage({ id, ok: true, bytes, fileName, warnings }, [bytes.buffer as ArrayBuffer]);
+    const { bytes, fileName, warnings } = await generatePdf(config, fonts, options, (fraction) =>
+      scope.postMessage({ id, kind: 'progress', fraction }),
+    );
+    scope.postMessage({ id, kind: 'done', bytes, fileName, warnings }, [
+      bytes.buffer as ArrayBuffer,
+    ]);
   } catch (error) {
     scope.postMessage({
       id,
-      ok: false,
+      kind: 'failed',
       message: error instanceof Error ? error.message : String(error),
     });
   }

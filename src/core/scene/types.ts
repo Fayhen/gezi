@@ -43,6 +43,7 @@ export type WarningCode =
   | 'counter-needs-row-gap'
   | 'counter-every-not-multiple-of-cols'
   | 'counter-outside-page'
+  | 'counter-overlaps-ruler'
   | 'ruler-margin-too-small'
   | 'url-invalid-field'
   | 'url-unknown-preset';

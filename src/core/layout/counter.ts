@@ -38,7 +38,8 @@ export function rowCounters(config: SheetConfig, grid: GridGeometry): Counter {
   }
 
   const texts: TextItem[] = [];
-  let omitted = 0;
+  let leftPage = 0;
+  let hitRuler = 0;
   const right = grid.block.x + grid.block.w;
   const ruler = config.ruler ? rulerBox(config, grid) : undefined;
   grid.rowTops.forEach((_, row) => {
@@ -46,17 +47,30 @@ export function rowCounters(config: SheetConfig, grid: GridGeometry): Counter {
     if (total % counter.every !== 0) return;
     const baseline = grid.cellTop(row) + grid.cell + COUNTER_BASELINE_OFFSET;
     const text = uiText(right, baseline, String(total), COUNTER_SIZE, 'end');
-    const box = counterBox(text);
-    const leavesPage = baseline > grid.page.height + PAGE_TOLERANCE;
-    if (leavesPage || (ruler && overlaps(box, ruler))) {
-      omitted++;
+    if (baseline > grid.page.height + PAGE_TOLERANCE) {
+      leftPage++;
+      return;
+    }
+    if (ruler && overlaps(counterBox(text), ruler)) {
+      hitRuler++;
       return;
     }
     texts.push(text);
   });
 
-  if (omitted > 0) {
-    warnings.push({ code: 'counter-outside-page', path: 'counter.enabled', params: { omitted } });
+  if (leftPage > 0) {
+    warnings.push({
+      code: 'counter-outside-page',
+      path: 'counter.enabled',
+      params: { omitted: leftPage },
+    });
+  }
+  if (hitRuler > 0) {
+    warnings.push({
+      code: 'counter-overlaps-ruler',
+      path: 'counter.enabled',
+      params: { omitted: hitRuler },
+    });
   }
   return { texts, warnings };
 }

@@ -34,6 +34,7 @@ import type {
   TextItem,
 } from '../core/scene/types';
 import { openFont } from './font-file';
+import type { EmbeddableFont } from './fonts';
 import { lineCapFor, type RenderStyles } from './stroke';
 
 export const PT_PER_MM = 72 / 25.4;
@@ -180,13 +181,13 @@ function samePage(a: Page, b: Page): boolean {
   );
 }
 
-async function fontStack(document: PDFDocument, fonts: Uint8Array[]): Promise<FontStack> {
-  const entries = fonts.map((bytes, index) => {
+async function fontStack(document: PDFDocument, fonts: EmbeddableFont[]): Promise<FontStack> {
+  const entries = fonts.map(({ bytes, postscriptName }, index) => {
     const font = openFont(bytes);
     return {
       bytes,
       characters: new Set(font.characterSet),
-      name: `${subsetTag(index)}+${font.postscriptName}`,
+      name: `${subsetTag(index)}+${postscriptName}`,
     };
   });
   const embedded = new Map<FontEntry, PDFFont>();
@@ -206,7 +207,7 @@ async function fontStack(document: PDFDocument, fonts: Uint8Array[]): Promise<Fo
 export async function renderPdf(
   scene: Scene,
   styles: RenderStyles,
-  fonts: Uint8Array[],
+  fonts: EmbeddableFont[],
   meta: PdfMeta,
 ): Promise<PdfResult> {
   const document = await PDFDocument.create({ updateMetadata: false });

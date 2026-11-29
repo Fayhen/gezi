@@ -1,0 +1,13 @@
+@import "@fontsource/source-sans-3/400.css";
+@import "@fontsource/source-sans-3/500.css";
+@import "@fontsource/source-sans-3/600.css";
+@import "@fontsource/source-sans-3/700.css";
+
+/* Corte gerado por scripts/build-fonts.mjs só com os Hanzi de src/i18n/kai-text.ts. */
+@font-face {
+  font-family: "LXGW WenKai";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./generated/ui-kai.woff2") format("woff2");
+}

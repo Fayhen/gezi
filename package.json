@@ -9,7 +9,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "fonts": "node scripts/build-fonts.mjs",
+    "fonts": "tsx scripts/build-fonts.mjs",
     "dev": "pnpm fonts && astro dev",
     "build": "pnpm fonts && astro build",
     "preview": "astro preview",
@@ -17,23 +17,28 @@
     "test:e2e": "playwright test",
     "pdf:goldens": "pnpm fonts && tsx scripts/print-goldens.ts",
     "lint": "biome check . && astro check",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "check:bundle": "node scripts/check-bundle.mjs"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.6",
     "@cantoo/fontkit": "^2.0.12",
     "@cantoo/pdf-lib": "^2.11.1",
+    "@fontsource/lxgw-wenkai": "^5.3.0",
     "@fontsource/noto-sans-sc": "^5.3.1",
     "@fontsource/source-sans-3": "^5.3.1",
+    "@preact/signals": "^2.11.4",
     "astro": "^7.4.13",
     "preact": "^11.2.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.9",
     "@playwright/test": "^1.65.1",
     "@types/node": "^24.19.4",
+    "axe-core": "^4.14.1",
     "fast-check": "^4.11.0",
     "pdfjs-dist": "^6.5.438",
     "subset-font": "^2.9.0",
