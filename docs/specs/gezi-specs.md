@@ -322,6 +322,7 @@ Dois renderizadores consomem a mesma `Scene`: SVG para a pré-visualização ao 
 - **Metadados:** título descritivo ("田字格 9 mm — A4"), `Creator: Gézi`. Nada de propaganda dentro do arquivo.
 - **Nome do arquivo:** `gezi-{grade}-{célula}mm-{formato}-{linhas}x{colunas}.pdf`, como `gezi-tian-9mm-a4-21x20.pdf`. A orientação só entra em paisagem, depois do formato: `gezi-tian-9mm-a4-landscape-14x29.pdf`. A folha só de pinyin: `gezi-pinyin-lines-a4-24lines.pdf`.
 - **Worker:** a geração roda num Web Worker. Acima de 300 ms, o botão mostra progresso.
+- **Tamanho do worker:** até 660 KB (215 KB gzip), conferido por `pnpm check:bundle` na CI. Medido no M3 em 626 KB (204 KB gzip), depois de trocar por stubs os recursos do pdf-lib e do fontkit que o Gézi não usa (SVG, XFA, cores por nome, WOFF2, as 14 fontes padrão). Subir o limite só com motivo no commit.
 
 ### Imprimir
 
@@ -740,6 +741,9 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | Métricas de uso | Nenhuma na v1 | M4 |
 | Domínio próprio | Começar em `<usuário>.github.io/gezi` | Depois da v1.0 |
 | Ordem dos traços com dados Arphic | Entrar na v1.2, isolada e com crédito | M6 |
+| Fonte dos Hanzi do cabeçalho na prévia | Carregar a Noto Sans SC na interface por `unicode-range` (só as fatias usadas), como no PDF; hoje a prévia usa a fonte CJK do sistema e pode divergir do papel | M4 |
+| Idioma dos rótulos do cabeçalho em `/zh/` | Esconder a escolha: em chinês, "中文" e "界面语言" geram os mesmos rótulos | M4 |
+| Medidas fixas do design fora dos tokens | Reexportar o `tokens.css` do Claude Design com as medidas que as telas usam (botão de grade 64 px, cartão de estilo 68, segmento 38, cabeçalho do celular 56, raios 9 e 12, textos de 13 e 17 px); até lá, o editor usa o token mais próximo ou o valor do design | M4 |
 
 ## Fontes
 
