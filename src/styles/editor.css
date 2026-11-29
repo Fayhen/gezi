@@ -255,6 +255,7 @@ button {
 
 .gz-panel {
   grid-area: panel;
+  position: relative;
   min-height: 0;
   overflow-y: auto;
   background: var(--gz-surface);
