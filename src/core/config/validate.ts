@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import type { z } from 'zod/mini';
 import type { Warning } from '../scene/types';
 import { type SheetConfig, sheetConfigSchema } from './schema';
 

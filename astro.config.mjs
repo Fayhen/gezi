@@ -20,6 +20,8 @@ export default defineConfig({
     serviceWorker({ base: `${BASE}/` }),
   ],
   vite: {
+    // GEZI_SOURCEMAP=1: só para medir o bundle (scripts/measure-island.mjs).
+    build: { sourcemap: process.env.GEZI_SOURCEMAP === '1' },
     worker: { format: 'es', plugins: () => [workerStubs()] },
   },
 });

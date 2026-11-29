@@ -1,20 +1,21 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import type { HexColor } from './types';
 
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
 
-const hexColor = z
-  .string()
-  .regex(HEX_COLOR)
-  .transform((value) => value as HexColor);
+const hexColor = z.pipe(
+  z.string().check(z.regex(HEX_COLOR)),
+  z.transform((value) => value as HexColor),
+);
 
+const between = (min: number, max: number) => z.number().check(z.gte(min), z.lte(max));
 const mm = z.number();
-const nonNegativeMm = mm.min(0);
-const margin = mm.min(0).max(50);
-const strokeWidth = mm.min(0.05).max(1);
-const count = z.number().int().min(1);
-const pinyinHeight = mm.min(3).max(15);
-const dashTarget = mm.min(0.3).max(5);
+const nonNegativeMm = mm.check(z.gte(0));
+const margin = between(0, 50);
+const strokeWidth = between(0.05, 1);
+const count = z.int().check(z.gte(1));
+const pinyinHeight = between(3, 15);
+const dashTarget = between(0.3, 5);
 
 const stroke = z.object({ color: hexColor, width: strokeWidth });
 
@@ -31,20 +32,20 @@ export const sheetConfigSchema = z.object({
   }),
   grid: z.object({
     kind: z.enum(GRID_KINDS),
-    cell: mm.min(6).max(30),
+    cell: between(6, 30),
     cols: z.union([count, z.literal('auto')]),
     rows: z.union([count, z.literal('auto')]),
     colGap: nonNegativeMm,
     rowGap: nonNegativeMm,
     fit: z.enum(['exact', 'fill-width']),
     vAlign: z.enum(['top', 'center']),
-    innerRatio: z.number().min(0.3).max(0.8),
+    innerRatio: between(0.3, 0.8),
   }),
   pinyin: z.object({ enabled: z.boolean(), height: pinyinHeight, gapToGrid: nonNegativeMm }),
   style: z.object({
     outline: stroke,
     divider: stroke,
-    guide: stroke.extend({
+    guide: z.extend(stroke, {
       pattern: z.enum(['dashed', 'dotted', 'solid']),
       dashTarget,
     }),
@@ -52,15 +53,17 @@ export const sheetConfigSchema = z.object({
   }),
   header: z.object({
     enabled: z.boolean(),
-    fields: z
-      .array(z.enum(HEADER_FIELDS))
-      .refine((fields) => new Set(fields).size === fields.length, { message: 'duplicate field' }),
+    fields: z.array(z.enum(HEADER_FIELDS)).check(
+      z.refine((fields) => new Set(fields).size === fields.length, {
+        message: 'duplicate field',
+      }),
+    ),
     title: z.string(),
     labels: z.enum(['zh', 'ui', 'both']),
   }),
   counter: z.object({ enabled: z.boolean(), every: count }),
   ruler: z.boolean(),
-  pages: count.max(50),
+  pages: z.int().check(z.gte(1), z.lte(50)),
 });
 
 export type SheetConfig = z.output<typeof sheetConfigSchema>;
