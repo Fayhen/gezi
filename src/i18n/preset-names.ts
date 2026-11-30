@@ -25,6 +25,14 @@ export function presetDisplayName(preset: Preset, config: SheetConfig): PresetDi
   return { hanzi: grid.name, pinyin: grid.pinyin, compact: grid.compact };
 }
 
+const GRID_WORDS = Object.values(GRID_NAMES).flatMap((grid) => [grid.name, grid.compact]);
+
+export function nameWords(name: string): string[] {
+  const gridWord = GRID_WORDS.find((word) => name.length > word.length && name.endsWith(word));
+  if (!gridWord) return [name];
+  return [name.slice(0, -gridWord.length), gridWord];
+}
+
 function isComposition(config: SheetConfig): boolean {
   return config.counter.enabled && config.grid.rowGap > 0;
 }

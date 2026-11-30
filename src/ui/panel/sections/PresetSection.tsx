@@ -1,3 +1,4 @@
+import { Fragment } from 'preact';
 import { useState } from 'preact/hooks';
 import type { SheetConfig } from '../../../core/config/schema';
 import { encodeConfig } from '../../../core/config/url';
@@ -5,7 +6,7 @@ import { layout } from '../../../core/layout';
 import { PRESETS, resolvePreset } from '../../../core/presets';
 import type { Page } from '../../../core/scene/types';
 import { GRID_NAMES } from '../../../i18n/grid-names';
-import { presetDisplayName, presetFamily } from '../../../i18n/preset-names';
+import { nameWords, presetDisplayName, presetFamily } from '../../../i18n/preset-names';
 import { useEditor, useI18n } from '../../context';
 import { Icon } from '../../icons/Icon';
 import { SheetPreview } from '../../preview/SheetPreview';
@@ -18,17 +19,20 @@ type Thumbnail = {
   page: Page | undefined;
   pristineQuery: string;
   hanzi: string;
+  hanziWords: string[];
   compositionGlyph: string | undefined;
 };
 
 const THUMBNAILS: readonly Thumbnail[] = PRESETS.map((preset) => {
   const config = resolvePreset(preset.id);
+  const compactName = presetDisplayName(preset, config).compact;
   return {
     id: preset.id,
     config,
     page: layout(config).pages[0],
     pristineQuery: encodeConfig(config, preset.id),
-    hanzi: presetDisplayName(preset, config).compact,
+    hanzi: compactName,
+    hanziWords: nameWords(compactName),
     // Os dois 作文纸 só se distinguem pela grade (方 ou 田), como no design 01-editor.
     compositionGlyph:
       presetFamily(config) === 'composition' ? GRID_NAMES[config.grid.kind].glyph : undefined,
@@ -84,7 +88,7 @@ export function PresetSection() {
 function PresetButton({ thumbnail, compact }: { thumbnail: Thumbnail; compact: boolean }) {
   const { m, t, num } = useI18n();
   const { state } = useEditor();
-  const { id, config, page, pristineQuery, hanzi, compositionGlyph } = thumbnail;
+  const { id, config, page, pristineQuery, hanzi, hanziWords, compositionGlyph } = thumbnail;
   const names = m.presets.names as Record<string, string>;
   const name = names[id] ?? id;
   const selected = state.query.value === pristineQuery;
@@ -107,7 +111,12 @@ function PresetButton({ thumbnail, compact }: { thumbnail: Thumbnail; compact: b
       {compact ? (
         <>
           <span class="gz-preset-name gz-preset-hanzi gz-kai" lang="zh-Hans">
-            {hanzi}
+            {hanziWords.map((word, index) => (
+              <Fragment key={word}>
+                {index > 0 && <wbr />}
+                {word}
+              </Fragment>
+            ))}
           </span>
           {name !== hanzi && <span class="gz-visually-hidden">{name}</span>}
           {measure && <span class="gz-preset-size">{measure}</span>}

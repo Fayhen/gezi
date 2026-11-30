@@ -13,7 +13,7 @@ import {
 } from '../../src/core/presets';
 import { LOCALES, messagesFor } from '../../src/i18n';
 import { KAI_TEXT } from '../../src/i18n/kai-text';
-import { presetDisplayName } from '../../src/i18n/preset-names';
+import { nameWords, presetDisplayName } from '../../src/i18n/preset-names';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const PRESETS_DIR = join(ROOT, 'src', 'core', 'presets');
@@ -131,5 +131,15 @@ describe('presets', () => {
 
   it('rejects an unknown id', () => {
     expect(() => resolvePreset('nope')).toThrow('Unknown preset: nope');
+  });
+});
+
+describe('nameWords', () => {
+  it('splits a qualifier from the grid name it ends with', () => {
+    expect(nameWords('拼音田字格')).toEqual(['拼音', '田字格']);
+  });
+
+  it.each(['田字格', '作文纸', '四线三格', '米回格'])('keeps %s whole', (name) => {
+    expect(nameWords(name)).toEqual([name]);
   });
 });

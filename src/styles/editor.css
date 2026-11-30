@@ -813,7 +813,8 @@ legend.gz-label {
 .gz-preset-hanzi {
   font-size: var(--gz-text-md);
   line-height: var(--gz-leading-sm);
-  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .gz-presets-toggle {
