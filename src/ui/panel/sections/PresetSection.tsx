@@ -54,12 +54,7 @@ export function PresetSection() {
       <p id="gz-presets-help" class="gz-help">
         {m.presets.replaceHelp}
       </p>
-      <ul
-        class="gz-presets"
-        data-compact={compact ? '' : undefined}
-        aria-label={m.presets.label}
-        aria-describedby="gz-presets-help"
-      >
+      <ul class="gz-presets" data-compact={compact ? '' : undefined} aria-label={m.presets.label}>
         {thumbnails.map((thumbnail) => (
           <li key={thumbnail.id}>
             <PresetButton thumbnail={thumbnail} compact={compact} />
@@ -104,6 +99,7 @@ function PresetButton({ thumbnail, compact }: { thumbnail: Thumbnail; compact: b
       type="button"
       class="gz-preset"
       aria-pressed={selected ? 'true' : 'false'}
+      aria-describedby="gz-presets-help"
       title={compact ? name : undefined}
       onClick={() => state.loadPreset(id)}
     >

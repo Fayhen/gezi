@@ -27,6 +27,9 @@ test.describe('desktop', () => {
     await expect(templateButtons(page)).toHaveCount(3);
     await expect(templateButtons(page).first()).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText(m.presets.replaceHelp)).toBeVisible();
+    for (const button of await templateButtons(page).all()) {
+      await expect(button).toHaveAccessibleDescription(m.presets.replaceHelp);
+    }
     await expect(
       page.getByRole('button', { name: m.panel.sections.grid, exact: true }),
     ).toBeInViewport();
