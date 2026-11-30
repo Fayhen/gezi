@@ -1176,7 +1176,7 @@ legend.gz-label {
   margin-bottom: var(--gz-space-5);
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   column-gap: var(--gz-space-4);
   row-gap: var(--gz-space-1);
   padding: 10px 10px 10px var(--gz-space-5);
@@ -1187,7 +1187,7 @@ legend.gz-label {
 }
 
 .gz-summary {
-  margin: 0;
+  margin: calc((var(--gz-target) - 1lh) / 2) 0 0;
   font-size: var(--gz-text-md);
   color: var(--gz-text);
   font-variant-numeric: tabular-nums;
@@ -1207,9 +1207,18 @@ legend.gz-label {
 }
 
 .gz-tray-divider {
+  align-self: flex-start;
   width: 1px;
   height: var(--gz-tray-divider-h);
+  margin-top: calc((var(--gz-target) - var(--gz-tray-divider-h)) / 2);
   background: var(--gz-border);
+}
+
+.gz-tray-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  row-gap: var(--gz-space-1);
 }
 
 .gz-tray-actions {
@@ -1223,13 +1232,27 @@ legend.gz-label {
 }
 
 .gz-print-hint {
-  flex-basis: 100%;
   margin: 0;
-  padding-right: var(--gz-space-2);
   font-size: var(--gz-text-xs);
   line-height: var(--gz-leading-xs);
   color: var(--gz-text-muted);
   text-align: right;
+}
+
+/* Abaixo de 1280 px o resumo e as ações não cabem numa linha; empilhados, a barra acompanha o conteúdo em vez de se esticar até o máximo. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .gz-tray {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .gz-summary {
+    margin-top: 0;
+  }
+
+  .gz-tray-divider {
+    display: none;
+  }
 }
 
 .gz-progress {
@@ -1443,6 +1466,7 @@ legend.gz-label {
 
   .gz-summary {
     grid-area: summary;
+    margin: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     font-size: var(--gz-text-sm);
@@ -1452,6 +1476,7 @@ legend.gz-label {
     display: none;
   }
 
+  .gz-tray-main,
   .gz-tray-actions {
     display: contents;
   }

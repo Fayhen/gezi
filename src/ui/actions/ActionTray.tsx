@@ -144,47 +144,49 @@ export function ActionTray() {
     <section class="gz-tray" aria-label={m.actions.region}>
       <SummaryLine />
       <span class="gz-tray-divider" aria-hidden="true" />
-      <div class="gz-tray-actions">
-        <button
-          type="button"
-          class="gz-button gz-button-quiet gz-copy"
-          data-state={copied}
-          onClick={copy}
-        >
-          <Icon name={copied === 'copied' ? 'check' : 'link'} />
-          <span class="gz-tray-label">
-            {copied === 'copied' ? m.actions.copied : m.actions.copy}
-          </span>
-        </button>
-        <button
-          type="button"
-          class="gz-button gz-button-secondary gz-print"
-          aria-disabled={blocked || busy ? 'true' : undefined}
-          aria-describedby="gz-print-hint"
-          onClick={print}
-          onPointerEnter={warmUpPdfWorker}
-          onFocus={warmUpPdfWorker}
-        >
-          <Icon name="print" />
-          <span class="gz-tray-label">{m.actions.print}</span>
-        </button>
-        <button
-          type="button"
-          class="gz-button gz-button-primary gz-download"
-          aria-disabled={blocked || busy ? 'true' : undefined}
-          aria-busy={generation.job === 'download' ? 'true' : undefined}
-          aria-describedby={blocked ? 'gz-download-blocked' : undefined}
-          onClick={download}
-          onPointerEnter={warmUpPdfWorker}
-          onFocus={warmUpPdfWorker}
-        >
-          <Icon name="download" />
-          <span>{downloadLabel}</span>
-        </button>
+      <div class="gz-tray-main">
+        <div class="gz-tray-actions">
+          <button
+            type="button"
+            class="gz-button gz-button-quiet gz-copy"
+            data-state={copied}
+            onClick={copy}
+          >
+            <Icon name={copied === 'copied' ? 'check' : 'link'} />
+            <span class="gz-tray-label">
+              {copied === 'copied' ? m.actions.copied : m.actions.copy}
+            </span>
+          </button>
+          <button
+            type="button"
+            class="gz-button gz-button-secondary gz-print"
+            aria-disabled={blocked || busy ? 'true' : undefined}
+            aria-describedby="gz-print-hint"
+            onClick={print}
+            onPointerEnter={warmUpPdfWorker}
+            onFocus={warmUpPdfWorker}
+          >
+            <Icon name="print" />
+            <span class="gz-tray-label">{m.actions.print}</span>
+          </button>
+          <button
+            type="button"
+            class="gz-button gz-button-primary gz-download"
+            aria-disabled={blocked || busy ? 'true' : undefined}
+            aria-busy={generation.job === 'download' ? 'true' : undefined}
+            aria-describedby={blocked ? 'gz-download-blocked' : undefined}
+            onClick={download}
+            onPointerEnter={warmUpPdfWorker}
+            onFocus={warmUpPdfWorker}
+          >
+            <Icon name="download" />
+            <span>{downloadLabel}</span>
+          </button>
+        </div>
+        <p id="gz-print-hint" class="gz-print-hint">
+          {m.actions.printHint}
+        </p>
       </div>
-      <p id="gz-print-hint" class="gz-print-hint">
-        {m.actions.printHint}
-      </p>
       {generation.showProgress && busy && (
         <div
           class="gz-progress"
