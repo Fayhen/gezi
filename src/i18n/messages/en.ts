@@ -49,6 +49,11 @@ export const en = {
   },
   presets: {
     label: 'Templates',
+    replaceHelp: "Picking a template replaces all of the sheet's settings.",
+    showAll: 'See all',
+    showAllLabel: 'See all {count} templates',
+    showLess: 'See less',
+    compactMeasure: '{glyph} · {size}',
     names: {
       'tian-20': 'Cross grid',
       'tian-16': 'Cross grid',

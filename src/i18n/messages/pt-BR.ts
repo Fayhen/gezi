@@ -51,6 +51,11 @@ export const ptBR: Messages = {
   },
   presets: {
     label: 'Modelos',
+    replaceHelp: 'Escolher um modelo substitui todos os ajustes da folha.',
+    showAll: 'Ver todos',
+    showAllLabel: 'Ver todos os {count} modelos',
+    showLess: 'Ver menos',
+    compactMeasure: '{glyph} · {size}',
     names: {
       'tian-20': 'Grade em cruz',
       'tian-16': 'Grade em cruz',

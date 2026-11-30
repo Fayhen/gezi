@@ -63,6 +63,8 @@
   --gz-cell-field-w: 120px;
   --gz-stepper-w: 88px;
   --gz-preset-thumb-w: 76px;
+  --gz-preset-thumb-w-compact: 64px; /* faixa de modelos do painel no desktop */
+  --gz-preset-thumb-h-compact: 90px; /* bloco "Ver todos" da mesma faixa */
 
   /* Prévia e bandeja — 01-editor, 08-estados */
   --gz-zoom-level-min-w: 52px;
