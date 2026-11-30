@@ -50,6 +50,11 @@ export const zhHans: Messages = {
   },
   presets: {
     label: '模板',
+    replaceHelp: '选择模板会替换这张纸的全部设置。',
+    showAll: '查看全部',
+    showAllLabel: '查看全部 {count} 个模板',
+    showLess: '收起',
+    compactMeasure: '{glyph} · {size}',
     names: {
       'tian-20': '田字格',
       'tian-16': '田字格',
