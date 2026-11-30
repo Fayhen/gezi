@@ -37,3 +37,18 @@ test('the keyboard keeps the tooltip on the focused grid type until Escape', asy
   await page.keyboard.press('Escape');
   await expect(visibleTooltip(page)).toHaveCount(0);
 });
+
+test.describe('on a touch screen', () => {
+  test.use({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });
+
+  test('a tapped grid type does not keep its tooltip open', async ({ page }) => {
+    await openEditor(page);
+    expect(await page.evaluate(() => matchMedia('(hover: hover)').matches)).toBe(false);
+    const mihuigong = gridKind(page, 'mihuigong');
+
+    await mihuigong.tap();
+    await expect(page.locator('input[value="mihuigong"]')).toBeChecked();
+    await mihuigong.hover();
+    await expect(visibleTooltip(page)).toHaveCount(0);
+  });
+});

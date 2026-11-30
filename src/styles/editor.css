@@ -610,9 +610,15 @@ legend.gz-label {
 }
 
 /* Só o foco do teclado abre o tooltip: o clique também foca o rádio e o deixaria preso aberto. */
-.gz-grid-kind:not([data-tip-hidden]):hover .gz-tooltip,
 .gz-grid-kind:not([data-tip-hidden]):has(input:focus-visible) .gz-tooltip {
   display: block;
+}
+
+/* Na tela de toque, o :hover fica preso no último botão tocado. */
+@media (hover: hover) {
+  .gz-grid-kind:not([data-tip-hidden]):hover .gz-tooltip {
+    display: block;
+  }
 }
 
 .gz-tooltip-title {
