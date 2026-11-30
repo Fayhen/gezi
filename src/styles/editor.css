@@ -609,13 +609,10 @@ legend.gz-label {
   pointer-events: none;
 }
 
-.gz-grid-kind:hover .gz-tooltip,
-.gz-grid-kind:focus-within .gz-tooltip {
+/* Só o foco do teclado abre o tooltip: o clique também foca o rádio e o deixaria preso aberto. */
+.gz-grid-kind:not([data-tip-hidden]):hover .gz-tooltip,
+.gz-grid-kind:not([data-tip-hidden]):has(input:focus-visible) .gz-tooltip {
   display: block;
-}
-
-.gz-grid-kind[data-tip-hidden] .gz-tooltip {
-  display: none;
 }
 
 .gz-tooltip-title {
