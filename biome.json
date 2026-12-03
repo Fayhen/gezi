@@ -27,7 +27,13 @@
     "rules": {
       "preset": "recommended",
       "complexity": {
-        "noExcessiveNestedCallbacks": "error"
+        "noExcessiveNestedCallbacks": "error",
+        "noExcessiveCognitiveComplexity": {
+          "level": "error",
+          "options": {
+            "maxAllowedComplexity": 15
+          }
+        }
       },
       "style": {
         "noNegationElse": "error",
@@ -55,7 +61,8 @@
               }
             ]
           }
-        }
+        },
+        "noNestedTernary": "error"
       },
       "suspicious": {
         "noImportCycles": "error"
@@ -65,7 +72,13 @@
         "noNestedSwitch": "error",
         "useEarlyContinue": "error",
         "useExhaustiveSwitchCases": "error",
-        "useSimplifiedBooleanReturn": "error"
+        "useSimplifiedBooleanReturn": "error",
+        "noExcessiveNestedBlocks": {
+          "level": "error",
+          "options": {
+            "max": 2
+          }
+        }
       }
     }
   },

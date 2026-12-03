@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 
 import { GRID_NAMES } from '@/i18n/grid-names';
 import { type PdfFile, requestPdf, warmUpPdfWorker } from '@/render/pdf-client';
-import { useEditor, useI18n } from '@/ui/context';
+import { type I18n, useEditor, useI18n } from '@/ui/context';
 import { downloadBlob } from '@/ui/download';
 import { Icon } from '@/ui/icons/Icon';
 import { splitTemplate, summaryParts } from '@/ui/sheet-text';
@@ -88,16 +88,61 @@ function SummaryLine() {
   );
 }
 
-export function ActionTray() {
-  const { m, t, num } = useI18n();
+type CopyState = 'copied' | 'failed';
+
+function useCopyLink() {
   const { state } = useEditor();
-  const { generation, run } = useGeneration(m.headerLabels);
-  const [copied, setCopied] = useState<'copied' | 'failed' | undefined>();
+  const [copied, setCopied] = useState<CopyState | undefined>();
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const blocked = !state.canDownload.value;
-  const busy = generation.job !== undefined;
 
   useEffect(() => () => clearTimeout(copyTimer.current), []);
+
+  const copy = async () => {
+    const url = `${location.origin}${location.pathname}?${state.query.value}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied('copied');
+    } catch {
+      setCopied('failed');
+    }
+    clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopied(undefined), COPIED_MS);
+  };
+
+  return { copied, copy };
+}
+
+function downloadLabelFor(generation: Generation, { m, t, num }: I18n): string {
+  if (generation.job !== 'download') return m.actions.download;
+  if (!generation.showProgress) return m.actions.generating;
+  const percent = num(Math.round(generation.fraction * PERCENT));
+  return t(m.actions.generatingPercent, { percent });
+}
+
+function ProgressBar({ fraction }: { fraction: number }) {
+  const { m } = useI18n();
+  return (
+    <div
+      class="gz-progress"
+      role="progressbar"
+      aria-label={m.actions.progress}
+      aria-valuemin={0}
+      aria-valuemax={PERCENT}
+      aria-valuenow={Math.round(fraction * PERCENT)}
+    >
+      <span style={{ width: `${fraction * PERCENT}%` }} />
+    </div>
+  );
+}
+
+export function ActionTray() {
+  const i18n = useI18n();
+  const { m } = i18n;
+  const { state } = useEditor();
+  const { generation, run } = useGeneration(m.headerLabels);
+  const { copied, copy } = useCopyLink();
+  const blocked = !state.canDownload.value;
+  const busy = generation.job !== undefined;
 
   const download = async () => {
     if (blocked || busy) return;
@@ -121,25 +166,7 @@ export function ActionTray() {
     viewer.location.href = URL.createObjectURL(file.blob);
   };
 
-  const copy = async () => {
-    const url = `${location.origin}${location.pathname}?${state.query.value}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied('copied');
-    } catch {
-      setCopied('failed');
-    }
-    clearTimeout(copyTimer.current);
-    copyTimer.current = setTimeout(() => setCopied(undefined), COPIED_MS);
-  };
-
-  const percent = num(Math.round(generation.fraction * PERCENT));
-  const downloadLabel =
-    generation.job === 'download'
-      ? generation.showProgress
-        ? t(m.actions.generatingPercent, { percent })
-        : m.actions.generating
-      : m.actions.download;
+  const downloadLabel = downloadLabelFor(generation, i18n);
 
   return (
     <section class="gz-tray" aria-label={m.actions.region}>
@@ -188,18 +215,7 @@ export function ActionTray() {
           {m.actions.printHint}
         </p>
       </div>
-      {generation.showProgress && busy && (
-        <div
-          class="gz-progress"
-          role="progressbar"
-          aria-label={m.actions.progress}
-          aria-valuemin={0}
-          aria-valuemax={PERCENT}
-          aria-valuenow={Math.round(generation.fraction * PERCENT)}
-        >
-          <span style={{ width: `${generation.fraction * PERCENT}%` }} />
-        </div>
-      )}
+      {generation.showProgress && busy && <ProgressBar fraction={generation.fraction} />}
       <div class="gz-tray-status" role="status">
         {blocked && <span id="gz-download-blocked">{m.actions.blocked}</span>}
         {generation.failed && <span>{m.actions.failed}</span>}

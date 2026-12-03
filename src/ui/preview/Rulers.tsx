@@ -7,29 +7,80 @@ type Tick = { at: number; size: 'minor' | 'mid' | 'major'; label?: string | unde
 
 const TICK_LENGTH = { minor: 4, mid: 7, major: 10 } as const;
 
-export function rulerTicks(lengthMm: number, unit: PreviewUnit): Tick[] {
-  const ticks: Tick[] = [];
-  if (unit === 'mm') {
-    const step = 2.5;
-    for (let index = 0; index * step <= lengthMm + 1e-9; index++) {
-      const at = index * step;
-      const major = index % 4 === 0;
-      const labelled = index % 8 === 0 && index > 0;
-      ticks.push({ at, size: major ? 'major' : 'minor', label: labelled ? String(at) : undefined });
-    }
-    return ticks;
-  }
+const TICK_TOLERANCE = 1e-9;
+
+function tickIndexes(lengthMm: number, step: number): number[] {
+  const indexes: number[] = [];
+  for (let index = 0; index * step <= lengthMm + TICK_TOLERANCE; index++) indexes.push(index);
+  return indexes;
+}
+
+function mmTicks(lengthMm: number): Tick[] {
+  const step = 2.5;
+  return tickIndexes(lengthMm, step).map((index) => {
+    const at = index * step;
+    const labelled = index % 8 === 0 && index > 0;
+    return {
+      at,
+      size: index % 4 === 0 ? 'major' : 'minor',
+      label: labelled ? String(at) : undefined,
+    };
+  });
+}
+
+function inchTickSize(index: number): Tick['size'] {
+  if (index % 8 === 0) return 'major';
+  return index % 4 === 0 ? 'mid' : 'minor';
+}
+
+function inchTicks(lengthMm: number): Tick[] {
   const step = MM_PER_INCH / 8;
-  for (let index = 0; index * step <= lengthMm + 1e-9; index++) {
-    const inches = index / 8;
-    const size = index % 8 === 0 ? 'major' : index % 4 === 0 ? 'mid' : 'minor';
-    ticks.push({
+  return tickIndexes(lengthMm, step).map((index) => {
+    const labelled = index % 8 === 0 && index > 0;
+    return {
       at: index * step,
-      size,
-      label: index % 8 === 0 && index > 0 ? String(inches) : undefined,
-    });
+      size: inchTickSize(index),
+      label: labelled ? String(index / 8) : undefined,
+    };
+  });
+}
+
+export function rulerTicks(lengthMm: number, unit: PreviewUnit): Tick[] {
+  return unit === 'mm' ? mmTicks(lengthMm) : inchTicks(lengthMm);
+}
+
+type RulerTickProps = { tick: Tick; position: number; horizontal: boolean };
+
+function RulerTick({ tick, position, horizontal }: RulerTickProps) {
+  const start = RULER_PX - TICK_LENGTH[tick.size];
+  if (horizontal) {
+    return (
+      <g>
+        <line class="gz-ruler-tick" x1={position} x2={position} y1={start} y2={RULER_PX} />
+        {tick.label && (
+          <text class="gz-ruler-text" x={position + 2} y={9}>
+            {tick.label}
+          </text>
+        )}
+      </g>
+    );
   }
-  return ticks;
+  return (
+    <g>
+      <line class="gz-ruler-tick" y1={position} y2={position} x1={start} x2={RULER_PX} />
+      {tick.label && (
+        <text
+          class="gz-ruler-text"
+          x={9}
+          y={position + 2}
+          transform={`rotate(-90 9 ${position + 2})`}
+          text-anchor="end"
+        >
+          {tick.label}
+        </text>
+      )}
+    </g>
+  );
 }
 
 type RulerProps = {
@@ -75,47 +126,9 @@ export function Ruler({
       <rect class="gz-ruler-bg" x="0" y="0" width={width} height={height} />
       <rect class="gz-ruler-margin" {...band(0, startMarginMm)} />
       <rect class="gz-ruler-margin" {...band(lengthMm - endMarginMm, lengthMm)} />
-      {rulerTicks(lengthMm, unit).map((tick) => {
-        const position = along(tick.at);
-        const size = TICK_LENGTH[tick.size];
-        return (
-          <g key={tick.at}>
-            {horizontal ? (
-              <line
-                class="gz-ruler-tick"
-                x1={position}
-                x2={position}
-                y1={RULER_PX - size}
-                y2={RULER_PX}
-              />
-            ) : (
-              <line
-                class="gz-ruler-tick"
-                y1={position}
-                y2={position}
-                x1={RULER_PX - size}
-                x2={RULER_PX}
-              />
-            )}
-            {tick.label &&
-              (horizontal ? (
-                <text class="gz-ruler-text" x={position + 2} y={9}>
-                  {tick.label}
-                </text>
-              ) : (
-                <text
-                  class="gz-ruler-text"
-                  x={9}
-                  y={position + 2}
-                  transform={`rotate(-90 9 ${position + 2})`}
-                  text-anchor="end"
-                >
-                  {tick.label}
-                </text>
-              ))}
-          </g>
-        );
-      })}
+      {rulerTicks(lengthMm, unit).map((tick) => (
+        <RulerTick key={tick.at} tick={tick} position={along(tick.at)} horizontal={horizontal} />
+      ))}
       <line class="gz-ruler-limit" {...limit(startMarginMm)} />
       <line class="gz-ruler-limit" {...limit(lengthMm - endMarginMm)} />
     </svg>

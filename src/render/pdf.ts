@@ -198,6 +198,32 @@ async function fontStack(document: PDFDocument, fonts: EmbeddableFont[]): Promis
   };
 }
 
+type SheetRenderer = {
+  document: PDFDocument;
+  styles: RenderStyles;
+  stack: FontStack;
+  missing: Set<string>;
+};
+
+type SheetRef = ReturnType<PDFDocument['context']['register']>;
+
+async function sheetForm(page: Page, { document, styles, stack, missing }: SheetRenderer) {
+  const fontNames = new Map<PDFFont, string>();
+  const operators: PDFOperator[] = groupStrokes(page.items).flatMap((group) =>
+    strokeOperators(group, styles, page.height),
+  );
+  const texts = page.items.filter((item): item is TextItem => item.t === 'text');
+  for (const item of texts) {
+    operators.push(...(await textOperators(item, stack, fontNames, page.height, missing)));
+  }
+  const fontResources = Object.fromEntries([...fontNames].map(([font, name]) => [name, font.ref]));
+  const stream = document.context.formXObject(operators, {
+    BBox: [0, 0, mmToPt(page.width), mmToPt(page.height)],
+    Resources: { Font: fontResources },
+  });
+  return document.context.register(stream);
+}
+
 export async function renderPdf(
   scene: Scene,
   styles: RenderStyles,
@@ -210,29 +236,18 @@ export async function renderPdf(
   document.setCreator(PDF_CREATOR);
   document.setProducer(PDF_CREATOR);
 
-  const stack = await fontStack(document, fonts);
-  const missing = new Set<string>();
-  const forms: Array<{ page: Page; ref: ReturnType<typeof document.context.register> }> = [];
+  const renderer: SheetRenderer = {
+    document,
+    styles,
+    stack: await fontStack(document, fonts),
+    missing: new Set<string>(),
+  };
+  const forms: { page: Page; ref: SheetRef }[] = [];
 
   for (const page of scene.pages) {
     let form = forms.find((candidate) => samePage(candidate.page, page));
     if (!form) {
-      const fontNames = new Map<PDFFont, string>();
-      const operators: PDFOperator[] = groupStrokes(page.items).flatMap((group) =>
-        strokeOperators(group, styles, page.height),
-      );
-      for (const item of page.items) {
-        if (item.t !== 'text') continue;
-        operators.push(...(await textOperators(item, stack, fontNames, page.height, missing)));
-      }
-      const fontResources = Object.fromEntries(
-        [...fontNames].map(([font, name]) => [name, font.ref]),
-      );
-      const stream = document.context.formXObject(operators, {
-        BBox: [0, 0, mmToPt(page.width), mmToPt(page.height)],
-        Resources: { Font: fontResources },
-      });
-      form = { page, ref: document.context.register(stream) };
+      form = { page, ref: await sheetForm(page, renderer) };
       forms.push(form);
     }
     const pdfPage = document.addPage([mmToPt(page.width), mmToPt(page.height)]);
@@ -240,6 +255,7 @@ export async function renderPdf(
     pdfPage.pushOperators(drawObject(name));
   }
 
+  const { missing } = renderer;
   const warnings: PdfWarning[] =
     missing.size > 0
       ? [{ code: 'text-glyph-missing', params: { chars: [...missing].join('') } }]
