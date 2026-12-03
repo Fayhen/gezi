@@ -1,5 +1,6 @@
-import { DEFAULT_CONFIG } from '../config/defaults';
-import type { SheetConfig } from '../config/schema';
+import { DEFAULT_CONFIG } from '@/core/config/defaults';
+import type { SheetConfig } from '@/core/config/schema';
+
 import { composition400 } from './composition-400';
 import { composition420Tian } from './composition-420-tian';
 import { fang12 } from './fang-12';

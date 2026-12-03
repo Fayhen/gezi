@@ -1,6 +1,8 @@
 import { expect, type Page, test } from '@playwright/test';
-import { PRESETS } from '../../src/core/presets';
-import { format, messagesFor } from '../../src/i18n';
+
+import { PRESETS } from '@/core/presets';
+import { format, messagesFor } from '@/i18n';
+
 import { openEditor } from './editor';
 
 const m = messagesFor('en');

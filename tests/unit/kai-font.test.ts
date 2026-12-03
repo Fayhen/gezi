@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
 import * as fontkit from '@cantoo/fontkit';
 import { describe, expect, it } from 'vitest';
-import { CHINESE_HEADER_LABELS } from '../../src/core/layout/header';
-import { GRID_NAMES } from '../../src/i18n/grid-names';
-import { KAI_TEXT } from '../../src/i18n/kai-text';
+
+import { CHINESE_HEADER_LABELS } from '@/core/layout/header';
+import { GRID_NAMES } from '@/i18n/grid-names';
+import { KAI_TEXT } from '@/i18n/kai-text';
 
 const KAI_FONT = join(
   import.meta.dirname,

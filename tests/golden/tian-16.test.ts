@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { layout } from '../../src/core/layout';
-import { resolvePreset } from '../../src/core/presets';
-import type { LineItem, RectItem } from '../../src/core/scene/types';
+
+import { layout } from '@/core/layout';
+import { resolvePreset } from '@/core/presets';
+import type { LineItem, RectItem } from '@/core/scene/types';
 
 describe('golden #2: tian-16 on A4', () => {
   const scene = layout(resolvePreset('tian-16'));

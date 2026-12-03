@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+
 import type { FontFile, FontSource } from './fonts';
 
 export function fileFontSource(fontsDir: string): FontSource {

@@ -1,10 +1,12 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import type { SheetConfig } from '../../src/core/config/schema';
-import { layout } from '../../src/core/layout';
-import { resolvePreset } from '../../src/core/presets';
-import type { Page } from '../../src/core/scene/types';
-import { renderSvg } from '../../src/render/svg';
+
+import type { SheetConfig } from '@/core/config/schema';
+import { layout } from '@/core/layout';
+import { resolvePreset } from '@/core/presets';
+import type { Page } from '@/core/scene/types';
+import { renderSvg } from '@/render/svg';
+
 import { sheetConfigArbitrary } from '../support/arbitraries';
 import { readPdf } from '../support/pdf-reader';
 import { renderConfig } from '../support/render';

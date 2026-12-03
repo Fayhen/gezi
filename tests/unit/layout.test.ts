@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG } from '../../src/core/config/defaults';
-import type { SheetConfig } from '../../src/core/config/schema';
-import { layout } from '../../src/core/layout';
-import { applyOverrides, type PresetOverrides } from '../../src/core/presets';
-import type { Item, StyleKey } from '../../src/core/scene/types';
+
+import { DEFAULT_CONFIG } from '@/core/config/defaults';
+import type { SheetConfig } from '@/core/config/schema';
+import { layout } from '@/core/layout';
+import { applyOverrides, type PresetOverrides } from '@/core/presets';
+import type { Item, StyleKey } from '@/core/scene/types';
 
 const config = (overrides: PresetOverrides): SheetConfig =>
   applyOverrides(DEFAULT_CONFIG, overrides);

@@ -1,9 +1,9 @@
-import { HEADER_FIELDS, type HeaderField, type SheetConfig } from '../../../core/config/schema';
-import { CHINESE_HEADER_LABELS } from '../../../core/layout/header';
-import type { PresetOverrides } from '../../../core/presets';
-import { useEditor, useI18n } from '../../context';
-import { CheckboxList } from '../../controls/ChoiceList';
-import { Segmented } from '../../controls/Segmented';
+import { HEADER_FIELDS, type HeaderField, type SheetConfig } from '@/core/config/schema';
+import { CHINESE_HEADER_LABELS } from '@/core/layout/header';
+import type { PresetOverrides } from '@/core/presets';
+import { useEditor, useI18n } from '@/ui/context';
+import { CheckboxList } from '@/ui/controls/ChoiceList';
+import { Segmented } from '@/ui/controls/Segmented';
 
 function headerEdit(
   header: SheetConfig['header'],

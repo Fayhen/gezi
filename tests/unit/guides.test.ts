@@ -1,10 +1,11 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG } from '../../src/core/config/defaults';
-import { GRID_KINDS } from '../../src/core/config/schema';
-import { symmetricDots } from '../../src/core/layout/dash';
-import { cellGuides } from '../../src/core/layout/guides';
-import type { LineItem } from '../../src/core/scene/types';
+
+import { DEFAULT_CONFIG } from '@/core/config/defaults';
+import { GRID_KINDS } from '@/core/config/schema';
+import { symmetricDots } from '@/core/layout/dash';
+import { cellGuides } from '@/core/layout/guides';
+import type { LineItem } from '@/core/scene/types';
 
 const dashed = DEFAULT_CONFIG.style.guide;
 const DASH_ROUNDING = 0.0005;

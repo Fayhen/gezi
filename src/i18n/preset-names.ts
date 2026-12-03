@@ -1,5 +1,6 @@
-import type { SheetConfig } from '../core/config/schema';
-import type { Preset, PresetTitle } from '../core/presets';
+import type { SheetConfig } from '@/core/config/schema';
+import type { Preset, PresetTitle } from '@/core/presets';
+
 import { GRID_NAMES } from './grid-names';
 
 export const PRESET_FAMILIES = [

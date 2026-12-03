@@ -1,11 +1,7 @@
 import fc from 'fast-check';
-import {
-  GRID_KINDS,
-  HEADER_FIELDS,
-  PAGE_SIZES,
-  type SheetConfig,
-} from '../../src/core/config/schema';
-import type { HexColor } from '../../src/core/config/types';
+
+import { GRID_KINDS, HEADER_FIELDS, PAGE_SIZES, type SheetConfig } from '@/core/config/schema';
+import type { HexColor } from '@/core/config/types';
 
 const mm = (min: number, max: number) => fc.double({ min, max, noNaN: true });
 

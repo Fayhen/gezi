@@ -1,12 +1,13 @@
 import { useRef, useState } from 'preact/hooks';
-import { parseConfigJson, serializeConfig } from '../../../core/config/json';
-import { decodeConfig } from '../../../core/config/url';
-import { DEFAULT_PRESET_ID } from '../../../core/presets';
-import { useEditor, useI18n } from '../../context';
-import { FieldMessage } from '../../controls/FieldMessage';
-import { downloadBlob } from '../../download';
-import { Icon } from '../../icons/Icon';
-import type { SavedTemplate } from '../../state/storage';
+
+import { parseConfigJson, serializeConfig } from '@/core/config/json';
+import { decodeConfig } from '@/core/config/url';
+import { DEFAULT_PRESET_ID } from '@/core/presets';
+import { useEditor, useI18n } from '@/ui/context';
+import { FieldMessage } from '@/ui/controls/FieldMessage';
+import { downloadBlob } from '@/ui/download';
+import { Icon } from '@/ui/icons/Icon';
+import type { SavedTemplate } from '@/ui/state/storage';
 
 const SETTINGS_FILE = 'gezi-settings.json';
 

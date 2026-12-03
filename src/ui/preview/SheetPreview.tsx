@@ -1,5 +1,5 @@
-import type { Page } from '../../core/scene/types';
-import { renderSvg, type SvgStyles } from '../../render/svg';
+import type { Page } from '@/core/scene/types';
+import { renderSvg, type SvgStyles } from '@/render/svg';
 
 type SheetPreviewProps = {
   page: Page;

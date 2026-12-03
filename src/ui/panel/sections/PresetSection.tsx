@@ -1,17 +1,18 @@
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { SheetConfig } from '../../../core/config/schema';
-import { encodeConfig } from '../../../core/config/url';
-import { layout } from '../../../core/layout';
-import { PRESETS, resolvePreset } from '../../../core/presets';
-import type { Page } from '../../../core/scene/types';
-import { GRID_NAMES } from '../../../i18n/grid-names';
-import { nameWords, presetDisplayName, presetFamily } from '../../../i18n/preset-names';
-import { useEditor, useI18n } from '../../context';
-import { Icon } from '../../icons/Icon';
-import { SheetPreview } from '../../preview/SheetPreview';
-import { MOBILE_QUERY, useMediaQuery } from '../../use-media-query';
-import { featuredPresetIds } from '../featured-presets';
+
+import type { SheetConfig } from '@/core/config/schema';
+import { encodeConfig } from '@/core/config/url';
+import { layout } from '@/core/layout';
+import { PRESETS, resolvePreset } from '@/core/presets';
+import type { Page } from '@/core/scene/types';
+import { GRID_NAMES } from '@/i18n/grid-names';
+import { nameWords, presetDisplayName, presetFamily } from '@/i18n/preset-names';
+import { useEditor, useI18n } from '@/ui/context';
+import { Icon } from '@/ui/icons/Icon';
+import { featuredPresetIds } from '@/ui/panel/featured-presets';
+import { SheetPreview } from '@/ui/preview/SheetPreview';
+import { MOBILE_QUERY, useMediaQuery } from '@/ui/use-media-query';
 
 type Thumbnail = {
   id: string;

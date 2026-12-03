@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
-import { BRAND_HANZI, BRAND_NAME } from '../i18n/brand';
-import { assetPath } from '../i18n/routes';
-import { THEME_COLORS } from '../styles/theme-colors';
+
+import { BRAND_HANZI, BRAND_NAME } from '@/i18n/brand';
+import { assetPath } from '@/i18n/routes';
+import { THEME_COLORS } from '@/styles/theme-colors';
 
 export const GET: APIRoute = () =>
   new Response(

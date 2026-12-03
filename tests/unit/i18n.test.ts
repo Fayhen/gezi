@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import {
   format,
   formatNumber,
@@ -7,8 +8,8 @@ import {
   messagesFor,
   parseDecimal,
   plural,
-} from '../../src/i18n';
-import { siteMessagesFor } from '../../src/i18n/site';
+} from '@/i18n';
+import { siteMessagesFor } from '@/i18n/site';
 
 type Tree = { [key: string]: string | Tree };
 

@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
+
 import { openEditor } from './editor';
 
 const COLOR_SCHEMES = ['light', 'dark'] as const;

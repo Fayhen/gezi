@@ -1,5 +1,6 @@
-import type { SheetConfig } from '../config/schema';
-import type { LineItem, Mm } from '../scene/types';
+import type { SheetConfig } from '@/core/config/schema';
+import type { LineItem, Mm } from '@/core/scene/types';
+
 import type { GridGeometry } from './grid';
 import { guideLine, line } from './line';
 

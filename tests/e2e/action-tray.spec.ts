@@ -1,5 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
-import { LOCALES } from '../../src/i18n';
+
+import { LOCALES } from '@/i18n';
+
 import { openEditor } from './editor';
 
 const TRAY_PADDING_RIGHT = 10;

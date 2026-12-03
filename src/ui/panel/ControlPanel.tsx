@@ -1,8 +1,9 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { useI18n } from '../context';
-import { Icon } from '../icons/Icon';
-import { MOBILE_QUERY, useMediaQuery } from '../use-media-query';
+
+import { useI18n } from '@/ui/context';
+import { Icon } from '@/ui/icons/Icon';
+import { MOBILE_QUERY, useMediaQuery } from '@/ui/use-media-query';
 
 export type PanelSection = {
   id: string;

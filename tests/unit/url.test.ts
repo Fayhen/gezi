@@ -1,7 +1,9 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { decodeConfig, encodeConfig } from '../../src/core/config/url';
-import { PRESETS, resolvePreset } from '../../src/core/presets';
+
+import { decodeConfig, encodeConfig } from '@/core/config/url';
+import { PRESETS, resolvePreset } from '@/core/presets';
+
 import { sheetConfigArbitrary } from '../support/arbitraries';
 
 const presetIds = PRESETS.map((preset) => preset.id);

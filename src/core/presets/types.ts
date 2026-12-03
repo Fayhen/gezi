@@ -1,4 +1,4 @@
-import type { SheetConfig } from '../config/schema';
+import type { SheetConfig } from '@/core/config/schema';
 
 type DeepPartial<T> = T extends readonly unknown[]
   ? T

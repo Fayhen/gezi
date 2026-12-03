@@ -3,14 +3,16 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
+
 import sharp from 'sharp';
-import { layout } from '../src/core/layout';
-import { PRESETS } from '../src/core/presets';
-import { fileFontSource } from '../src/render/fonts-node';
-import { generatePdf } from '../src/render/generate';
-import { allReadyPdfs, ogImagePath, readyConfig } from '../src/render/ready-pdfs';
-import { renderSvg } from '../src/render/svg';
-import { THEME_COLORS } from '../src/styles/theme-colors';
+
+import { layout } from '@/core/layout';
+import { PRESETS } from '@/core/presets';
+import { fileFontSource } from '@/render/fonts-node';
+import { generatePdf } from '@/render/generate';
+import { allReadyPdfs, ogImagePath, readyConfig } from '@/render/ready-pdfs';
+import { renderSvg } from '@/render/svg';
+import { THEME_COLORS } from '@/styles/theme-colors';
 
 const root = join(import.meta.dirname, '..');
 const publicDir = join(root, 'public');

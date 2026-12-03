@@ -1,6 +1,6 @@
-import type { SheetConfig } from '../core/config/schema';
-import type { Stroke } from '../core/config/types';
-import type { StyleKey } from '../core/scene/types';
+import type { SheetConfig } from '@/core/config/schema';
+import type { Stroke } from '@/core/config/types';
+import type { StyleKey } from '@/core/scene/types';
 
 export type GuideStroke = SheetConfig['style']['guide'];
 

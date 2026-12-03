@@ -41,7 +41,7 @@ const OP_NAMES = Object.fromEntries(Object.entries(OPS).map(([name, code]) => [c
 const toMm = (pt: number) => pt * MM_PER_PT;
 
 function shapesFrom(data: ArrayLike<number>, pageHeightPt: number): Array<ReadSegment | ReadRect> {
-  const points: Array<[number, number]> = [];
+  const points: [number, number][] = [];
   const shapes: Array<ReadSegment | ReadRect> = [];
   const flushLine = () => {
     const [start, end] = points;

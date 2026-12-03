@@ -1,6 +1,7 @@
 import { type Signal, signal } from '@preact/signals';
 import { createContext } from 'preact';
 import { useContext } from 'preact/hooks';
+
 import {
   format,
   formatNumber,
@@ -9,7 +10,8 @@ import {
   type Params,
   type Plural,
   plural,
-} from '../i18n';
+} from '@/i18n';
+
 import type { EditorState } from './state/editor-state';
 import type { EditorStorage, PreviewPrefs } from './state/storage';
 

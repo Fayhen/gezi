@@ -1,10 +1,12 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { validateConfig } from '../../src/core/config/validate';
-import { layout } from '../../src/core/layout';
-import { COUNTER_SIZE } from '../../src/core/layout/counter';
-import { computeGrid } from '../../src/core/layout/grid';
-import type { Item } from '../../src/core/scene/types';
+
+import { validateConfig } from '@/core/config/validate';
+import { layout } from '@/core/layout';
+import { COUNTER_SIZE } from '@/core/layout/counter';
+import { computeGrid } from '@/core/layout/grid';
+import type { Item } from '@/core/scene/types';
+
 import { sheetConfigArbitrary } from '../support/arbitraries';
 
 const ROUNDING = 0.0005;
@@ -13,7 +15,7 @@ const PROPERTY_TIMEOUT_MS = 30_000;
 
 type Bounds = { left: number; top: number; right: number; bottom: number };
 
-function points(item: Item): Array<[number, number]> {
+function points(item: Item): [number, number][] {
   if (item.t === 'line') {
     return [
       [item.x1, item.y1],
@@ -98,7 +100,7 @@ describe('layout properties', { timeout: PROPERTY_TIMEOUT_MS }, () => {
         const block = [
           [grid.block.x, grid.block.y],
           [grid.block.x + grid.block.w, grid.block.y + grid.block.h],
-        ] as Array<[number, number]>;
+        ] as [number, number][];
         if (grid.rows > 0) {
           for (const corner of block) expect(inside(corner, area)).toBe(true);
         }

@@ -1,6 +1,7 @@
-import type { SheetConfig } from '../core/config/schema';
-import type { Warning } from '../core/scene/types';
-import type { Plural } from '../i18n';
+import type { SheetConfig } from '@/core/config/schema';
+import type { Warning } from '@/core/scene/types';
+import type { Plural } from '@/i18n';
+
 import type { I18n } from './context';
 
 const MARGIN_SIDES = ['top', 'right', 'bottom', 'left'] as const;

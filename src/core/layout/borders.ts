@@ -1,5 +1,6 @@
-import { roundMm } from '../scene/round';
-import type { LineItem, Mm, RectItem } from '../scene/types';
+import { roundMm } from '@/core/scene/round';
+import type { LineItem, Mm, RectItem } from '@/core/scene/types';
+
 import type { GridGeometry } from './grid';
 import { line } from './line';
 

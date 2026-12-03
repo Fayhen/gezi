@@ -1,4 +1,5 @@
-import { Icon } from '../icons/Icon';
+import { Icon } from '@/ui/icons/Icon';
+
 import { NumberField } from './NumberField';
 
 type StepperProps = {

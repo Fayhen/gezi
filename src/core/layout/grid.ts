@@ -1,5 +1,6 @@
-import type { SheetConfig } from '../config/schema';
-import type { Mm, Warning } from '../scene/types';
+import type { SheetConfig } from '@/core/config/schema';
+import type { Mm, Warning } from '@/core/scene/types';
+
 import { pageSize } from './page-size';
 
 export const HEADER_HEIGHT: Mm = 12;

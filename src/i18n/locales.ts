@@ -16,7 +16,7 @@ export function localeFromPath(path: string): Locale | undefined {
   return LOCALES.find((locale) => LOCALE_PATHS[locale] === path);
 }
 
-const PREFIX_RULES: Array<[prefix: string, locale: Locale]> = [
+const PREFIX_RULES: [prefix: string, locale: Locale][] = [
   ['pt', 'pt-BR'],
   ['zh', 'zh-Hans'],
   ['en', 'en'],

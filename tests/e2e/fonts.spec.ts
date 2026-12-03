@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+
 import { openEditor } from './editor';
 
 test('interface fonts come from the site, never from Google Fonts', async ({ page }) => {

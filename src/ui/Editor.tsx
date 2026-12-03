@@ -1,6 +1,8 @@
 import { effect } from '@preact/signals';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { Locale, Messages } from '../i18n';
+
+import type { Locale, Messages } from '@/i18n';
+
 import { ActionTray } from './actions/ActionTray';
 import {
   createI18n,

@@ -1,5 +1,7 @@
 import type { z } from 'zod/mini';
-import type { Warning } from '../scene/types';
+
+import type { Warning } from '@/core/scene/types';
+
 import { type SheetConfig, sheetConfigSchema } from './schema';
 
 export type FieldIssueCode = 'too-small' | 'too-big' | 'invalid';

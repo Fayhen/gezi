@@ -1,10 +1,12 @@
 import { decodePDFRawStream, PDFDict, PDFDocument, PDFName, PDFRawStream } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
-import type { SheetConfig } from '../../src/core/config/schema';
-import { applyOverrides, resolvePreset } from '../../src/core/presets';
-import type { Item, LineItem, RectItem, StyleKey, TextItem } from '../../src/core/scene/types';
-import { openFont } from '../../src/render/font-file';
-import { lineCapFor } from '../../src/render/stroke';
+
+import type { SheetConfig } from '@/core/config/schema';
+import { applyOverrides, resolvePreset } from '@/core/presets';
+import type { Item, LineItem, RectItem, StyleKey, TextItem } from '@/core/scene/types';
+import { openFont } from '@/render/font-file';
+import { lineCapFor } from '@/render/stroke';
+
 import { type ReadPath, type ReadText, readPdf } from '../support/pdf-reader';
 import { renderConfig } from '../support/render';
 

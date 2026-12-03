@@ -1,6 +1,7 @@
-import type { HeaderField, SheetConfig } from '../config/schema';
-import { roundMm } from '../scene/round';
-import type { Item, LineItem, Page, Scene } from '../scene/types';
+import type { HeaderField, SheetConfig } from '@/core/config/schema';
+import { roundMm } from '@/core/scene/round';
+import type { Item, LineItem, Page, Scene } from '@/core/scene/types';
+
 import { gridBorders } from './borders';
 import { rowCounters } from './counter';
 import { computeGrid, type GridGeometry } from './grid';

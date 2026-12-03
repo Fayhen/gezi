@@ -1,23 +1,18 @@
 ---
-import Breadcrumb from '../../../components/Breadcrumb.astro';
-import DownloadActions from '../../../components/DownloadActions.astro';
-import FaqList from '../../../components/FaqList.astro';
-import JsonLd from '../../../components/JsonLd.astro';
-import TemplateCard from '../../../components/TemplateCard.astro';
-import { PRESETS, type Preset } from '../../../core/presets';
-import { format, formatNumber, LOCALE_PATHS, LOCALES, type Locale } from '../../../i18n';
-import { localePath } from '../../../i18n/routes';
-import { siteMessagesFor } from '../../../i18n/site';
-import SitePage from '../../../layouts/SitePage.astro';
-import { breadcrumbList, faqPage } from '../../../site/structured-data';
-import {
-  relatedTemplates,
-  sheetFacts,
-  summaryText,
-  templateView,
-} from '../../../site/template-view';
-import { Icon } from '../../../ui/icons/Icon';
-import { SheetPreview } from '../../../ui/preview/SheetPreview';
+import Breadcrumb from '@/components/Breadcrumb.astro';
+import DownloadActions from '@/components/DownloadActions.astro';
+import FaqList from '@/components/FaqList.astro';
+import JsonLd from '@/components/JsonLd.astro';
+import TemplateCard from '@/components/TemplateCard.astro';
+import { PRESETS, type Preset } from '@/core/presets';
+import { format, formatNumber, LOCALE_PATHS, LOCALES, type Locale } from '@/i18n';
+import { localePath } from '@/i18n/routes';
+import { siteMessagesFor } from '@/i18n/site';
+import SitePage from '@/layouts/SitePage.astro';
+import { breadcrumbList, faqPage } from '@/site/structured-data';
+import { relatedTemplates, sheetFacts, summaryText, templateView } from '@/site/template-view';
+import { Icon } from '@/ui/icons/Icon';
+import { SheetPreview } from '@/ui/preview/SheetPreview';
 
 export function getStaticPaths() {
   return LOCALES.flatMap((locale) =>

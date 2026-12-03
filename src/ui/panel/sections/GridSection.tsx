@@ -1,12 +1,13 @@
 import { useState } from 'preact/hooks';
-import { GRID_KINDS, type GridKind } from '../../../core/config/schema';
-import { GRID_NAMES } from '../../../i18n/grid-names';
-import { useEditor, useI18n } from '../../context';
-import { NumberField } from '../../controls/NumberField';
-import { Segmented } from '../../controls/Segmented';
-import { Switch } from '../../controls/Switch';
-import { GridIcon } from '../../icons/Icon';
-import { warningsFor } from '../../warning-text';
+
+import { GRID_KINDS, type GridKind } from '@/core/config/schema';
+import { GRID_NAMES } from '@/i18n/grid-names';
+import { useEditor, useI18n } from '@/ui/context';
+import { NumberField } from '@/ui/controls/NumberField';
+import { Segmented } from '@/ui/controls/Segmented';
+import { Switch } from '@/ui/controls/Switch';
+import { GridIcon } from '@/ui/icons/Icon';
+import { warningsFor } from '@/ui/warning-text';
 
 export const CELL_MIN = 6;
 export const CELL_MAX = 30;

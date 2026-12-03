@@ -1,16 +1,17 @@
 import { useState } from 'preact/hooks';
-import type { SheetConfig } from '../../../core/config/schema';
+
+import type { SheetConfig } from '@/core/config/schema';
 import {
   colorsFor,
   LINE_STYLE_IDS,
   LINE_STYLES,
   type LineStyleId,
   matchingStyle,
-} from '../../../core/config/styles';
-import type { HexColor } from '../../../core/config/types';
-import { useEditor, useI18n } from '../../context';
-import { NumberField } from '../../controls/NumberField';
-import { Segmented } from '../../controls/Segmented';
+} from '@/core/config/styles';
+import type { HexColor } from '@/core/config/types';
+import { useEditor, useI18n } from '@/ui/context';
+import { NumberField } from '@/ui/controls/NumberField';
+import { Segmented } from '@/ui/controls/Segmented';
 
 export const STROKE_MIN = 0.05;
 export const STROKE_MAX = 1;

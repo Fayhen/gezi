@@ -25,7 +25,48 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "complexity": {
+        "noExcessiveNestedCallbacks": "error"
+      },
+      "style": {
+        "noNegationElse": "error",
+        "noNonNullAssertion": "error",
+        "noParameterAssign": "error",
+        "noUselessElse": "error",
+        "useCollapsedElseIf": "error",
+        "useCollapsedIf": "error",
+        "useConsistentArrayType": "error",
+        "useConsistentTypeDefinitions": {
+          "level": "error",
+          "options": {
+            "style": "type"
+          }
+        },
+        "useExportType": "error",
+        "useImportType": "error",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "patterns": [
+              {
+                "group": ["../**"],
+                "message": "Import from another folder of src through the @/ alias."
+              }
+            ]
+          }
+        }
+      },
+      "suspicious": {
+        "noImportCycles": "error"
+      },
+      "nursery": {
+        "noFloatingPromises": "error",
+        "noNestedSwitch": "error",
+        "useEarlyContinue": "error",
+        "useExhaustiveSwitchCases": "error",
+        "useSimplifiedBooleanReturn": "error"
+      }
     }
   },
   "javascript": {
@@ -37,11 +78,92 @@
     "enabled": true,
     "actions": {
       "source": {
-        "organizeImports": "on"
+        "organizeImports": {
+          "level": "on",
+          "options": {
+            "groups": [
+              ":NODE:",
+              ":BLANK_LINE:",
+              [":PACKAGE:", ":PACKAGE_WITH_PROTOCOL:"],
+              ":BLANK_LINE:",
+              ":ALIAS:",
+              ":BLANK_LINE:",
+              ":PATH:"
+            ]
+          }
+        }
       }
     }
   },
   "overrides": [
+    {
+      "includes": ["src/core/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../**"],
+                    "message": "Import from another folder of src through the @/ alias."
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**",
+                      "@preact/**",
+                      "astro",
+                      "astro:*",
+                      "@astrojs/**",
+                      "@cantoo/**",
+                      "@/ui/**",
+                      "@/render/**",
+                      "@/pages/**",
+                      "@/components/**",
+                      "@/layouts/**"
+                    ],
+                    "message": "src/core runs unchanged in the browser, Node and tests: it must not depend on DOM, Preact, Astro or the PDF library (SPEC-01, rule 1)."
+                  }
+                ]
+              }
+            },
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "window": "src/core must not touch the DOM (SPEC-01, rule 1).",
+                  "document": "src/core must not touch the DOM (SPEC-01, rule 1).",
+                  "navigator": "src/core must not touch the DOM (SPEC-01, rule 1).",
+                  "localStorage": "src/core must not touch the DOM (SPEC-01, rule 1)."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["tests/**", "scripts/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/src/**"],
+                    "message": "Import from src through the @/ alias."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     {
       "includes": ["**/*.astro"],
       "linter": {

@@ -18,9 +18,10 @@
     "test": "pnpm fonts && vitest run",
     "test:e2e": "playwright test",
     "pdf:goldens": "pnpm fonts && tsx scripts/print-goldens.ts",
-    "lint": "biome check . && astro check",
+    "lint": "biome ci . && astro check",
     "format": "biome check --write .",
-    "check:bundle": "node scripts/check-bundle.mjs"
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.6",

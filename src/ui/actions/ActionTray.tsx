@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { GRID_NAMES } from '../../i18n/grid-names';
-import { type PdfFile, requestPdf, warmUpPdfWorker } from '../../render/pdf-client';
-import { useEditor, useI18n } from '../context';
-import { downloadBlob } from '../download';
-import { Icon } from '../icons/Icon';
-import { splitTemplate, summaryParts } from '../sheet-text';
-import { delayedFlag } from '../state/pdf-progress';
+
+import { GRID_NAMES } from '@/i18n/grid-names';
+import { type PdfFile, requestPdf, warmUpPdfWorker } from '@/render/pdf-client';
+import { useEditor, useI18n } from '@/ui/context';
+import { downloadBlob } from '@/ui/download';
+import { Icon } from '@/ui/icons/Icon';
+import { splitTemplate, summaryParts } from '@/ui/sheet-text';
+import { delayedFlag } from '@/ui/state/pdf-progress';
 
 const COPIED_MS = 2000;
 const PERCENT = 100;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Page } from '../../src/core/scene/types';
-import { renderSvg } from '../../src/render/svg';
+
+import type { Page } from '@/core/scene/types';
+import { renderSvg } from '@/render/svg';
 
 const styles = {
   outline: { color: '#D23F31', width: 0.45 },

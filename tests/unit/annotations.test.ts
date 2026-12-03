@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG } from '../../src/core/config/defaults';
-import { layout } from '../../src/core/layout';
-import { applyOverrides, type PresetOverrides, resolvePreset } from '../../src/core/presets';
-import type { Item, LineItem, TextItem } from '../../src/core/scene/types';
+
+import { DEFAULT_CONFIG } from '@/core/config/defaults';
+import { layout } from '@/core/layout';
+import { applyOverrides, type PresetOverrides, resolvePreset } from '@/core/presets';
+import type { Item, LineItem, TextItem } from '@/core/scene/types';
 
 const build = (overrides: PresetOverrides, base = DEFAULT_CONFIG) =>
   layout(applyOverrides(base, overrides));

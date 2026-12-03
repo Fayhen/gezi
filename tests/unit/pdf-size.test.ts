@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { applyOverrides, resolvePreset } from '../../src/core/presets';
+
+import { applyOverrides, resolvePreset } from '@/core/presets';
+
 import { renderConfig } from '../support/render';
 
 const ONE_PAGE_LIMIT = 80 * 1024;

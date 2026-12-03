@@ -1,7 +1,9 @@
 import { performance } from 'node:perf_hooks';
+
 import { describe, expect, it } from 'vitest';
-import { layout } from '../../src/core/layout';
-import { resolvePreset } from '../../src/core/presets';
+
+import { layout } from '@/core/layout';
+import { resolvePreset } from '@/core/presets';
 
 const BUDGET_MS = 5;
 const WARMUP_RUNS = 10;

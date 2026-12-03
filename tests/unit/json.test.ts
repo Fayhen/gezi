@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { parseConfigJson, serializeConfig } from '../../src/core/config/json';
-import { resolvePreset } from '../../src/core/presets';
+
+import { parseConfigJson, serializeConfig } from '@/core/config/json';
+import { resolvePreset } from '@/core/presets';
 
 describe('JSON import and export', () => {
   it('round-trips a config', () => {

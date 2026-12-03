@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { layout } from '../../src/core/layout';
-import { resolvePreset } from '../../src/core/presets';
-import type { LineItem, RectItem, TextItem } from '../../src/core/scene/types';
+
+import { layout } from '@/core/layout';
+import { resolvePreset } from '@/core/presets';
+import type { LineItem, RectItem, TextItem } from '@/core/scene/types';
 
 const TOLERANCE_DIGITS = 2;
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { layout } from '../../src/core/layout';
-import { PRESETS, resolvePreset } from '../../src/core/presets';
+
+import { layout } from '@/core/layout';
+import { PRESETS, resolvePreset } from '@/core/presets';
 
 // Os goldens nº 1 e nº 2 têm testes próprios, com as medidas do SPEC-08.
 const WITH_OWN_GOLDEN = new Set(['composition-420-tian', 'tian-16']);

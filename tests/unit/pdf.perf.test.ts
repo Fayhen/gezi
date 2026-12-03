@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { resolvePreset } from '../../src/core/presets';
+
+import { resolvePreset } from '@/core/presets';
+
 import { renderConfig } from '../support/render';
 
 const BUDGET_MS = 1000;

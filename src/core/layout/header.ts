@@ -1,5 +1,6 @@
-import type { HeaderField, SheetConfig } from '../config/schema';
-import type { LineItem, Mm, TextItem } from '../scene/types';
+import type { HeaderField, SheetConfig } from '@/core/config/schema';
+import type { LineItem, Mm, TextItem } from '@/core/scene/types';
+
 import type { Box } from './grid';
 import { line } from './line';
 import { estimateTextWidth, uiText } from './text';

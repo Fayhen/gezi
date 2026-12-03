@@ -1,5 +1,6 @@
-import type { SheetConfig } from '../config/schema';
-import type { LineItem, Mm, TextItem, Warning } from '../scene/types';
+import type { SheetConfig } from '@/core/config/schema';
+import type { LineItem, Mm, TextItem, Warning } from '@/core/scene/types';
+
 import type { GridGeometry } from './grid';
 import { line } from './line';
 import { estimateTextWidth, uiText } from './text';

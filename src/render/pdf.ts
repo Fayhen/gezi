@@ -24,15 +24,9 @@ import {
   showText,
   stroke,
 } from '@cantoo/pdf-lib';
-import type {
-  Item,
-  LineItem,
-  Page,
-  RectItem,
-  Scene,
-  StyleKey,
-  TextItem,
-} from '../core/scene/types';
+
+import type { Item, LineItem, Page, RectItem, Scene, StyleKey, TextItem } from '@/core/scene/types';
+
 import { openFont } from './font-file';
 import type { EmbeddableFont } from './fonts';
 import { lineCapFor, type RenderStyles } from './stroke';

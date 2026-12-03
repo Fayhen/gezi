@@ -1,4 +1,4 @@
-import type { PreviewUnit } from '../state/storage';
+import type { PreviewUnit } from '@/ui/state/storage';
 
 const MM_PER_INCH = 25.4;
 const RULER_PX = 20;

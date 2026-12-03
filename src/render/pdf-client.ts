@@ -1,5 +1,6 @@
-import type { SheetConfig } from '../core/config/schema';
-import type { LayoutOptions } from '../core/layout';
+import type { SheetConfig } from '@/core/config/schema';
+import type { LayoutOptions } from '@/core/layout';
+
 import type { PdfWarning } from './pdf';
 import type { PdfRequest, PdfResponse } from './pdf-protocol';
 

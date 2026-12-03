@@ -1,6 +1,7 @@
-import type { SheetConfig } from '../core/config/schema';
-import { type LayoutOptions, layout } from '../core/layout';
-import type { Scene } from '../core/scene/types';
+import type { SheetConfig } from '@/core/config/schema';
+import { type LayoutOptions, layout } from '@/core/layout';
+import type { Scene } from '@/core/scene/types';
+
 import { embeddable, type FontSource, fontFilesFor } from './fonts';
 import { type PdfWarning, renderPdf } from './pdf';
 import { pdfFileName, pdfTitle } from './pdf-meta';

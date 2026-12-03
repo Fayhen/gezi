@@ -1,5 +1,6 @@
-import { encodeConfig } from '../core/config/url';
-import { resolvePreset } from '../core/presets';
+import { encodeConfig } from '@/core/config/url';
+import { resolvePreset } from '@/core/presets';
+
 import type { Locale } from './locales';
 import { localePath } from './routes';
 

@@ -1,5 +1,6 @@
-import { CHINESE_HEADER_LABELS } from '../core/layout/header';
-import { PRESETS } from '../core/presets';
+import { CHINESE_HEADER_LABELS } from '@/core/layout/header';
+import { PRESETS } from '@/core/presets';
+
 import { BRAND_HANZI } from './brand';
 import { GRID_NAMES } from './grid-names';
 

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { delayedFlag } from '../../src/ui/state/pdf-progress';
+
+import { delayedFlag } from '@/ui/state/pdf-progress';
 
 describe('progress shown only after 300 ms', () => {
   beforeEach(() => vi.useFakeTimers());

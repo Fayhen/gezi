@@ -1,4 +1,5 @@
-import { isLocale, LOCALE_STORAGE_KEY } from '../i18n/locales';
+import { isLocale, LOCALE_STORAGE_KEY } from '@/i18n/locales';
+
 import { effectiveTheme, THEME_STORAGE_KEY } from './theme';
 
 function remember(key: string, value: string): void {

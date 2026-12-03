@@ -1,5 +1,6 @@
-import type { GridKind, SheetConfig } from '../config/schema';
-import type { LineItem, Mm } from '../scene/types';
+import type { GridKind, SheetConfig } from '@/core/config/schema';
+import type { LineItem, Mm } from '@/core/scene/types';
+
 import { guideLine } from './line';
 
 type GuideStyle = SheetConfig['style']['guide'];

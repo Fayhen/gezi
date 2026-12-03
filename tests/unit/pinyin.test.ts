@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG } from '../../src/core/config/defaults';
-import { layout } from '../../src/core/layout';
-import { applyOverrides, type PresetOverrides } from '../../src/core/presets';
-import type { LineItem } from '../../src/core/scene/types';
+
+import { DEFAULT_CONFIG } from '@/core/config/defaults';
+import { layout } from '@/core/layout';
+import { applyOverrides, type PresetOverrides } from '@/core/presets';
+import type { LineItem } from '@/core/scene/types';
 
 function lines(overrides: PresetOverrides): LineItem[] {
   const [page] = layout(applyOverrides(DEFAULT_CONFIG, overrides)).pages;

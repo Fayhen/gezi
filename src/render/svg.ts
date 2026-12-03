@@ -1,5 +1,6 @@
-import type { Stroke } from '../core/config/types';
-import type { Item, LineItem, Page, RectItem, StyleKey, TextItem } from '../core/scene/types';
+import type { Stroke } from '@/core/config/types';
+import type { Item, LineItem, Page, RectItem, StyleKey, TextItem } from '@/core/scene/types';
+
 import { type LineCap, lineCapFor, type RenderStyles, UI_FONT_FAMILY } from './stroke';
 
 export type SvgStyles = RenderStyles;

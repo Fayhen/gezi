@@ -1,7 +1,7 @@
-import { GRID_NAMES } from '../../../i18n/grid-names';
-import { useEditor, useI18n } from '../../context';
-import { NumberField } from '../../controls/NumberField';
-import { Switch } from '../../controls/Switch';
+import { GRID_NAMES } from '@/i18n/grid-names';
+import { useEditor, useI18n } from '@/ui/context';
+import { NumberField } from '@/ui/controls/NumberField';
+import { Switch } from '@/ui/controls/Switch';
 
 export const PINYIN_MIN = 3;
 export const PINYIN_MAX = 15;

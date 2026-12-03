@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { findPresetBySlug, PRESETS } from '../../src/core/presets';
-import { LOCALES } from '../../src/i18n';
-import { siteMessagesFor } from '../../src/i18n/site';
-import { allReadyPdfs } from '../../src/render/ready-pdfs';
-import { breadcrumbList, faqPage, webApplication } from '../../src/site/structured-data';
+
+import { findPresetBySlug, PRESETS } from '@/core/presets';
+import { LOCALES } from '@/i18n';
+import { siteMessagesFor } from '@/i18n/site';
+import { allReadyPdfs } from '@/render/ready-pdfs';
+import { breadcrumbList, faqPage, webApplication } from '@/site/structured-data';
 import {
   allTemplateViews,
   blockMargins,
   relatedTemplates,
   sheetFacts,
   templateView,
-} from '../../src/site/template-view';
+} from '@/site/template-view';
 
 const tian16 = findPresetBySlug('tian-zi-ge-16mm');
 
