@@ -1,8 +1,10 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { parseDecimal } from '../../i18n';
-import { useEditor, useI18n } from '../context';
-import { readPath } from '../paths';
+
+import { parseDecimal } from '@/i18n';
+import { useEditor, useI18n } from '@/ui/context';
+import { readPath } from '@/ui/paths';
+
 import { describedBy, FieldMessage } from './FieldMessage';
 
 export type NumberUnit = 'mm' | 'percent';

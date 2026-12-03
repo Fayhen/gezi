@@ -5,7 +5,7 @@ export type Choice<T extends string> = { value: T; label: ComponentChildren };
 type CheckboxListProps<T extends string> = {
   name: string;
   legend: string;
-  options: ReadonlyArray<Choice<T>>;
+  options: readonly Choice<T>[];
   values: readonly T[];
   onChange: (values: T[]) => void;
 };
@@ -48,7 +48,7 @@ type RadioListProps<T extends string> = {
   name: string;
   legend: string;
   legendHidden?: boolean;
-  options: ReadonlyArray<Choice<T>>;
+  options: readonly Choice<T>[];
   value: T;
   onChange: (value: T) => void;
 };

@@ -1,7 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { useEditor, useI18n } from '../context';
-import { Icon } from '../icons/Icon';
-import { previewAlt } from '../sheet-text';
+
+import { useEditor, useI18n } from '@/ui/context';
+import { Icon } from '@/ui/icons/Icon';
+import { previewAlt } from '@/ui/sheet-text';
+
 import { PreviewRulerControls } from './PreviewRulerControls';
 import { Ruler } from './Rulers';
 import { SheetPreview } from './SheetPreview';

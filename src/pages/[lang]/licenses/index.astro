@@ -1,8 +1,8 @@
 ---
-import { LOCALE_PATHS, LOCALES, type Locale } from '../../../i18n';
-import { CC0_URL, LICENSE_URL, OFL_URL } from '../../../i18n/brand';
-import { siteMessagesFor } from '../../../i18n/site';
-import SitePage from '../../../layouts/SitePage.astro';
+import { LOCALE_PATHS, LOCALES, type Locale } from '@/i18n';
+import { CC0_URL, LICENSE_URL, OFL_URL } from '@/i18n/brand';
+import { siteMessagesFor } from '@/i18n/site';
+import SitePage from '@/layouts/SitePage.astro';
 
 export function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { lang: LOCALE_PATHS[locale] }, props: { locale } }));

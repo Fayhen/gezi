@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { symmetricDash } from '../../src/core/layout/dash';
+
+import { symmetricDash } from '@/core/layout/dash';
 
 describe('symmetricDash', () => {
   it.each([

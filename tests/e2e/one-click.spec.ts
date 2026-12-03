@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { layout } from '../../src/core/layout';
-import { resolvePreset } from '../../src/core/presets';
+
+import { layout } from '@/core/layout';
+import { resolvePreset } from '@/core/presets';
+
 import { LOCALE_CASES, openEditor, pdfOf } from './editor';
 
 for (const { locale, m } of LOCALE_CASES) {

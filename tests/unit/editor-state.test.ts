@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { encodeConfig } from '../../src/core/config/url';
-import { resolvePreset } from '../../src/core/presets';
-import { createEditorState, openInitialSheet } from '../../src/ui/state/editor-state';
-import { editorStorage, type KeyValueStore } from '../../src/ui/state/storage';
+
+import { encodeConfig } from '@/core/config/url';
+import { resolvePreset } from '@/core/presets';
+import { createEditorState, openInitialSheet } from '@/ui/state/editor-state';
+import { editorStorage, type KeyValueStore } from '@/ui/state/storage';
 
 describe('editor state', () => {
   it('starts on the reference sheet', () => {

@@ -1,13 +1,13 @@
 ---
-import AppHeader from '../../components/AppHeader.astro';
-import JsonLd from '../../components/JsonLd.astro';
-import { LOCALE_PATHS, LOCALES, type Locale, messagesFor } from '../../i18n';
-import { localePath } from '../../i18n/routes';
-import { siteMessagesFor } from '../../i18n/site';
-import Base from '../../layouts/Base.astro';
-import { webApplication } from '../../site/structured-data';
-import '../../styles/editor.css';
-import Editor from '../../ui/Editor';
+import AppHeader from '@/components/AppHeader.astro';
+import JsonLd from '@/components/JsonLd.astro';
+import { LOCALE_PATHS, LOCALES, type Locale, messagesFor } from '@/i18n';
+import { localePath } from '@/i18n/routes';
+import { siteMessagesFor } from '@/i18n/site';
+import Base from '@/layouts/Base.astro';
+import { webApplication } from '@/site/structured-data';
+import '@/styles/editor.css';
+import Editor from '@/ui/Editor';
 
 export function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { lang: LOCALE_PATHS[locale] }, props: { locale } }));
@@ -37,7 +37,7 @@ const application = webApplication({
 </Base>
 
 <script>
-  import { registerServiceWorker } from '../../ui/service-worker';
+  import { registerServiceWorker } from '@/ui/service-worker';
 
   registerServiceWorker();
 </script>

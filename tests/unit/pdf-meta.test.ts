@@ -1,9 +1,11 @@
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG } from '../../src/core/config/defaults';
-import { layout } from '../../src/core/layout';
-import { applyOverrides, resolvePreset } from '../../src/core/presets';
-import { pdfFileName, pdfTitle } from '../../src/render/pdf-meta';
+
+import { DEFAULT_CONFIG } from '@/core/config/defaults';
+import { layout } from '@/core/layout';
+import { applyOverrides, resolvePreset } from '@/core/presets';
+import { pdfFileName, pdfTitle } from '@/render/pdf-meta';
+
 import { renderConfig } from '../support/render';
 
 describe('PDF metadata', () => {

@@ -1,25 +1,25 @@
-import type { SheetConfig } from '../core/config/schema';
-import { LINE_STYLE_IDS, LINE_STYLES, type LineStyleId } from '../core/config/styles';
-import { layout } from '../core/layout';
-import { PRESETS, type Preset } from '../core/presets';
-import type { Page, Summary } from '../core/scene/types';
-import { format, formatNumber, type Locale, messagesFor, plural } from '../i18n';
-import { editorHrefFor } from '../i18n/editor-links';
+import type { SheetConfig } from '@/core/config/schema';
+import { LINE_STYLE_IDS, LINE_STYLES, type LineStyleId } from '@/core/config/styles';
+import { layout } from '@/core/layout';
+import { PRESETS, type Preset } from '@/core/presets';
+import type { Page, Summary } from '@/core/scene/types';
+import { format, formatNumber, type Locale, messagesFor, plural } from '@/i18n';
+import { editorHrefFor } from '@/i18n/editor-links';
 import {
   type PresetDisplayName,
   type PresetFamily,
   presetDisplayName,
   presetFamily,
-} from '../i18n/preset-names';
-import { assetPath, localePath } from '../i18n/routes';
-import { siteMessagesFor } from '../i18n/site';
+} from '@/i18n/preset-names';
+import { assetPath, localePath } from '@/i18n/routes';
+import { siteMessagesFor } from '@/i18n/site';
 import {
   ogImagePath,
   READY_PAPERS,
   type ReadyPaper,
   readyConfig,
   readyPdf,
-} from '../render/ready-pdfs';
+} from '@/render/ready-pdfs';
 
 export type ContentKind = PresetFamily | 'pinyinLines';
 

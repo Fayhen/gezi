@@ -1,4 +1,4 @@
-import type { Mm } from '../scene/types';
+import type { Mm } from '@/core/scene/types';
 
 export type HexColor = `#${string}`;
 

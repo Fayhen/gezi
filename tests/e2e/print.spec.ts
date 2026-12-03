@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { messagesFor } from '../../src/i18n';
+
+import { messagesFor } from '@/i18n';
+
 import { openEditor, pdfOf } from './editor';
 
 const m = messagesFor('en');

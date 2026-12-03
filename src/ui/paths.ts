@@ -1,5 +1,5 @@
-import type { SheetConfig } from '../core/config/schema';
-import type { PresetOverrides } from '../core/presets';
+import type { SheetConfig } from '@/core/config/schema';
+import type { PresetOverrides } from '@/core/presets';
 
 export function readPath(config: SheetConfig, path: string): unknown {
   return path

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PRESET_ID } from '../../src/core/presets';
-import { featuredPresetIds } from '../../src/ui/panel/featured-presets';
+
+import { DEFAULT_PRESET_ID } from '@/core/presets';
+import { featuredPresetIds } from '@/ui/panel/featured-presets';
 
 const DESIGN_TRIO = [DEFAULT_PRESET_ID, 'tian-16', 'mi-16'];
 

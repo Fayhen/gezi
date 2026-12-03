@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG } from '../../src/core/config/defaults';
-import { applyOverrides } from '../../src/core/presets';
-import { generatePdf } from '../../src/render/generate';
+
+import { DEFAULT_CONFIG } from '@/core/config/defaults';
+import { applyOverrides } from '@/core/presets';
+import { generatePdf } from '@/render/generate';
+
 import { fontSource } from '../support/fonts';
 
 describe('PDF generation progress', () => {

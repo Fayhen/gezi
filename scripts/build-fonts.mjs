@@ -2,8 +2,10 @@ import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
 import subsetFont from 'subset-font';
-import { KAI_TEXT } from '../src/i18n/kai-text.ts';
+
+import { KAI_TEXT } from '@/i18n/kai-text.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'public', 'fonts');

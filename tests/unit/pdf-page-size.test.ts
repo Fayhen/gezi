@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG } from '../../src/core/config/defaults';
-import { PAGE_SIZES } from '../../src/core/config/schema';
-import { applyOverrides } from '../../src/core/presets';
+
+import { DEFAULT_CONFIG } from '@/core/config/defaults';
+import { PAGE_SIZES } from '@/core/config/schema';
+import { applyOverrides } from '@/core/presets';
+
 import { readPdf } from '../support/pdf-reader';
 import { renderConfig } from '../support/render';
 

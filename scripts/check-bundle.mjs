@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
+
 import { islandChunks } from './island-chunks.mjs';
 
 const ASSETS = join(import.meta.dirname, '..', 'dist', '_astro');

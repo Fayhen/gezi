@@ -1,19 +1,21 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG } from '../../src/core/config/defaults';
-import { validateConfig } from '../../src/core/config/validate';
-import { layout } from '../../src/core/layout';
+
+import { DEFAULT_CONFIG } from '@/core/config/defaults';
+import { validateConfig } from '@/core/config/validate';
+import { layout } from '@/core/layout';
 import {
   applyOverrides,
   DEFAULT_PRESET_ID,
   findPresetBySlug,
   PRESETS,
   resolvePreset,
-} from '../../src/core/presets';
-import { LOCALES, messagesFor } from '../../src/i18n';
-import { KAI_TEXT } from '../../src/i18n/kai-text';
-import { nameWords, presetDisplayName } from '../../src/i18n/preset-names';
+} from '@/core/presets';
+import { LOCALES, messagesFor } from '@/i18n';
+import { KAI_TEXT } from '@/i18n/kai-text';
+import { nameWords, presetDisplayName } from '@/i18n/preset-names';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const PRESETS_DIR = join(ROOT, 'src', 'core', 'presets');

@@ -75,7 +75,7 @@ O mesmo `src/core` roda no navegador e no build. Por isso o PDF pronto de cada p
 | Hanzi da interface | LXGW WenKai via `@fontsource/lxgw-wenkai` (OFL 1.1), cortada no build | Só os Hanzi dos arquivos de mensagens (botões 方 田 米…, nomes das grades), em `--gz-font-kai`. A fonte modelo completa do SPEC-07 continua sob demanda |
 | Fonte CJK da interface do PDF | Noto Sans SC via `@fontsource/noto-sans-sc` (OFL 1.1) | Rótulos 姓名日期班级 e títulos com Hanzi; a Source Sans 3 não tem Hanzi. Fatias servidas pelo site como sfnt (o fontkit não corta a partir de woff2), carregadas sob demanda |
 | Corte de fontes no build | `subset-font` (BSD-3-Clause, sobre `harfbuzzjs`, MIT) | Gera em `public/fonts/` os cortes base da fonte de interface (`scripts/build-fonts.mjs`) |
-| Lint e formatação | Biome | Uma ferramenta só, rápida |
+| Lint e formatação | Biome | Uma ferramenta só, rápida. Também barra imports que quebram a regra 1 abaixo e imports com `../` entre pastas de `src` (use o alias `@/`). Hook de pre-commit em `.githooks/`, ligado pelo `prepare` do `pnpm install`, sem dependência |
 | Sitemap | `@astrojs/sitemap` (MIT) | `sitemap.xml` com `hreflang` entre os três idiomas (SPEC-09) |
 | Imagens no build | `sharp` (Apache-2.0; binários da libvips sob LGPL-3.0), só em `devDependencies` | Converte o SVG do renderizador em PNG (imagens Open Graph e ícones do PWA) em `scripts/build-pdfs.ts`. Nada dele vai para o bundle nem para o site. O `@resvg/resvg-js` é MPL-2.0 e ficou de fora pela regra 5 |
 | Scripts em TypeScript | `tsx` (MIT) | Roda `scripts/*.ts` que importam `src/` sem passo de build (PDFs dos goldens; depois `build-pdfs.ts`) |

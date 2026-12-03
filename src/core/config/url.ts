@@ -1,5 +1,6 @@
-import { DEFAULT_PRESET_ID, findPreset, resolvePreset } from '../presets';
-import type { Warning } from '../scene/types';
+import { DEFAULT_PRESET_ID, findPreset, resolvePreset } from '@/core/presets';
+import type { Warning } from '@/core/scene/types';
+
 import { CURRENT_VERSION } from './migrate';
 import type { SheetConfig } from './schema';
 import { validateConfig } from './validate';

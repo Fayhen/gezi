@@ -1,4 +1,4 @@
-import { Icon } from '../icons/Icon';
+import { Icon } from '@/ui/icons/Icon';
 
 export type MessageTone = 'help' | 'warn' | 'error';
 

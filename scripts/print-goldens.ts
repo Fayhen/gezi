@@ -1,8 +1,9 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { resolvePreset } from '../src/core/presets';
-import { fileFontSource } from '../src/render/fonts-node';
-import { generatePdf } from '../src/render/generate';
+
+import { resolvePreset } from '@/core/presets';
+import { fileFontSource } from '@/render/fonts-node';
+import { generatePdf } from '@/render/generate';
 
 const root = join(import.meta.dirname, '..');
 const outDir = join(root, 'out', 'print');

@@ -1,5 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
-import { type Locale, messagesFor } from '../../src/i18n';
+
+import { type Locale, messagesFor } from '@/i18n';
+
 import { openEditor } from './editor';
 
 async function openHeaderSection(page: Page, locale: Locale) {

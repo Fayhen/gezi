@@ -1,14 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG } from '../../src/core/config/defaults';
-import { layout } from '../../src/core/layout';
-import { applyOverrides, resolvePreset } from '../../src/core/presets';
-import {
-  embeddable,
-  type FontCatalog,
-  type FontSource,
-  fontFilesFor,
-} from '../../src/render/fonts';
-import { renderPdf } from '../../src/render/pdf';
+
+import { DEFAULT_CONFIG } from '@/core/config/defaults';
+import { layout } from '@/core/layout';
+import { applyOverrides, resolvePreset } from '@/core/presets';
+import { embeddable, type FontCatalog, type FontSource, fontFilesFor } from '@/render/fonts';
+import { renderPdf } from '@/render/pdf';
+
 import { fontSource } from '../support/fonts';
 import { readPdf } from '../support/pdf-reader';
 import { renderConfig } from '../support/render';

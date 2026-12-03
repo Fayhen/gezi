@@ -4,6 +4,7 @@ Gerador estático de papel para escrita chinesa. Specs: docs/specs/gezi-specs.md
 ## Regras
 - Trabalhe um marco por vez (ver "Plano de execução"). Leia o SPEC antes de codar.
 - src/core não importa DOM, Preact, Astro nem pdf-lib.
+- Imports de outra pasta de src usam o alias `@/`. O Biome barra `../` e as violações da regra acima.
 - Unidades em mm no núcleo; conversão para pt só em src/render/pdf.ts.
 - Mudou geometria? Adicione ou atualize teste. Golden só muda com motivo no commit.
 - Dependência nova: registre no SPEC-01 com a licença.

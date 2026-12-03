@@ -1,10 +1,10 @@
 ---
-import { LOCALES, type Locale, messagesFor } from '../i18n';
-import { BRAND_HANZI, BRAND_MARK, BRAND_NAME, GITHUB_URL } from '../i18n/brand';
-import { localePath, type SitePage } from '../i18n/routes';
-import { siteMessagesFor } from '../i18n/site';
-import { Icon } from '../ui/icons/Icon';
-import '../styles/header.css';
+import { LOCALES, type Locale, messagesFor } from '@/i18n';
+import { BRAND_HANZI, BRAND_MARK, BRAND_NAME, GITHUB_URL } from '@/i18n/brand';
+import { localePath, type SitePage } from '@/i18n/routes';
+import { siteMessagesFor } from '@/i18n/site';
+import { Icon } from '@/ui/icons/Icon';
+import '@/styles/header.css';
 
 export type NavCurrent = 'editor' | SitePage;
 
@@ -126,7 +126,7 @@ const ariaCurrent = (id: NavCurrent) => (id === current ? 'page' : undefined);
 </header>
 
 <script>
-  import { setUpHeader } from '../ui/header-controls';
+  import { setUpHeader } from '@/ui/header-controls';
 
   setUpHeader();
 </script>

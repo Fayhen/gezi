@@ -1,5 +1,5 @@
-import { roundMm } from '../scene/round';
-import type { Mm } from '../scene/types';
+import { roundMm } from '@/core/scene/round';
+import type { Mm } from '@/core/scene/types';
 
 export const DEFAULT_DASH_TARGET: Mm = 1.07;
 

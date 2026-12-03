@@ -1,6 +1,6 @@
-import type { Locale } from '../i18n';
-import { BRAND_NAME } from '../i18n/brand';
-import { absoluteUrl } from '../i18n/routes';
+import type { Locale } from '@/i18n';
+import { BRAND_NAME } from '@/i18n/brand';
+import { absoluteUrl } from '@/i18n/routes';
 
 const CONTEXT = 'https://schema.org';
 

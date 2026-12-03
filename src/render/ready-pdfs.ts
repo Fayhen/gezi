@@ -1,7 +1,8 @@
-import type { SheetConfig } from '../core/config/schema';
-import { LINE_STYLE_IDS, type LineStyleId, lineStyleColors } from '../core/config/styles';
-import { layout } from '../core/layout';
-import { applyOverrides, PRESETS, type Preset, resolvePreset } from '../core/presets';
+import type { SheetConfig } from '@/core/config/schema';
+import { LINE_STYLE_IDS, type LineStyleId, lineStyleColors } from '@/core/config/styles';
+import { layout } from '@/core/layout';
+import { applyOverrides, PRESETS, type Preset, resolvePreset } from '@/core/presets';
+
 import { pdfFileName } from './pdf-meta';
 
 // PDFs prontos das páginas de modelo (SPEC-09), gerados por scripts/build-pdfs.ts.

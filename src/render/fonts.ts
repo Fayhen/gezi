@@ -1,4 +1,4 @@
-import type { Scene } from '../core/scene/types';
+import type { Scene } from '@/core/scene/types';
 
 export type CodePointRange = [first: number, last: number];
 

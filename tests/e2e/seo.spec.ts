@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { PRESETS } from '../../src/core/presets';
-import { LOCALE_PATHS, LOCALES } from '../../src/i18n';
+
+import { PRESETS } from '@/core/presets';
+import { LOCALE_PATHS, LOCALES } from '@/i18n';
 
 const SITE_PAGES = ['', 'templates/', 'how-to-print/', 'about/', 'licenses/'];
 const ORIGIN = 'https://fayhen.github.io/gezi/';

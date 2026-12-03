@@ -1,4 +1,5 @@
-import { DEFAULT_DASH_TARGET } from '../layout/dash';
+import { DEFAULT_DASH_TARGET } from '@/core/layout/dash';
+
 import type { SheetConfig } from './schema';
 import { LINE_STYLES } from './styles';
 

@@ -1,6 +1,9 @@
 import { readFile } from 'node:fs/promises';
+
 import type { Download, Page } from '@playwright/test';
-import { LOCALE_PATHS, LOCALES, type Locale, messagesFor } from '../../src/i18n';
+
+import { LOCALE_PATHS, LOCALES, type Locale, messagesFor } from '@/i18n';
+
 import { readPdf } from '../support/pdf-reader';
 
 export const LOCALE_CASES = LOCALES.map((locale) => ({

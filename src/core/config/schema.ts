@@ -1,4 +1,5 @@
 import { z } from 'zod/mini';
+
 import type { HexColor } from './types';
 
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;

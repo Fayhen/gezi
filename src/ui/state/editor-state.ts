@@ -1,15 +1,16 @@
 import { batch, computed, type ReadonlySignal, type Signal, signal } from '@preact/signals';
-import type { SheetConfig } from '../../core/config/schema';
-import { type DecodedUrl, decodeConfig, encodeConfig } from '../../core/config/url';
-import { type FieldIssue, type ValidationResult, validateConfig } from '../../core/config/validate';
-import { type LayoutOptions, layout } from '../../core/layout';
+
+import type { SheetConfig } from '@/core/config/schema';
+import { type DecodedUrl, decodeConfig, encodeConfig } from '@/core/config/url';
+import { type FieldIssue, type ValidationResult, validateConfig } from '@/core/config/validate';
+import { type LayoutOptions, layout } from '@/core/layout';
 import {
   applyOverrides,
   DEFAULT_PRESET_ID,
   type PresetOverrides,
   resolvePreset,
-} from '../../core/presets';
-import type { Scene, Warning } from '../../core/scene/types';
+} from '@/core/presets';
+import type { Scene, Warning } from '@/core/scene/types';
 
 export type CounterMode = 'every-100' | 'every-row';
 

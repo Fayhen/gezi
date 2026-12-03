@@ -1,6 +1,6 @@
 ---
-import { BRAND_HANZI, BRAND_NAME } from '../i18n/brand';
-import { absoluteUrl, localePath } from '../i18n/routes';
+import { BRAND_HANZI, BRAND_NAME } from '@/i18n/brand';
+import { absoluteUrl, localePath } from '@/i18n/routes';
 
 const englishHome = localePath('en');
 ---
@@ -14,7 +14,7 @@ const englishHome = localePath('en');
     <link rel="canonical" href={absoluteUrl(englishHome)} />
     <title>{`${BRAND_NAME} ${BRAND_HANZI}`}</title>
     <script>
-      import { redirectToLocale } from '../ui/root-redirect';
+      import { redirectToLocale } from '@/ui/root-redirect';
 
       redirectToLocale();
     </script>

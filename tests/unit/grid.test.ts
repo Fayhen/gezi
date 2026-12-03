@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG } from '../../src/core/config/defaults';
-import type { SheetConfig } from '../../src/core/config/schema';
-import { computeGrid } from '../../src/core/layout/grid';
-import { applyOverrides, type PresetOverrides, resolvePreset } from '../../src/core/presets';
+
+import { DEFAULT_CONFIG } from '@/core/config/defaults';
+import type { SheetConfig } from '@/core/config/schema';
+import { computeGrid } from '@/core/layout/grid';
+import { applyOverrides, type PresetOverrides, resolvePreset } from '@/core/presets';
 
 const config = (overrides: PresetOverrides): SheetConfig =>
   applyOverrides(DEFAULT_CONFIG, overrides);

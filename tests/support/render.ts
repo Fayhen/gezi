@@ -1,5 +1,6 @@
-import type { SheetConfig } from '../../src/core/config/schema';
-import { generatePdf } from '../../src/render/generate';
+import type { SheetConfig } from '@/core/config/schema';
+import { generatePdf } from '@/render/generate';
+
 import { fontSource } from './fonts';
 
 export function renderConfig(config: SheetConfig) {

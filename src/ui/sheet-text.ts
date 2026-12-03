@@ -1,6 +1,7 @@
-import type { SheetConfig } from '../core/config/schema';
-import type { Summary } from '../core/scene/types';
-import { GRID_NAMES } from '../i18n/grid-names';
+import type { SheetConfig } from '@/core/config/schema';
+import type { Summary } from '@/core/scene/types';
+import { GRID_NAMES } from '@/i18n/grid-names';
+
 import type { I18n } from './context';
 
 export function previewAlt(i18n: I18n, config: SheetConfig, summary: Summary): string {

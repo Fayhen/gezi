@@ -1,4 +1,4 @@
-import type { GridKind } from '../core/config/schema';
+import type { GridKind } from '@/core/config/schema';
 
 export type GridName = {
   name: string;

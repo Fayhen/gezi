@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG } from '../../src/core/config/defaults';
-import { validateConfig } from '../../src/core/config/validate';
+
+import { DEFAULT_CONFIG } from '@/core/config/defaults';
+import { validateConfig } from '@/core/config/validate';
 
 function withChanges(change: (config: typeof DEFAULT_CONFIG) => void): unknown {
   const config = structuredClone(DEFAULT_CONFIG);

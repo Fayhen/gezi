@@ -1,9 +1,10 @@
 ---
-import AppFooter from '../components/AppFooter.astro';
-import AppHeader, { type NavCurrent } from '../components/AppHeader.astro';
-import { type Locale, messagesFor } from '../i18n';
+import AppFooter from '@/components/AppFooter.astro';
+import AppHeader, { type NavCurrent } from '@/components/AppHeader.astro';
+import { type Locale, messagesFor } from '@/i18n';
+
 import Base from './Base.astro';
-import '../styles/site.css';
+import '@/styles/site.css';
 
 type Props = {
   locale: Locale;

@@ -1,17 +1,18 @@
 import { useState } from 'preact/hooks';
-import { PAGE_SIZES } from '../../../core/config/schema';
-import { pageSize } from '../../../core/layout/page-size';
-import { useEditor, useI18n } from '../../context';
-import { RadioList } from '../../controls/ChoiceList';
-import { FieldMessage } from '../../controls/FieldMessage';
-import { NumberField } from '../../controls/NumberField';
-import { Segmented } from '../../controls/Segmented';
-import { Stepper } from '../../controls/Stepper';
-import { Switch } from '../../controls/Switch';
-import { Icon } from '../../icons/Icon';
-import { PreviewRulerControls } from '../../preview/PreviewRulerControls';
-import { EVERY_100 } from '../../state/editor-state';
-import { warningsFor } from '../../warning-text';
+
+import { PAGE_SIZES } from '@/core/config/schema';
+import { pageSize } from '@/core/layout/page-size';
+import { useEditor, useI18n } from '@/ui/context';
+import { RadioList } from '@/ui/controls/ChoiceList';
+import { FieldMessage } from '@/ui/controls/FieldMessage';
+import { NumberField } from '@/ui/controls/NumberField';
+import { Segmented } from '@/ui/controls/Segmented';
+import { Stepper } from '@/ui/controls/Stepper';
+import { Switch } from '@/ui/controls/Switch';
+import { Icon } from '@/ui/icons/Icon';
+import { PreviewRulerControls } from '@/ui/preview/PreviewRulerControls';
+import { EVERY_100 } from '@/ui/state/editor-state';
+import { warningsFor } from '@/ui/warning-text';
 
 export const MARGIN_MAX = 50;
 export const PAGES_MAX = 50;

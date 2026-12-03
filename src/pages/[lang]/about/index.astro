@@ -1,10 +1,10 @@
 ---
-import TextSections from '../../../components/TextSections.astro';
-import { LOCALE_PATHS, LOCALES, type Locale } from '../../../i18n';
-import { GITHUB_URL } from '../../../i18n/brand';
-import { siteMessagesFor } from '../../../i18n/site';
-import SitePage from '../../../layouts/SitePage.astro';
-import { Icon } from '../../../ui/icons/Icon';
+import TextSections from '@/components/TextSections.astro';
+import { LOCALE_PATHS, LOCALES, type Locale } from '@/i18n';
+import { GITHUB_URL } from '@/i18n/brand';
+import { siteMessagesFor } from '@/i18n/site';
+import SitePage from '@/layouts/SitePage.astro';
+import { Icon } from '@/ui/icons/Icon';
 
 export function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { lang: LOCALE_PATHS[locale] }, props: { locale } }));

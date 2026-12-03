@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { absoluteUrl, assetPath } from '../i18n/routes';
+
+import { absoluteUrl, assetPath } from '@/i18n/routes';
 
 export const GET: APIRoute = () =>
   new Response(

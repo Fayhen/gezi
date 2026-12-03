@@ -1,14 +1,14 @@
 ---
-import TemplateCard from '../../../components/TemplateCard.astro';
-import type { GridKind } from '../../../core/config/schema';
-import { LOCALE_PATHS, LOCALES, type Locale, plural } from '../../../i18n';
-import { GRID_NAMES } from '../../../i18n/grid-names';
-import { PRESET_FAMILIES, type PresetFamily } from '../../../i18n/preset-names';
-import { siteMessagesFor } from '../../../i18n/site';
-import SitePage from '../../../layouts/SitePage.astro';
-import { READY_PAPERS } from '../../../render/ready-pdfs';
-import { allTemplateViews } from '../../../site/template-view';
-import { GridIcon } from '../../../ui/icons/Icon';
+import TemplateCard from '@/components/TemplateCard.astro';
+import type { GridKind } from '@/core/config/schema';
+import { LOCALE_PATHS, LOCALES, type Locale, plural } from '@/i18n';
+import { GRID_NAMES } from '@/i18n/grid-names';
+import { PRESET_FAMILIES, type PresetFamily } from '@/i18n/preset-names';
+import { siteMessagesFor } from '@/i18n/site';
+import SitePage from '@/layouts/SitePage.astro';
+import { READY_PAPERS } from '@/render/ready-pdfs';
+import { allTemplateViews } from '@/site/template-view';
+import { GridIcon } from '@/ui/icons/Icon';
 
 export function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { lang: LOCALE_PATHS[locale] }, props: { locale } }));
@@ -101,7 +101,7 @@ const familyChip = (family: PresetFamily): Chip => {
 </SitePage>
 
 <script>
-  import { setUpGallery } from '../../../ui/gallery-filter';
+  import { setUpGallery } from '@/ui/gallery-filter';
 
   setUpGallery();
 </script>

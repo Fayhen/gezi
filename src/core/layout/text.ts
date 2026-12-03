@@ -1,5 +1,5 @@
-import { roundMm } from '../scene/round';
-import type { Mm, TextAnchor, TextItem } from '../scene/types';
+import { roundMm } from '@/core/scene/round';
+import type { Mm, TextAnchor, TextItem } from '@/core/scene/types';
 
 export const MUTED_TEXT_COLOR = '#6B6B6B';
 

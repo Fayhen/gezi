@@ -1,4 +1,5 @@
-import type { GridKind } from '../../core/config/schema';
+import type { GridKind } from '@/core/config/schema';
+
 import fang from './grid/fang.svg?raw';
 import huigong from './grid/huigong.svg?raw';
 import jing from './grid/jing.svg?raw';

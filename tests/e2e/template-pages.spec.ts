@@ -1,7 +1,9 @@
 import { expect, type Page, test } from '@playwright/test';
-import { PRESETS } from '../../src/core/presets';
-import { LOCALE_PATHS, LOCALES } from '../../src/i18n';
-import { siteMessagesFor } from '../../src/i18n/site';
+
+import { PRESETS } from '@/core/presets';
+import { LOCALE_PATHS, LOCALES } from '@/i18n';
+import { siteMessagesFor } from '@/i18n/site';
+
 import { readPdf } from '../support/pdf-reader';
 
 const PAGE_SIZE_PT = { A4: [595.276, 841.89], Letter: [612, 792] } as const;

@@ -10,7 +10,7 @@ type SegmentedProps<T extends string> = {
   name: string;
   legend: string;
   legendHidden?: boolean;
-  options: ReadonlyArray<SegmentedOption<T>>;
+  options: readonly SegmentedOption<T>[];
   value: T;
   onChange: (value: T) => void;
   columns?: number;

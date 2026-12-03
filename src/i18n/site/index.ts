@@ -1,4 +1,5 @@
-import type { Locale } from '../locales';
+import type { Locale } from '@/i18n/locales';
+
 import { en, type SiteMessages } from './en';
 import { ptBR } from './pt-BR';
 import { zhHans } from './zh-Hans';

@@ -1,6 +1,7 @@
-import type { SheetConfig } from '../config/schema';
-import { roundMm } from '../scene/round';
-import type { DashPattern, LineItem, Mm, StyleKey } from '../scene/types';
+import type { SheetConfig } from '@/core/config/schema';
+import { roundMm } from '@/core/scene/round';
+import type { DashPattern, LineItem, Mm, StyleKey } from '@/core/scene/types';
+
 import { symmetricDash, symmetricDots } from './dash';
 
 type GuideStyle = SheetConfig['style']['guide'];

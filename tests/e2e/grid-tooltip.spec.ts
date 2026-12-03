@@ -1,5 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
-import { messagesFor } from '../../src/i18n';
+
+import { messagesFor } from '@/i18n';
+
 import { openEditor } from './editor';
 
 const m = messagesFor('en');

@@ -1,5 +1,5 @@
-import type { GridKind, SheetConfig } from '../core/config/schema';
-import type { Summary } from '../core/scene/types';
+import type { GridKind, SheetConfig } from '@/core/config/schema';
+import type { Summary } from '@/core/scene/types';
 
 const GRID_NAMES: Record<GridKind, string> = {
   fang: '方格',

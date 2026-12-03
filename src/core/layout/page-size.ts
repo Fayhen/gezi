@@ -1,5 +1,5 @@
-import type { PageSize, SheetConfig } from '../config/schema';
-import type { Mm } from '../scene/types';
+import type { PageSize, SheetConfig } from '@/core/config/schema';
+import type { Mm } from '@/core/scene/types';
 
 type Size = { width: Mm; height: Mm };
 

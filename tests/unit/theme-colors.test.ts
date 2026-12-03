@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
-import { THEME_COLORS } from '../../src/styles/theme-colors';
+
+import { THEME_COLORS } from '@/styles/theme-colors';
 
 const tokens = readFileSync(join(import.meta.dirname, '../../src/styles/tokens.css'), 'utf8');
 const surfaces = [...tokens.matchAll(/--gz-surface:\s*(#[0-9A-Fa-f]{6})/g)].map(

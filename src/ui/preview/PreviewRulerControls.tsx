@@ -1,7 +1,7 @@
-import { useEditor, useI18n } from '../context';
-import { Segmented } from '../controls/Segmented';
-import { Switch } from '../controls/Switch';
-import type { PreviewUnit } from '../state/storage';
+import { useEditor, useI18n } from '@/ui/context';
+import { Segmented } from '@/ui/controls/Segmented';
+import { Switch } from '@/ui/controls/Switch';
+import type { PreviewUnit } from '@/ui/state/storage';
 
 type PreviewRulerControlsProps = { variant: 'toolbar' | 'panel' };
 

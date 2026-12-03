@@ -1,5 +1,5 @@
-import { isLocale, LOCALE_STORAGE_KEY, type Locale, matchLocale } from '../i18n/locales';
-import { localePath } from '../i18n/routes';
+import { isLocale, LOCALE_STORAGE_KEY, type Locale, matchLocale } from '@/i18n/locales';
+import { localePath } from '@/i18n/routes';
 
 function savedLocale(): Locale | undefined {
   try {
