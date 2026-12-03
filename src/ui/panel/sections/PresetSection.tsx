@@ -1,5 +1,5 @@
 import { Fragment } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { SheetConfig } from '../../../core/config/schema';
 import { encodeConfig } from '../../../core/config/url';
 import { layout } from '../../../core/layout';
@@ -58,6 +58,7 @@ export function PresetSection() {
       <p id="gz-presets-help" class="gz-help">
         {m.presets.replaceHelp}
       </p>
+      <ReplacedSheetNotice />
       <ul class="gz-presets" data-compact={compact ? '' : undefined} aria-label={m.presets.label}>
         {thumbnails.map((thumbnail) => (
           <li key={thumbnail.id}>
@@ -85,6 +86,45 @@ export function PresetSection() {
   );
 }
 
+function ReplacedSheetNotice() {
+  const { m } = useI18n();
+  const { state } = useEditor();
+  const notice = state.notice.value;
+  const message = useRef<HTMLParagraphElement>(null);
+  const restoring = useRef(false);
+
+  // O botão some ao restaurar; o foco vai para a confirmação para não se perder no documento.
+  useEffect(() => {
+    if (restoring.current && notice?.kind === 'restored') message.current?.focus();
+    restoring.current = false;
+  }, [notice]);
+
+  const restore = () => {
+    restoring.current = true;
+    state.restorePrevious();
+  };
+
+  return (
+    <div role="status">
+      {notice && (
+        <p ref={message} class="gz-notice" tabIndex={-1}>
+          <span>
+            {notice.kind === 'replaced-by-template' && m.presets.replacedByTemplate}
+            {notice.kind === 'replaced-by-link' && m.presets.replacedByLink}
+            {notice.kind === 'restored' && m.presets.restored}
+          </span>
+          {notice.kind !== 'restored' && (
+            <button type="button" class="gz-button gz-button-secondary" onClick={restore}>
+              <Icon name="restore" />
+              {notice.kind === 'replaced-by-template' ? m.presets.undo : m.presets.restoreLastSheet}
+            </button>
+          )}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function PresetButton({ thumbnail, compact }: { thumbnail: Thumbnail; compact: boolean }) {
   const { m, t, num } = useI18n();
   const { state } = useEditor();
@@ -105,7 +145,7 @@ function PresetButton({ thumbnail, compact }: { thumbnail: Thumbnail; compact: b
       aria-pressed={selected ? 'true' : 'false'}
       aria-describedby="gz-presets-help"
       title={compact ? name : undefined}
-      onClick={() => state.loadPreset(id)}
+      onClick={() => state.pickPreset(id)}
     >
       {page && <SheetPreview page={page} styles={config.style} class="gz-preset-sheet" />}
       {compact ? (

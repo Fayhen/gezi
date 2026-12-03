@@ -51,7 +51,12 @@ export const ptBR: Messages = {
   },
   presets: {
     label: 'Modelos',
-    replaceHelp: 'Escolher um modelo substitui todos os ajustes da folha.',
+    replaceHelp: 'Escolher um modelo substitui todos os ajustes da folha. Dá para desfazer.',
+    replacedByTemplate: 'Modelo aplicado. Os ajustes anteriores foram substituídos.',
+    undo: 'Desfazer',
+    replacedByLink: 'Este link substituiu a folha em que você estava trabalhando.',
+    restoreLastSheet: 'Recuperar minha folha',
+    restored: 'Sua folha anterior voltou.',
     showAll: 'Ver todos',
     showAllLabel: 'Ver todos os {count} modelos',
     showLess: 'Ver menos',

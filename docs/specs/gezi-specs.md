@@ -365,6 +365,7 @@ O editor é uma tela só: controles de um lado, a folha em proporção real do o
 - Cada mudança atualiza o preview na hora e a URL via `history.replaceState`.
 - Avisos aparecem ao lado do controle que os causou, nunca em modal.
 - Copiar link mostra uma confirmação discreta de 2 s.
+- Escolher um modelo substitui a folha inteira. Se a folha anterior tinha ajustes, a seção Modelo mostra um aviso com "Desfazer" até a próxima edição, sem prazo para sumir (WCAG 2.2.1). Um link com query que substitui a última folha salva oferece, do mesmo jeito, recuperá-la; no celular, a aba Modelo abre para mostrar o aviso. "Restaurar padrão" não oferece desfazer.
 - Cada tipo de grade tem uma dica com Hanzi, pinyin e uma frase sobre para que serve. Na UI compacta (botão, cartão da galeria) o 米字回宫格 aparece como 米回格; o nome completo fica na dica, no rótulo acessível, no título do PDF e na página de modelo.
 - `localStorage` guarda a última folha: a query da URL tem prioridade; sem query, abre a última folha; "Restaurar padrão" apaga essa memória.
 - Sem anúncios, sem pop-ups, sem pedido de e-mail. Um link "Apoie" discreto no rodapé é aceitável.

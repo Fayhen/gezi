@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { encodeConfig } from '../../src/core/config/url';
 import { resolvePreset } from '../../src/core/presets';
-import { createEditorState, initialSheet } from '../../src/ui/state/editor-state';
+import { createEditorState, openInitialSheet } from '../../src/ui/state/editor-state';
 import { editorStorage, type KeyValueStore } from '../../src/ui/state/storage';
 
 describe('editor state', () => {
@@ -65,18 +65,106 @@ describe('editor state', () => {
   });
 });
 
+describe('replacing the sheet', () => {
+  it('offers to undo a template switch that discards edits', () => {
+    const state = createEditorState();
+    state.edit({ page: { size: 'A5', orientation: 'landscape' }, header: { title: 'Lesson 4' } });
+    const edited = state.query.value;
+
+    state.pickPreset('mi-16');
+    expect(state.query.value).toBe('v=1&m=mi-16');
+    expect(state.notice.value?.kind).toBe('replaced-by-template');
+
+    state.restorePrevious();
+    expect(state.query.value).toBe(edited);
+    expect(state.config.value.header.title).toBe('Lesson 4');
+    expect(state.notice.value).toEqual({ kind: 'restored' });
+  });
+
+  it('stays quiet when the previous sheet was an untouched template', () => {
+    const state = createEditorState();
+    state.pickPreset('mi-16');
+    expect(state.notice.value).toBeUndefined();
+  });
+
+  it('offers to undo going back to the same template after editing it', () => {
+    const state = createEditorState(undefined, 'tian-16');
+    state.edit({ grid: { cell: 12 } });
+    state.pickPreset('tian-16');
+    expect(state.notice.value?.kind).toBe('replaced-by-template');
+  });
+
+  it('drops the offer on the next edit', () => {
+    const state = createEditorState();
+    state.edit({ ruler: true });
+    state.pickPreset('mi-16');
+    state.edit({ grid: { cell: 18 } });
+    expect(state.notice.value).toBeUndefined();
+    state.restorePrevious();
+    expect(state.query.value).toBe('v=1&m=mi-16&cell=18');
+  });
+
+  it('keeps only the sheet before the latest switch', () => {
+    const state = createEditorState();
+    state.edit({ ruler: true });
+    state.pickPreset('mi-16');
+    state.pickPreset('fang-12');
+    expect(state.notice.value).toBeUndefined();
+  });
+
+  it('leaves "restore default" without an undo', () => {
+    const state = createEditorState();
+    state.edit({ ruler: true });
+    state.loadPreset('composition-420-tian');
+    expect(state.notice.value).toBeUndefined();
+  });
+});
+
 describe('initial sheet', () => {
+  const editedSheet = 'v=1&m=composition-420-tian&size=A5';
+
+  it('offers the last sheet back when a link replaces it', () => {
+    const state = createEditorState();
+    openInitialSheet(state, '?m=fang-12', editedSheet);
+    expect(state.query.value).toBe('v=1&m=fang-12');
+    expect(state.notice.value?.kind).toBe('replaced-by-link');
+    state.restorePrevious();
+    expect(state.query.value).toBe(editedSheet);
+  });
+
+  it('opens the last sheet without a notice when there is no link', () => {
+    const state = createEditorState();
+    openInitialSheet(state, '', editedSheet);
+    expect(state.query.value).toBe(editedSheet);
+    expect(state.notice.value).toBeUndefined();
+  });
+
+  it('stays quiet when the link holds the same sheet or the last one was untouched', () => {
+    const state = createEditorState();
+    openInitialSheet(state, `?${editedSheet}`, editedSheet);
+    expect(state.notice.value).toBeUndefined();
+    openInitialSheet(state, '?m=fang-12', 'v=1&m=tian-16');
+    expect(state.notice.value).toBeUndefined();
+  });
+
   it('prefers the link, then the last sheet, then the default', () => {
     const stored = encodeConfig(resolvePreset('tian-16'), 'tian-16');
-    expect(initialSheet('?v=1&m=composition-420-tian&cell=12', stored)?.config.grid.cell).toBe(12);
-    expect(initialSheet('', stored)?.presetId).toBe('tian-16');
-    expect(initialSheet('', undefined)).toBeUndefined();
+    const fromLink = createEditorState();
+    openInitialSheet(fromLink, '?v=1&m=composition-420-tian&cell=12', stored);
+    expect(fromLink.config.value.grid.cell).toBe(12);
+    const fromStorage = createEditorState();
+    openInitialSheet(fromStorage, '', stored);
+    expect(fromStorage.presetId.value).toBe('tian-16');
+    const fresh = createEditorState();
+    openInitialSheet(fresh, '', undefined);
+    expect(fresh.query.value).toBe('v=1&m=composition-420-tian');
   });
 
   it('reports bad fields from the link without breaking', () => {
-    const decoded = initialSheet('?v=1&cell=99', undefined);
-    expect(decoded?.config.grid.cell).toBe(9);
-    expect(decoded?.warnings).toContainEqual(
+    const state = createEditorState();
+    openInitialSheet(state, '?v=1&cell=99', undefined);
+    expect(state.config.value.grid.cell).toBe(9);
+    expect(state.urlWarnings.value).toContainEqual(
       expect.objectContaining({ code: 'url-invalid-field' }),
     );
   });
