@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useI18n } from '../context';
 import { Icon } from '../icons/Icon';
 import { MOBILE_QUERY, useMediaQuery } from '../use-media-query';
@@ -22,6 +22,7 @@ type ControlPanelProps = {
   sections: readonly PanelSection[];
   initiallyOpen: readonly string[];
   initialTab: string;
+  revealSection: string | undefined;
   drawerExpanded: boolean;
   onDrawerToggle: () => void;
 };
@@ -30,6 +31,7 @@ export function ControlPanel({
   sections,
   initiallyOpen,
   initialTab,
+  revealSection,
   drawerExpanded,
   onDrawerToggle,
 }: ControlPanelProps) {
@@ -38,6 +40,12 @@ export function ControlPanel({
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set(initiallyOpen));
   const [active, setActive] = useState(initialTab);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  useEffect(() => {
+    if (!revealSection) return;
+    setActive(revealSection);
+    setOpen((current) => new Set(current).add(revealSection));
+  }, [revealSection]);
 
   const toggle = (id: string) =>
     setOpen((current) => {

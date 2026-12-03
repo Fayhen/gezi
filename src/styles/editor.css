@@ -183,6 +183,24 @@ legend.gz-label {
   color: var(--gz-danger);
 }
 
+.gz-notice {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gz-space-2) var(--gz-space-3);
+  padding: var(--gz-space-2) var(--gz-space-3);
+  border-radius: var(--gz-radius-sm);
+  background: var(--gz-sunken);
+  color: var(--gz-text);
+  font-size: var(--gz-text-sm);
+  line-height: var(--gz-leading-sm);
+}
+
+.gz-notice > span {
+  flex: 1 1 12em;
+}
+
 .gz-control {
   display: flex;
   flex-direction: column;

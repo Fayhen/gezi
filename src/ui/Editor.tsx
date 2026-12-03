@@ -19,7 +19,7 @@ import { PinyinSection } from './panel/sections/PinyinSection';
 import { PresetSection } from './panel/sections/PresetSection';
 import { PreviewViewport } from './preview/PreviewViewport';
 import { useHeaderFont } from './preview/use-header-font';
-import { createEditorState, initialSheet } from './state/editor-state';
+import { createEditorState, openInitialSheet } from './state/editor-state';
 import { browserStorage, editorStorage } from './state/storage';
 
 type EditorProps = { locale: Locale; messages: Messages };
@@ -43,8 +43,7 @@ function useEditorModel(messages: Messages): EditorModel {
 function useSheetSync({ state, storage, preview }: EditorModel) {
   useEffect(() => {
     preview.value = storage.previewPrefs();
-    const restored = initialSheet(location.search, storage.lastSheet());
-    if (restored) state.load(restored.config, restored.presetId, restored.warnings);
+    openInitialSheet(state, location.search, storage.lastSheet());
     return effect(() => {
       const query = state.query.value;
       history.replaceState(history.state, '', `${location.pathname}?${query}${location.hash}`);
@@ -126,6 +125,9 @@ export default function Editor({ locale, messages }: EditorProps) {
             sections={sections}
             initiallyOpen={OPEN_ON_DESKTOP}
             initialTab={FIRST_TAB}
+            revealSection={
+              editor.state.notice.value?.kind === 'replaced-by-link' ? 'model' : undefined
+            }
             drawerExpanded={drawerExpanded}
             onDrawerToggle={() => setDrawerExpanded(!drawerExpanded)}
           />

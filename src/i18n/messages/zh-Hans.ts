@@ -50,7 +50,12 @@ export const zhHans: Messages = {
   },
   presets: {
     label: '模板',
-    replaceHelp: '选择模板会替换这张纸的全部设置。',
+    replaceHelp: '选择模板会替换这张纸的全部设置，可以撤销。',
+    replacedByTemplate: '已套用模板，之前的设置已被替换。',
+    undo: '撤销',
+    replacedByLink: '此链接替换了你正在编辑的纸张。',
+    restoreLastSheet: '恢复我的纸张',
+    restored: '已恢复之前的纸张。',
     showAll: '查看全部',
     showAllLabel: '查看全部 {count} 个模板',
     showLess: '收起',

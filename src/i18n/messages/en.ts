@@ -49,7 +49,12 @@ export const en = {
   },
   presets: {
     label: 'Templates',
-    replaceHelp: "Picking a template replaces all of the sheet's settings.",
+    replaceHelp: "Picking a template replaces all of the sheet's settings. You can undo it.",
+    replacedByTemplate: 'Template applied. Your previous settings were replaced.',
+    undo: 'Undo',
+    replacedByLink: 'This link replaced the sheet you were working on.',
+    restoreLastSheet: 'Bring back my sheet',
+    restored: 'Your previous sheet is back.',
     showAll: 'See all',
     showAllLabel: 'See all {count} templates',
     showLess: 'See less',

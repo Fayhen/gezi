@@ -13,6 +13,13 @@ import type { Scene, Warning } from '../../core/scene/types';
 
 export type CounterMode = 'every-100' | 'every-row';
 
+type Snapshot = { config: SheetConfig; presetId: string };
+
+export type SheetNotice =
+  | { kind: 'replaced-by-template'; previous: Snapshot }
+  | { kind: 'replaced-by-link'; previous: Snapshot }
+  | { kind: 'restored' };
+
 export const EVERY_100 = 100;
 
 export type EditorState = {
@@ -28,9 +35,13 @@ export type EditorState = {
   canDownload: ReadonlySignal<boolean>;
   query: ReadonlySignal<string>;
   counterMode: ReadonlySignal<CounterMode>;
+  notice: ReadonlySignal<SheetNotice | undefined>;
   edit: (overrides: PresetOverrides) => void;
   load: (config: SheetConfig, presetId: string, warnings?: readonly Warning[]) => void;
   loadPreset: (presetId: string) => void;
+  pickPreset: (presetId: string) => void;
+  openLink: (link: DecodedUrl, lastSheet: DecodedUrl | undefined) => void;
+  restorePrevious: () => void;
   setTextError: (path: string, hasError: boolean) => void;
 };
 
@@ -38,6 +49,20 @@ export function counterModeOf(config: SheetConfig, cols: number): CounterMode {
   return cols > 0 && config.counter.every === cols && cols !== EVERY_100
     ? 'every-row'
     : 'every-100';
+}
+
+function isPristinePreset(config: SheetConfig, presetId: string): boolean {
+  return encodeConfig(config, presetId) === encodeConfig(resolvePreset(presetId), presetId);
+}
+
+function sameSheet(a: Snapshot, b: Snapshot): boolean {
+  return encodeConfig(a.config, a.presetId) === encodeConfig(b.config, b.presetId);
+}
+
+// Só vale oferecer a volta quando a folha anterior tinha ajustes: um modelo intacto se recupera
+// clicando nele de novo.
+function worthRestoring(previous: Snapshot, next: Snapshot): boolean {
+  return !isPristinePreset(previous.config, previous.presetId) && !sameSheet(previous, next);
 }
 
 function laidOutCols(config: SheetConfig, options: LayoutOptions): number | undefined {
@@ -69,6 +94,7 @@ export function createEditorState(
   const presetId = signal(initialPresetId);
   const urlWarnings = signal<readonly Warning[]>([]);
   const textErrors = signal<ReadonlySet<string>>(new Set());
+  const notice = signal<SheetNotice | undefined>(undefined);
 
   const validation = computed(() => validateConfig(draft.value));
   let lastValid = draft.value;
@@ -96,6 +122,19 @@ export function createEditorState(
       draft.value = next;
       urlWarnings.value = loadWarnings;
       textErrors.value = new Set();
+      notice.value = undefined;
+    });
+  }
+
+  function replaceSheet(
+    next: Snapshot,
+    kind: 'replaced-by-template' | 'replaced-by-link',
+    previous: Snapshot | undefined,
+    loadWarnings: readonly Warning[] = [],
+  ) {
+    batch(() => {
+      load(next.config, next.presetId, loadWarnings);
+      if (previous && worthRestoring(previous, next)) notice.value = { kind, previous };
     });
   }
 
@@ -112,13 +151,37 @@ export function createEditorState(
     canDownload,
     query,
     counterMode,
+    notice,
     edit(overrides) {
       const previous = draft.value;
-      draft.value = keepEveryRow(previous, applyOverrides(previous, overrides), overrides, options);
+      batch(() => {
+        draft.value = keepEveryRow(
+          previous,
+          applyOverrides(previous, overrides),
+          overrides,
+          options,
+        );
+        notice.value = undefined;
+      });
     },
     load,
     loadPreset(id) {
       load(resolvePreset(id), id);
+    },
+    pickPreset(id) {
+      const previous = { config: draft.value, presetId: presetId.value };
+      replaceSheet({ config: resolvePreset(id), presetId: id }, 'replaced-by-template', previous);
+    },
+    openLink(link, lastSheet) {
+      replaceSheet(link, 'replaced-by-link', lastSheet, link.warnings);
+    },
+    restorePrevious() {
+      const current = notice.value;
+      if (!current || current.kind === 'restored') return;
+      batch(() => {
+        load(current.previous.config, current.previous.presetId);
+        notice.value = { kind: 'restored' };
+      });
     },
     setTextError(path, hasError) {
       const current = textErrors.value;
@@ -131,11 +194,16 @@ export function createEditorState(
   };
 }
 
-export function initialSheet(search: string, stored: string | undefined): DecodedUrl | undefined {
+function linkedSheet(search: string): DecodedUrl | undefined {
   const query = new URLSearchParams(search);
-  if ([...query.keys()].length > 0) return decodeConfig(query);
-  if (stored) return decodeConfig(stored);
-  return undefined;
+  return [...query.keys()].length > 0 ? decodeConfig(query) : undefined;
+}
+
+export function openInitialSheet(state: EditorState, search: string, stored: string | undefined) {
+  const lastSheet = stored ? decodeConfig(stored) : undefined;
+  const linked = linkedSheet(search);
+  if (linked) state.openLink(linked, lastSheet);
+  else if (lastSheet) state.load(lastSheet.config, lastSheet.presetId, lastSheet.warnings);
 }
 
 export function warningsAt(warnings: readonly Warning[], path: string): Warning[] {
