@@ -27,6 +27,25 @@ function solidSpans(grid: GridGeometry): Span[] {
   return grid.colGap > 0 ? cellSpans(grid) : blockSpan(grid);
 }
 
+function addBandLine(
+  result: PinyinLines,
+  config: SheetConfig,
+  grid: GridGeometry,
+  index: number,
+  y: Mm,
+): void {
+  if (OUTER_LINES.has(index)) {
+    const guide = config.style.guide;
+    result.dashed.push(
+      ...dashedSpans(grid).map(({ left, right }) => guideLine(left, y, right, y, guide)),
+    );
+    return;
+  }
+  result.solid.push(
+    ...solidSpans(grid).map(({ left, right }) => line(left, y, right, y, 'pinyinLine')),
+  );
+}
+
 export function pinyinLines(config: SheetConfig, grid: GridGeometry): PinyinLines {
   const { band } = grid;
   const result: PinyinLines = { dashed: [], solid: [] };
@@ -34,16 +53,7 @@ export function pinyinLines(config: SheetConfig, grid: GridGeometry): PinyinLine
   const spacing = band.height / (BAND_LINES - 1);
   for (const top of grid.rowTops) {
     for (let index = 0; index < BAND_LINES; index++) {
-      const y = top + index * spacing;
-      if (OUTER_LINES.has(index)) {
-        for (const { left, right } of dashedSpans(grid)) {
-          result.dashed.push(guideLine(left, y, right, y, config.style.guide));
-        }
-      } else {
-        for (const { left, right } of solidSpans(grid)) {
-          result.solid.push(line(left, y, right, y, 'pinyinLine'));
-        }
-      }
+      addBandLine(result, config, grid, index, top + index * spacing);
     }
   }
   return result;

@@ -13,14 +13,15 @@ import { siteMessagesFor } from '@/i18n/site';
 
 type Tree = { [key: string]: string | Tree };
 
-function leaves(tree: Tree, prefix = ''): Map<string, string> {
-  const result = new Map<string, string>();
-  for (const [key, value] of Object.entries(tree)) {
+function leafEntries(tree: Tree, prefix: string): [string, string][] {
+  return Object.entries(tree).flatMap(([key, value]): [string, string][] => {
     const path = prefix ? `${prefix}.${key}` : key;
-    if (typeof value === 'string') result.set(path, value);
-    else for (const [inner, text] of leaves(value, path)) result.set(inner, text);
-  }
-  return result;
+    return typeof value === 'string' ? [[path, value]] : leafEntries(value, path);
+  });
+}
+
+function leaves(tree: Tree): Map<string, string> {
+  return new Map(leafEntries(tree, ''));
 }
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();

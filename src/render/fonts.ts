@@ -1,4 +1,4 @@
-import type { Scene } from '@/core/scene/types';
+import type { Scene, TextItem } from '@/core/scene/types';
 
 export type CodePointRange = [first: number, last: number];
 
@@ -14,14 +14,10 @@ export type FontSource = {
 };
 
 export function sceneCodePoints(scene: Scene): Set<number> {
-  const codePoints = new Set<number>();
-  for (const page of scene.pages) {
-    for (const item of page.items) {
-      if (item.t !== 'text') continue;
-      for (const char of item.text) codePoints.add(char.codePointAt(0) ?? 0);
-    }
-  }
-  return codePoints;
+  const texts = scene.pages
+    .flatMap((page) => page.items)
+    .filter((item): item is TextItem => item.t === 'text');
+  return new Set(texts.flatMap((item) => [...item.text].map((char) => char.codePointAt(0) ?? 0)));
 }
 
 function covers(font: FontFile, codePoint: number): boolean {

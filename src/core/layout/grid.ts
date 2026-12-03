@@ -21,7 +21,7 @@ export type GridGeometry = {
   rowHeight: Mm;
   rowGap: Mm;
   colGap: Mm;
-  band: { height: Mm; gapToGrid: Mm } | undefined;
+  band: PinyinBand | undefined;
   rowTops: Mm[];
   colLefts: Mm[];
   cellTop: (row: number) => Mm;
@@ -66,29 +66,41 @@ export function isPinyinOnly(config: SheetConfig): boolean {
   return config.grid.kind === 'none';
 }
 
+type PinyinBand = { height: Mm; gapToGrid: Mm };
+
+function pinyinBand(config: SheetConfig): PinyinBand | undefined {
+  const { pinyin } = config;
+  if (isPinyinOnly(config)) return { height: pinyin.height, gapToGrid: 0 };
+  if (pinyin.enabled) return { height: pinyin.height, gapToGrid: pinyin.gapToGrid };
+  return undefined;
+}
+
+type Columns = { cols: number; cell: Mm };
+
+function fitColumns(config: SheetConfig, area: Box, colGap: Mm, warnings: Warning[]): Columns {
+  const { grid } = config;
+  if (isPinyinOnly(config)) return { cols: 0, cell: 0 };
+  const maxCols = fitCount(area.w, grid.cell, colGap);
+  const cols = resolveCount(grid.cols, maxCols, 'grid.cols', 'cols-reduced', warnings);
+  const fillsWidth = grid.fit === 'fill-width' && cols > 0;
+  const cell = fillsWidth ? (area.w - (cols - 1) * colGap) / cols : grid.cell;
+  return { cols, cell };
+}
+
 export function computeGrid(config: SheetConfig): GridGeometry {
   const warnings: Warning[] = [];
   const { width, height } = pageSize(config.page);
   const { area, header } = usableArea(config, width, height);
-  const { grid, pinyin } = config;
+  const { grid } = config;
   const pinyinOnly = isPinyinOnly(config);
-  const band =
-    pinyinOnly || pinyin.enabled
-      ? { height: pinyin.height, gapToGrid: pinyinOnly ? 0 : pinyin.gapToGrid }
-      : undefined;
+  const band = pinyinBand(config);
   const colGap = pinyinOnly ? 0 : grid.colGap;
+  const cellOffset = band ? band.height + band.gapToGrid : 0;
 
-  let cols = 0;
-  let cell = pinyinOnly ? 0 : grid.cell;
-  if (!pinyinOnly) {
-    const maxCols = fitCount(area.w, grid.cell, colGap);
-    cols = resolveCount(grid.cols, maxCols, 'grid.cols', 'cols-reduced', warnings);
-    if (grid.fit === 'fill-width' && cols > 0) {
-      cell = (area.w - (cols - 1) * colGap) / cols;
-    }
-  }
-
-  const rowHeight = cell + (band ? band.height + band.gapToGrid : 0);
+  const fitted = fitColumns(config, area, colGap, warnings);
+  const { cell } = fitted;
+  let { cols } = fitted;
+  const rowHeight = cell + cellOffset;
   const maxRows = fitCount(area.h, rowHeight, grid.rowGap);
   let rows = resolveCount(grid.rows, maxRows, 'grid.rows', 'rows-reduced', warnings);
 
@@ -98,11 +110,11 @@ export function computeGrid(config: SheetConfig): GridGeometry {
     cols = 0;
   }
 
-  const blockWidth = pinyinOnly ? (rows > 0 ? area.w : 0) : span(cols, cell, colGap);
+  const pinyinOnlyWidth = rows > 0 ? area.w : 0;
+  const blockWidth = pinyinOnly ? pinyinOnlyWidth : span(cols, cell, colGap);
   const blockHeight = span(rows, rowHeight, grid.rowGap);
   const blockX = area.x + (area.w - blockWidth) / 2;
   const blockY = grid.vAlign === 'top' ? area.y : area.y + (area.h - blockHeight) / 2;
-  const cellOffset = band ? band.height + band.gapToGrid : 0;
 
   const rowTops = Array.from(
     { length: rows },

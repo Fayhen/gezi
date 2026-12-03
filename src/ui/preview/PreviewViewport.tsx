@@ -1,8 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
+import type { SheetConfig } from '@/core/config/schema';
+import type { Page } from '@/core/scene/types';
 import { useEditor, useI18n } from '@/ui/context';
 import { Icon } from '@/ui/icons/Icon';
 import { previewAlt } from '@/ui/sheet-text';
+import type { PreviewUnit } from '@/ui/state/storage';
 
 import { PreviewRulerControls } from './PreviewRulerControls';
 import { Ruler } from './Rulers';
@@ -27,6 +30,92 @@ type PreviewViewportProps = {
   onOpenFullscreen?: () => void;
   onClose?: () => void;
 };
+
+type LayoutInputs = {
+  measured: boolean;
+  showRulers: boolean;
+  sheetWidth: number;
+  sheetHeight: number;
+  page: Page;
+};
+
+function sheetLayoutStyle({ measured, showRulers, sheetWidth, sheetHeight, page }: LayoutInputs) {
+  if (!measured) return { width: `min(100%, ${page.width}mm)` };
+  const rulerTrack = showRulers ? '20px ' : '';
+  return {
+    gridTemplateColumns: `${rulerTrack}${sheetWidth}px`,
+    gridTemplateRows: `${rulerTrack}${sheetHeight}px`,
+  };
+}
+
+type ZoomControlsProps = { scale: number; zoom: Zoom; onZoom: (zoom: Zoom) => void };
+
+function ZoomControls({ scale, zoom, onZoom }: ZoomControlsProps) {
+  const { m, t, num } = useI18n();
+  return (
+    <fieldset class="gz-toolbar-group gz-zoom" aria-label={m.preview.zoom}>
+      <button
+        type="button"
+        class="gz-icon-button"
+        aria-label={m.preview.zoomOut}
+        onClick={() => onZoom(zoomOut(scale))}
+      >
+        <Icon name="minus" />
+      </button>
+      <output class="gz-zoom-level" aria-live="polite">
+        {t(m.preview.zoomLevel, { percent: num(Math.round(scale * PERCENT)) })}
+      </output>
+      <button
+        type="button"
+        class="gz-icon-button"
+        aria-label={m.preview.zoomIn}
+        onClick={() => onZoom(zoomIn(scale))}
+      >
+        <Icon name="plus" />
+      </button>
+      <span class="gz-toolbar-divider" aria-hidden="true" />
+      <button
+        type="button"
+        class="gz-toolbar-toggle"
+        aria-pressed={zoom === 'fit' ? 'true' : 'false'}
+        onClick={() => onZoom('fit')}
+      >
+        {m.preview.fit}
+      </button>
+    </fieldset>
+  );
+}
+
+type Margins = SheetConfig['page']['margins'];
+
+type PreviewRulersProps = { page: Page; margins: Margins; pxPerMm: number; unit: PreviewUnit };
+
+function PreviewRulers({ page, margins, pxPerMm, unit }: PreviewRulersProps) {
+  const { m } = useI18n();
+  return (
+    <>
+      <span class="gz-ruler-corner" aria-hidden="true">
+        {unit === 'in' ? m.units.in : m.units.mm}
+      </span>
+      <Ruler
+        orientation="horizontal"
+        lengthMm={page.width}
+        startMarginMm={margins.left}
+        endMarginMm={margins.right}
+        pxPerMm={pxPerMm}
+        unit={unit}
+      />
+      <Ruler
+        orientation="vertical"
+        lengthMm={page.height}
+        startMarginMm={margins.top}
+        endMarginMm={margins.bottom}
+        pxPerMm={pxPerMm}
+        unit={unit}
+      />
+    </>
+  );
+}
 
 export function PreviewViewport({ variant, onOpenFullscreen, onClose }: PreviewViewportProps) {
   const i18n = useI18n();
@@ -85,36 +174,7 @@ export function PreviewViewport({ variant, onOpenFullscreen, onClose }: PreviewV
           <span class="gz-page-info-short">{t(m.preview.pageCount, { pages })}</span>
         </p>
         <div class="gz-preview-tools">
-          <fieldset class="gz-toolbar-group gz-zoom" aria-label={m.preview.zoom}>
-            <button
-              type="button"
-              class="gz-icon-button"
-              aria-label={m.preview.zoomOut}
-              onClick={() => setZoom(zoomOut(scale))}
-            >
-              <Icon name="minus" />
-            </button>
-            <output class="gz-zoom-level" aria-live="polite">
-              {t(m.preview.zoomLevel, { percent: num(Math.round(scale * PERCENT)) })}
-            </output>
-            <button
-              type="button"
-              class="gz-icon-button"
-              aria-label={m.preview.zoomIn}
-              onClick={() => setZoom(zoomIn(scale))}
-            >
-              <Icon name="plus" />
-            </button>
-            <span class="gz-toolbar-divider" aria-hidden="true" />
-            <button
-              type="button"
-              class="gz-toolbar-toggle"
-              aria-pressed={zoom === 'fit' ? 'true' : 'false'}
-              onClick={() => setZoom('fit')}
-            >
-              {m.preview.fit}
-            </button>
-          </fieldset>
+          <ZoomControls scale={scale} zoom={zoom} onZoom={setZoom} />
           <div class={variant === 'stage' ? 'gz-desktop-only' : undefined}>
             <PreviewRulerControls variant="toolbar" />
           </div>
@@ -143,37 +203,10 @@ export function PreviewViewport({ variant, onOpenFullscreen, onClose }: PreviewV
       <div ref={scroller} class="gz-viewport-scroll" data-zoomed={zoom === 'fit' ? undefined : ''}>
         <div
           class="gz-sheet-layout"
-          style={
-            measured
-              ? {
-                  gridTemplateColumns: showRulers ? `20px ${sheetWidth}px` : `${sheetWidth}px`,
-                  gridTemplateRows: showRulers ? `20px ${sheetHeight}px` : `${sheetHeight}px`,
-                }
-              : { width: `min(100%, ${page.width}mm)` }
-          }
+          style={sheetLayoutStyle({ measured, showRulers, sheetWidth, sheetHeight, page })}
         >
           {showRulers && (
-            <>
-              <span class="gz-ruler-corner" aria-hidden="true">
-                {inches ? m.units.in : m.units.mm}
-              </span>
-              <Ruler
-                orientation="horizontal"
-                lengthMm={page.width}
-                startMarginMm={margins.left}
-                endMarginMm={margins.right}
-                pxPerMm={pxPerMm}
-                unit={unit}
-              />
-              <Ruler
-                orientation="vertical"
-                lengthMm={page.height}
-                startMarginMm={margins.top}
-                endMarginMm={margins.bottom}
-                pxPerMm={pxPerMm}
-                unit={unit}
-              />
-            </>
+            <PreviewRulers page={page} margins={margins} pxPerMm={pxPerMm} unit={unit} />
           )}
           <SheetPreview
             page={page}

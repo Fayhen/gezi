@@ -24,9 +24,14 @@ const countCodec: Codec = {
 
 const textCodec: Codec = { encode: (value) => String(value), decode: (raw) => raw };
 
+const BOOLEAN_FLAGS = new Map([
+  ['1', true],
+  ['0', false],
+]);
+
 const booleanCodec: Codec = {
   encode: (value) => (value ? '1' : '0'),
-  decode: (raw) => (raw === '1' ? true : raw === '0' ? false : INVALID),
+  decode: (raw) => BOOLEAN_FLAGS.get(raw) ?? INVALID,
 };
 
 const colorCodec: Codec = {
@@ -118,32 +123,47 @@ export function encodeConfig(config: SheetConfig, presetId: string = DEFAULT_PRE
 
 export type DecodedUrl = { config: SheetConfig; presetId: string; warnings: Warning[] };
 
-export function decodeConfig(query: string | URLSearchParams): DecodedUrl {
-  const params = typeof query === 'string' ? new URLSearchParams(query) : query;
-  const warnings: Warning[] = [];
-
+function checkVersion(params: URLSearchParams, warnings: Warning[]): void {
   const version = params.get('v');
   if (version !== null && version !== String(CURRENT_VERSION)) {
     warnings.push({ code: 'url-invalid-field', path: 'v' });
   }
+}
 
+function presetFromUrl(params: URLSearchParams, warnings: Warning[]): string {
   const requestedPreset = params.get('m');
-  const presetId =
-    requestedPreset !== null && findPreset(requestedPreset) ? requestedPreset : DEFAULT_PRESET_ID;
-  if (requestedPreset !== null && presetId !== requestedPreset) {
-    warnings.push({ code: 'url-unknown-preset', path: 'm', params: { preset: requestedPreset } });
-  }
+  if (requestedPreset === null) return DEFAULT_PRESET_ID;
+  if (findPreset(requestedPreset)) return requestedPreset;
+  warnings.push({ code: 'url-unknown-preset', path: 'm', params: { preset: requestedPreset } });
+  return DEFAULT_PRESET_ID;
+}
+
+function applyField(
+  config: SheetConfig,
+  { path, codec }: Field,
+  raw: string,
+): SheetConfig | undefined {
+  const value = codec.decode(raw);
+  if (value === INVALID) return undefined;
+  const candidate = writePath(config, path, value);
+  return validateConfig(candidate).ok ? candidate : undefined;
+}
+
+export function decodeConfig(query: string | URLSearchParams): DecodedUrl {
+  const params = typeof query === 'string' ? new URLSearchParams(query) : query;
+  const warnings: Warning[] = [];
+  checkVersion(params, warnings);
+  const presetId = presetFromUrl(params, warnings);
 
   let config = resolvePreset(presetId);
-  for (const { key, path, codec } of URL_FIELDS) {
-    const raw = params.get(key);
+  for (const urlField of URL_FIELDS) {
+    const raw = params.get(urlField.key);
     if (raw === null) continue;
-    const value = codec.decode(raw);
-    const candidate = value === INVALID ? undefined : writePath(config, path, value);
-    if (candidate && validateConfig(candidate).ok) {
+    const candidate = applyField(config, urlField, raw);
+    if (candidate) {
       config = candidate;
     } else {
-      warnings.push({ code: 'url-invalid-field', path: path.join('.') });
+      warnings.push({ code: 'url-invalid-field', path: urlField.path.join('.') });
     }
   }
   return { config, presetId, warnings };
