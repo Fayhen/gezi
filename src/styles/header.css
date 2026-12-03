@@ -224,6 +224,10 @@
   background: transparent;
 }
 
+.gz-theme-icon-dark {
+  display: contents;
+}
+
 .gz-theme-icon-light {
   display: none;
 }
