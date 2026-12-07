@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 
 import type { SheetConfig } from '@/core/config/schema';
 import { encodeConfig } from '@/core/config/url';
-import { layout } from '@/core/layout';
+import { layoutPaper } from '@/core/layout/paper';
 import { PRESETS, resolvePreset } from '@/core/presets';
 import type { Page } from '@/core/scene/types';
 import { GRID_NAMES } from '@/i18n/grid-names';
@@ -30,7 +30,7 @@ const THUMBNAILS: readonly Thumbnail[] = PRESETS.map((preset) => {
   return {
     id: preset.id,
     config,
-    page: layout(config).pages[0],
+    page: layoutPaper(config).pages[0],
     pristineQuery: encodeConfig(config, preset.id),
     hanzi: compactName,
     hanziWords: nameWords(compactName),

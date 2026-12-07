@@ -11,6 +11,7 @@ import {
   type Editor as EditorModel,
   I18nContext,
 } from './context';
+import { calligraphyEnabled } from './labs';
 import { ControlPanel, type PanelSection } from './panel/ControlPanel';
 import { AdvancedSection } from './panel/sections/AdvancedSection';
 import { GridSection } from './panel/sections/GridSection';
@@ -21,7 +22,7 @@ import { PinyinSection } from './panel/sections/PinyinSection';
 import { PresetSection } from './panel/sections/PresetSection';
 import { PreviewViewport } from './preview/PreviewViewport';
 import { useHeaderFont } from './preview/use-header-font';
-import { createEditorState, openInitialSheet } from './state/editor-state';
+import { createEditorState, openInitialSheet, sheetAddress } from './state/editor-state';
 import { browserStorage, editorStorage } from './state/storage';
 
 type EditorProps = { locale: Locale; messages: Messages };
@@ -40,28 +41,56 @@ function useEditorModel(messages: Messages): EditorModel {
   }, [messages]);
 }
 
+function useCalligraphyRuntime(state: EditorModel['state'], enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return;
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    void import('./calligraphy/runtime').then(({ startCalligraphy }) => {
+      if (!cancelled) stop = startCalligraphy(state);
+    });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [state, enabled]);
+}
+
 // Depois da hidratação: a URL (ou a última folha) substitui o padrão renderizado no build,
 // e daí em diante cada mudança vai para a URL e para o localStorage.
-function useSheetSync({ state, storage, preview }: EditorModel) {
+function useSheetSync(
+  { state, storage, preview }: EditorModel,
+  onCalligraphy: (on: boolean) => void,
+) {
   useEffect(() => {
     preview.value = storage.previewPrefs();
-    openInitialSheet(state, location.search, storage.lastSheet());
+    const calligraphy = calligraphyEnabled(location.search, location.hash, browserStorage());
+    openInitialSheet(state, location.search, storage.lastSheet(), location.hash);
+    if (!calligraphy) state.fragment.value = '';
+    onCalligraphy(calligraphy);
     return effect(() => {
       const query = state.query.value;
-      history.replaceState(history.state, '', `${location.pathname}?${query}${location.hash}`);
-      storage.saveSheet(query);
+      const fragment = state.fragment.value;
+      history.replaceState(
+        history.state,
+        '',
+        `${location.pathname}?${query}${fragment ? `#${fragment}` : ''}`,
+      );
+      storage.saveSheet(sheetAddress(query, fragment));
     });
-  }, [state, storage, preview]);
+  }, [state, storage, preview, onCalligraphy]);
 }
 
 export default function Editor({ locale, messages }: EditorProps) {
   const i18n = useMemo(() => createI18n(locale, messages), [locale, messages]);
   const editor = useEditorModel(messages);
   const [drawerExpanded, setDrawerExpanded] = useState(false);
+  const [calligraphy, setCalligraphy] = useState(false);
   const fullscreen = useRef<HTMLDialogElement>(null);
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
-  useSheetSync(editor);
+  useSheetSync(editor, setCalligraphy);
   useHeaderFont(editor.state);
+  useCalligraphyRuntime(editor.state, calligraphy);
 
   const { m, plural, num, t } = i18n;
   const config = editor.state.draft.value;
@@ -122,7 +151,11 @@ export default function Editor({ locale, messages }: EditorProps) {
   return (
     <I18nContext.Provider value={i18n}>
       <EditorContext.Provider value={editor}>
-        <div class="gz-editor" data-drawer={drawerExpanded ? 'expanded' : 'collapsed'}>
+        <div
+          class="gz-editor"
+          data-drawer={drawerExpanded ? 'expanded' : 'collapsed'}
+          data-calligraphy={calligraphy ? '' : undefined}
+        >
           <ControlPanel
             sections={sections}
             initiallyOpen={OPEN_ON_DESKTOP}

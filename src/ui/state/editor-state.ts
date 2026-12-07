@@ -3,7 +3,8 @@ import { batch, computed, type ReadonlySignal, type Signal, signal } from '@prea
 import type { SheetConfig } from '@/core/config/schema';
 import { type DecodedUrl, decodeConfig, encodeConfig } from '@/core/config/url';
 import { type FieldIssue, type ValidationResult, validateConfig } from '@/core/config/validate';
-import { type LayoutOptions, layout } from '@/core/layout';
+import { type LayoutOptions, layoutPaper } from '@/core/layout/paper';
+import type { TraceLayoutOptions } from '@/core/layout/trace';
 import {
   applyOverrides,
   DEFAULT_PRESET_ID,
@@ -11,6 +12,7 @@ import {
   resolvePreset,
 } from '@/core/presets';
 import type { Scene, Warning } from '@/core/scene/types';
+import { hasTraceFragment } from '@/ui/labs';
 
 export type CounterMode = 'every-100' | 'every-row';
 
@@ -35,8 +37,14 @@ export type EditorState = {
   textErrors: Signal<ReadonlySet<string>>;
   canDownload: ReadonlySignal<boolean>;
   query: ReadonlySignal<string>;
+  // Texto da caligrafia na URL (sem o #). Abre com o do link ou da última folha; o runtime do modo
+  // (calligraphy/runtime.ts) decodifica e passa a mantê-lo.
+  fragment: Signal<string>;
+  traceSources: Signal<TraceLayoutOptions | undefined>;
+  layoutOptions: ReadonlySignal<LayoutOptions>;
+  sheetLayout: Signal<SheetLayout>;
   counterMode: ReadonlySignal<CounterMode>;
-  notice: ReadonlySignal<SheetNotice | undefined>;
+  notice: Signal<SheetNotice | undefined>;
   edit: (overrides: PresetOverrides) => void;
   load: (config: SheetConfig, presetId: string, warnings?: readonly Warning[]) => void;
   loadPreset: (presetId: string) => void;
@@ -45,6 +53,8 @@ export type EditorState = {
   restorePrevious: () => void;
   setTextError: (path: string, hasError: boolean) => void;
 };
+
+export type SheetLayout = (config: SheetConfig, options: LayoutOptions) => Scene;
 
 export function counterModeOf(config: SheetConfig, cols: number): CounterMode {
   return cols > 0 && config.counter.every === cols && cols !== EVERY_100
@@ -68,7 +78,7 @@ function worthRestoring(previous: Snapshot, next: Snapshot): boolean {
 
 function laidOutCols(config: SheetConfig, options: LayoutOptions): number | undefined {
   const result = validateConfig(config);
-  return result.ok ? layout(result.config, options).summary.cols : undefined;
+  return result.ok ? layoutPaper(result.config, options).summary.cols : undefined;
 }
 
 // "A cada linha" guarda every = cols; se as colunas mudarem, o contador acompanha.
@@ -96,6 +106,10 @@ export function createEditorState(
   const urlWarnings = signal<readonly Warning[]>([]);
   const textErrors = signal<ReadonlySet<string>>(new Set());
   const notice = signal<SheetNotice | undefined>(undefined);
+  const traceSources = signal<TraceLayoutOptions | undefined>(undefined);
+  const layoutOptions = computed<LayoutOptions>(() =>
+    traceSources.value ? { ...options, trace: traceSources.value } : options,
+  );
 
   const validation = computed(() => validateConfig(draft.value));
   let lastValid = draft.value;
@@ -104,7 +118,9 @@ export function createEditorState(
     if (result.ok) lastValid = result.config;
     return lastValid;
   });
-  const scene = computed(() => layout(config.value, options));
+  // Até o modo caligrafia carregar (calligraphy/runtime.ts), a prévia desenha só o papel.
+  const sheetLayout = signal<SheetLayout>(layoutPaper);
+  const scene = computed(() => sheetLayout.value(config.value, layoutOptions.value));
   const issues = computed(() => {
     const result = validation.value;
     return new Map(result.ok ? [] : result.issues.map((issue) => [issue.path, issue]));
@@ -115,6 +131,8 @@ export function createEditorState(
   });
   const canDownload = computed(() => validation.value.ok && textErrors.value.size === 0);
   const query = computed(() => encodeConfig(config.value, presetId.value));
+  const fragment = signal('');
+
   const counterMode = computed(() => counterModeOf(config.value, scene.value.summary.cols));
 
   function load(next: SheetConfig, id: string, loadWarnings: readonly Warning[] = []) {
@@ -151,6 +169,10 @@ export function createEditorState(
     textErrors,
     canDownload,
     query,
+    fragment,
+    traceSources,
+    layoutOptions,
+    sheetLayout,
     counterMode,
     notice,
     edit(overrides) {
@@ -171,7 +193,10 @@ export function createEditorState(
     },
     pickPreset(id) {
       const previous = { config: draft.value, presetId: presetId.value };
-      replaceSheet({ config: resolvePreset(id), presetId: id }, 'replaced-by-template', previous);
+      const { trace } = draft.value;
+      const paper = resolvePreset(id);
+      const next = trace ? { ...paper, trace } : paper;
+      replaceSheet({ config: next, presetId: id }, 'replaced-by-template', previous);
     },
     openLink(link, lastSheet) {
       replaceSheet(link, 'replaced-by-link', lastSheet, link.warnings);
@@ -195,16 +220,38 @@ export function createEditorState(
   };
 }
 
+const FRAGMENT_START = '#';
+
+// A última folha guardada é "query#fragmento", como na URL.
+export function sheetAddress(query: string, fragment: string): string {
+  return fragment ? `${query}${FRAGMENT_START}${fragment}` : query;
+}
+
+function splitAddress(address: string): { query: string; fragment: string } {
+  const start = address.indexOf(FRAGMENT_START);
+  if (start < 0) return { query: address, fragment: '' };
+  return { query: address.slice(0, start), fragment: address.slice(start + 1) };
+}
+
 function linkedSheet(search: string): DecodedUrl | undefined {
   const query = new URLSearchParams(search);
+  query.delete('labs');
   return [...query.keys()].length > 0 ? decodeConfig(query) : undefined;
 }
 
-export function openInitialSheet(state: EditorState, search: string, stored: string | undefined) {
-  const lastSheet = stored ? decodeConfig(stored) : undefined;
+export function openInitialSheet(
+  state: EditorState,
+  search: string,
+  stored: string | undefined,
+  hash = '',
+) {
+  const last = stored ? splitAddress(stored) : undefined;
+  const lastSheet = last ? decodeConfig(last.query) : undefined;
   const linked = linkedSheet(search);
   if (linked) state.openLink(linked, lastSheet);
   else if (lastSheet) state.load(lastSheet.config, lastSheet.presetId, lastSheet.warnings);
+  const linkFragment = hasTraceFragment(hash) ? hash.replace(/^#/, '') : '';
+  state.fragment.value = linkFragment || (linked ? '' : (last?.fragment ?? ''));
 }
 
 export function warningsAt(warnings: readonly Warning[], path: string): Warning[] {
