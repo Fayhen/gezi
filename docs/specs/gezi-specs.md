@@ -67,7 +67,7 @@ O mesmo `src/core` roda no navegador e no build. Por isso o PDF pronto de cada p
 | Checagem de tipos | `@astrojs/check` (MIT) + `@types/node` (MIT) | `astro check` cobre `.astro` e `.ts`; fixa o TypeScript em 6.x enquanto não suportar o 7 |
 | Validação | Zod (MIT), pela API `zod/mini` | Um schema só para URL, UI, presets e testes. A API `zod/mini` (tree-shakable) tirou 36% da ilha do editor no M4 (issue #12) |
 | PDF | [`@cantoo/pdf-lib`](https://unpkg.com/@cantoo/pdf-lib@2.7.1/README.md) (MIT) + `@cantoo/fontkit` (MIT) | O pdf-lib original está parado; o fork da Cantoo é mantido. Fontkit embute só os glifos usados (essencial para fontes chinesas). O fork 2.x chama a API síncrona do fontkit 2; com o `@pdf-lib/fontkit` (1.x) o corte quebra, então vale o fontkit da própria Cantoo |
-| Pinyin (fase 2) | [`pinyin-pro`](https://unpkg.com/pinyin-pro@3.27.0/README.md) (MIT) | Converte Hanzi em pinyin com tons e trata palavras com mais de uma leitura |
+| Pinyin (fase 2) | [`pinyin-pro`](https://unpkg.com/pinyin-pro@3.29.5/README.md) (MIT), 3.29.5 | Converte Hanzi em pinyin com tons e trata palavras com mais de uma leitura. Tem 326 KB (142 KB gzip): carrega só por `import()` quando o modo caligrafia é aberto e fica fora de `src/core` e do worker; as leituras chegam ao layout por parâmetro (M5) |
 | Fonte modelo (fase 2) | [LXGW WenKai](https://fontsource.org/fonts/lxgw-wenkai/about) (OFL 1.1) | Estilo 楷体 (kai), bom como modelo de escrita à mão; licença permite embutir |
 | Ordem dos traços (fase 3) | [`hanzi-writer-data`](https://hanziwriter.org/license.html) | Dados sob Arphic Public License, separada do código MIT: ficam isolados em `public/data/strokes/` |
 | Testes | Vitest, fast-check (MIT), Playwright, `axe-core` + `@axe-core/playwright` (MPL-2.0, só em dev), `pdfjs-dist` (Apache-2.0) | Unidade, propriedades, ponta a ponta, acessibilidade e leitura dos PDFs gerados |
@@ -832,5 +832,5 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 - [@cantoo/pdf-lib — README do fork](https://unpkg.com/@cantoo/pdf-lib@2.7.1/README.md)
 - [LXGW WenKai — Fontsource (OFL-1.1)](https://fontsource.org/fonts/lxgw-wenkai/about)
 - [Hanzi Writer — Licença do código e dos dados](https://hanziwriter.org/license.html)
-- [pinyin-pro — README](https://unpkg.com/pinyin-pro@3.27.0/README.md)
+- [pinyin-pro — README](https://unpkg.com/pinyin-pro@3.29.5/README.md)
 - [Impeccable — skill de design para Claude Code](https://collectivebrain.de/en/skills/impeccable/)
