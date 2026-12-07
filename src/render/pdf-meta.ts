@@ -32,7 +32,7 @@ export function pdfFileName(config: SheetConfig, summary: Summary): string {
   const paper = paperSlug(config);
   const { kind } = config.grid;
   if (kind === 'none') return `gezi-${PINYIN_ONLY_SLUG}-${paper}-${summary.rows}lines.pdf`;
-  if (summary.characters !== undefined) {
+  if (summary.characters) {
     const count = [...summary.characters].length;
     return `gezi-${PRACTICE_SLUG}-${kind}-${summary.cell}mm-${paper}-${count}chars.pdf`;
   }
