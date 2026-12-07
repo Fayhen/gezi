@@ -17,6 +17,10 @@ const PRECACHE_PATTERNS = [
   /^(favicon\.svg|manifest\.webmanifest|icons\/[^/]+\.png)$/,
 ];
 
+// O modo caligrafia (runtime, pinyin-pro de 326 KB e o CSS da fonte modelo) entra no cache só
+// quando é aberto, pela estratégia de cache em tempo de execução; quem nunca abre não baixa nada.
+const ON_DEMAND = /^_astro\/(calligraphy-[^/]+|pinyin-[^/]+|model-kai\.[^/]+)\.(js|css)$/;
+
 async function filesUnder(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
   const nested = await Promise.all(
@@ -40,6 +44,7 @@ export function serviceWorker({ base }) {
         const files = (await filesUnder(root))
           .map((file) => relative(root, file).split(sep).join('/'))
           .filter((file) => PRECACHE_PATTERNS.some((pattern) => pattern.test(file)))
+          .filter((file) => !ON_DEMAND.test(file))
           .sort();
         const runtime = await readFile(RUNTIME, 'utf8');
         const hash = createHash('sha256').update(runtime);

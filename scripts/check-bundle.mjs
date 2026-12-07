@@ -22,6 +22,20 @@ async function single(pattern) {
 const BUDGETS = [
   { name: 'PDF worker', files: () => single(/^pdf\.worker-.*\.js$/), raw: 660_000, gzip: 215_000 },
   { name: 'Editor island', files: () => islandChunks(ASSETS), raw: 121_000, gzip: 41_000 },
+  // Chunks do modo caligrafia, carregados por import() (issue #32). Medidos no M5 sem a seção:
+  // runtime 5,8 KB (2,7 KB gzip); pinyin-pro 287,7 KB (141,3 KB gzip).
+  {
+    name: 'Calligraphy runtime',
+    files: () => single(/^calligraphy-runtime\..*\.js$/),
+    raw: 6_100,
+    gzip: 2_850,
+  },
+  {
+    name: 'Pinyin readings',
+    files: () => single(/^pinyin-readings\..*\.js$/),
+    raw: 302_000,
+    gzip: 148_500,
+  },
 ];
 
 let failed = false;
