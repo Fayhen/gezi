@@ -245,6 +245,17 @@ export const ptBR: Messages = {
       'A régua de conferência precisa de uma margem inferior de pelo menos {min} mm.',
     'url-invalid-field': 'Parte do link era inválida e voltou ao padrão.',
     'url-unknown-preset': 'O link indica um modelo que não existe; abriu o modelo padrão.',
+    'trace-ignored-chars': 'Só caracteres chineses entram na folha; ignorados: {chars}',
+    'trace-missing-glyph':
+      'A fonte modelo não tem o desenho destes caracteres, que ficaram de fora: {chars}',
+    'trace-rows-per-char-reduced': 'Só cabem {max} linhas por página; cada caractere usa {max}.',
+    'trace-text-truncated':
+      'A folha para em 50 páginas: cabem os {kept} primeiros caracteres, o resto ficou de fora.',
+    'trace-small-cell':
+      'Células com menos de {min} mm deixam pouco espaço para traçar o caractere.',
+    'trace-pinyin-needs-band': 'Ligue a faixa de pinyin para mostrar o pinyin sobre os caracteres.',
+    'trace-needs-cells':
+      'As linhas de pinyin não têm células; escolha uma grade com células para preencher com caracteres.',
     pdfMissingGlyphs: 'Alguns caracteres não têm fonte e ficaram fora do PDF: {chars}',
   },
   headerLabels: { name: 'Nome', date: 'Data', class: 'Turma' },

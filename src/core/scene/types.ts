@@ -46,7 +46,14 @@ export type WarningCode =
   | 'counter-overlaps-ruler'
   | 'ruler-margin-too-small'
   | 'url-invalid-field'
-  | 'url-unknown-preset';
+  | 'url-unknown-preset'
+  | 'trace-ignored-chars'
+  | 'trace-missing-glyph'
+  | 'trace-rows-per-char-reduced'
+  | 'trace-text-truncated'
+  | 'trace-small-cell'
+  | 'trace-pinyin-needs-band'
+  | 'trace-needs-cells';
 
 export type Warning = {
   code: WarningCode;
