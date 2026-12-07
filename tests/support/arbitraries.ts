@@ -1,6 +1,12 @@
 import fc from 'fast-check';
 
-import { GRID_KINDS, HEADER_FIELDS, PAGE_SIZES, type SheetConfig } from '@/core/config/schema';
+import {
+  GRID_KINDS,
+  HEADER_FIELDS,
+  PAGE_SIZES,
+  type SheetConfig,
+  type TraceConfig,
+} from '@/core/config/schema';
 import type { HexColor } from '@/core/config/types';
 
 const mm = (min: number, max: number) => fc.double({ min, max, noNaN: true });
@@ -55,4 +61,22 @@ export const sheetConfigArbitrary: fc.Arbitrary<SheetConfig> = fc.record({
   counter: fc.record({ enabled: fc.boolean(), every: fc.integer({ min: 1, max: 200 }) }),
   ruler: fc.boolean(),
   pages: fc.integer({ min: 1, max: 3 }),
+});
+
+const TRACE_TEXT_CHARS = [...'你好世界着行了鹰一口的學習 Aa1&#=+%?,:'];
+
+const reading = fc.constantFrom('zháo', 'zhe', 'háng', 'xíng', 'le', 'liǎo', 'nǚ', 'lǜ');
+
+export const traceConfigArbitrary: fc.Arbitrary<TraceConfig> = fc.record({
+  text: fc
+    .array(fc.constantFrom(...TRACE_TEXT_CHARS), { maxLength: 60 })
+    .map((chars) => chars.join('')),
+  rowsPerChar: fc.integer({ min: 1, max: 5 }),
+  traceCopies: fc.integer({ min: 0, max: 10 }),
+  traceOpacity: mm(0.15, 0.4),
+  pinyin: fc.constantFrom('auto' as const, 'off' as const),
+  pinyinOverrides: fc.dictionary(fc.integer({ min: 0, max: 99 }).map(String), reading, {
+    maxKeys: 4,
+  }),
+  dedupe: fc.boolean(),
 });

@@ -1,8 +1,9 @@
 import { DEFAULT_PRESET_ID, findPreset, resolvePreset } from '@/core/presets';
 import type { Warning } from '@/core/scene/types';
 
+import { DEFAULT_TRACE } from './defaults';
 import { CURRENT_VERSION } from './migrate';
-import type { SheetConfig } from './schema';
+import { type SheetConfig, type TraceConfig, traceSchema } from './schema';
 import { validateConfig } from './validate';
 
 type Codec = {
@@ -42,6 +43,23 @@ const colorCodec: Codec = {
 const listCodec: Codec = {
   encode: (value) => (value as string[]).join(','),
   decode: (raw) => (raw === '' ? [] : raw.split(',')),
+};
+
+const OVERRIDE_SEPARATOR = ',';
+const INDEX_SEPARATOR = ':';
+
+const overridesCodec: Codec = {
+  encode: (value) =>
+    Object.entries(value as Record<string, string>)
+      .sort(([a], [b]) => Number(a) - Number(b))
+      .map(([index, reading]) => `${index}${INDEX_SEPARATOR}${reading}`)
+      .join(OVERRIDE_SEPARATOR),
+  decode: (raw) => {
+    if (raw === '') return {};
+    const pairs = raw.split(OVERRIDE_SEPARATOR).map((pair) => pair.split(INDEX_SEPARATOR));
+    if (pairs.some((pair) => pair.length !== 2)) return INVALID;
+    return Object.fromEntries(pairs);
+  },
 };
 
 type Field = { key: string; path: readonly string[]; codec: Codec };
@@ -91,6 +109,18 @@ export const URL_FIELDS: readonly Field[] = [
   field('pages', 'pages', numberCodec),
 ];
 
+const TEXT_KEY = 't';
+
+// O texto da caligrafia vai no fragmento (#), que o navegador nunca manda ao servidor.
+export const TRACE_FIELDS: readonly Field[] = [
+  field('rpc', 'rowsPerChar', numberCodec),
+  field('tc', 'traceCopies', numberCodec),
+  field('to', 'traceOpacity', numberCodec),
+  field('tp', 'pinyin', textCodec),
+  field('po', 'pinyinOverrides', overridesCodec),
+  field('dd', 'dedupe', booleanCodec),
+];
+
 function readPath(source: unknown, path: readonly string[]): unknown {
   return path.reduce<unknown>(
     (node, key) => (node as Record<string, unknown> | undefined)?.[key],
@@ -98,7 +128,7 @@ function readPath(source: unknown, path: readonly string[]): unknown {
   );
 }
 
-function writePath(target: SheetConfig, path: readonly string[], value: unknown): SheetConfig {
+function writePath<T>(target: T, path: readonly string[], value: unknown): T {
   const copy = structuredClone(target);
   const parentPath = path.slice(0, -1);
   const parent = readPath(copy, parentPath) as Record<string, unknown>;
@@ -149,7 +179,46 @@ function applyField(
   return validateConfig(candidate).ok ? candidate : undefined;
 }
 
-export function decodeConfig(query: string | URLSearchParams): DecodedUrl {
+export function encodeTrace(trace: TraceConfig | undefined): string {
+  if (!trace) return '';
+  const params = new URLSearchParams({ [TEXT_KEY]: trace.text });
+  for (const { key, path, codec } of TRACE_FIELDS) {
+    const value = readPath(trace, path);
+    if (!sameValue(value, readPath(DEFAULT_TRACE, path))) params.set(key, codec.encode(value));
+  }
+  return params.toString();
+}
+
+function traceField(trace: TraceConfig, { path, codec }: Field, raw: string) {
+  const value = codec.decode(raw);
+  if (value === INVALID) return undefined;
+  const candidate = writePath(trace, path, value);
+  return traceSchema.safeParse(candidate).success ? candidate : undefined;
+}
+
+export type DecodedTrace = { trace: TraceConfig | undefined; warnings: Warning[] };
+
+export function decodeTrace(fragment: string): DecodedTrace {
+  const params = new URLSearchParams(fragment.replace(/^#/, ''));
+  const text = params.get(TEXT_KEY);
+  if (text === null) return { trace: undefined, warnings: [] };
+  const warnings: Warning[] = [];
+  let trace: TraceConfig = structuredClone(DEFAULT_TRACE);
+  const withText = traceField(trace, field(TEXT_KEY, 'text', textCodec), text);
+  if (withText) trace = withText;
+  else warnings.push({ code: 'url-invalid-field', path: 'trace.text' });
+  for (const traceUrlField of TRACE_FIELDS) {
+    const raw = params.get(traceUrlField.key);
+    if (raw === null) continue;
+    const candidate = traceField(trace, traceUrlField, raw);
+    if (candidate) trace = candidate;
+    else
+      warnings.push({ code: 'url-invalid-field', path: `trace.${traceUrlField.path.join('.')}` });
+  }
+  return { trace, warnings };
+}
+
+export function decodeConfig(query: string | URLSearchParams, fragment = ''): DecodedUrl {
   const params = typeof query === 'string' ? new URLSearchParams(query) : query;
   const warnings: Warning[] = [];
   checkVersion(params, warnings);
@@ -166,5 +235,7 @@ export function decodeConfig(query: string | URLSearchParams): DecodedUrl {
       warnings.push({ code: 'url-invalid-field', path: urlField.path.join('.') });
     }
   }
-  return { config, presetId, warnings };
+  const decodedTrace = decodeTrace(fragment);
+  if (decodedTrace.trace) config = { ...config, trace: decodedTrace.trace };
+  return { config, presetId, warnings: [...warnings, ...decodedTrace.warnings] };
 }

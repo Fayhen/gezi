@@ -1,6 +1,6 @@
 import { DEFAULT_DASH_TARGET } from '@/core/layout/dash';
 
-import type { SheetConfig } from './schema';
+import type { SheetConfig, TraceConfig } from './schema';
 import { LINE_STYLES } from './styles';
 
 const RED_LINE = LINE_STYLES.red.line;
@@ -35,4 +35,14 @@ export const DEFAULT_CONFIG: SheetConfig = {
   counter: { enabled: false, every: 100 },
   ruler: false,
   pages: 1,
+};
+
+export const DEFAULT_TRACE: TraceConfig = {
+  text: '',
+  rowsPerChar: 1,
+  traceCopies: 1,
+  traceOpacity: 0.25,
+  pinyin: 'auto',
+  pinyinOverrides: {},
+  dedupe: false,
 };

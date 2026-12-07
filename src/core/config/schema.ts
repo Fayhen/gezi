@@ -1,6 +1,10 @@
 import { z } from 'zod/mini';
 
+import { hanCharacters, MAX_TRACE_CHARACTERS } from '@/core/trace/han';
+
 import type { HexColor } from './types';
+
+export const MAX_PAGES = 50;
 
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
 
@@ -19,6 +23,39 @@ const pinyinHeight = between(3, 15);
 const dashTarget = between(0.3, 5);
 
 const stroke = z.object({ color: hexColor, width: strokeWidth });
+
+export const MAX_TRACE_TEXT_LENGTH = 400;
+export const TRACE_PINYIN_MODES = ['auto', 'off'] as const;
+
+const traceText = z.string().check(
+  z.maxLength(MAX_TRACE_TEXT_LENGTH),
+  z.superRefine((text, context) => {
+    if (hanCharacters(text).length <= MAX_TRACE_CHARACTERS) return;
+    context.addIssue({
+      code: 'too_big',
+      maximum: MAX_TRACE_CHARACTERS,
+      origin: 'string',
+      input: text,
+      inclusive: true,
+    });
+  }),
+);
+
+const READING = /^[^\s,:]{1,12}$/u;
+const CHARACTER_INDEX = /^\d+$/;
+
+export const traceSchema = z.object({
+  text: traceText,
+  rowsPerChar: z.int().check(z.gte(1), z.lte(5)),
+  traceCopies: z.int().check(z.gte(0), z.lte(10)),
+  traceOpacity: between(0.15, 0.4),
+  pinyin: z.enum(TRACE_PINYIN_MODES),
+  pinyinOverrides: z.record(
+    z.string().check(z.regex(CHARACTER_INDEX)),
+    z.string().check(z.regex(READING)),
+  ),
+  dedupe: z.boolean(),
+});
 
 export const PAGE_SIZES = ['A4', 'Letter', 'A5', 'B5'] as const;
 export const GRID_KINDS = ['fang', 'tian', 'mi', 'jing', 'huigong', 'mihuigong', 'none'] as const;
@@ -64,10 +101,12 @@ export const sheetConfigSchema = z.object({
   }),
   counter: z.object({ enabled: z.boolean(), every: count }),
   ruler: z.boolean(),
-  pages: z.int().check(z.gte(1), z.lte(50)),
+  pages: z.int().check(z.gte(1), z.lte(MAX_PAGES)),
+  trace: z.optional(traceSchema),
 });
 
 export type SheetConfig = z.output<typeof sheetConfigSchema>;
 export type GridKind = SheetConfig['grid']['kind'];
 export type PageSize = SheetConfig['page']['size'];
 export type HeaderField = SheetConfig['header']['fields'][number];
+export type TraceConfig = z.output<typeof traceSchema>;
