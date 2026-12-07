@@ -174,6 +174,7 @@ async function cutKaiFont() {
 }
 
 const MODEL_FAMILY = 'Gezi Model Kai';
+const HAN = /\p{Script=Han}/u;
 const MODEL_REMAINDER_SLICE = 250;
 
 function unicodeRange(ranges) {
@@ -206,9 +207,12 @@ async function cutModelFont(notoSlices) {
   const packageDir = dirname(require.resolve('@fontsource/lxgw-wenkai/package.json'));
   const source = join(packageDir, 'files', 'lxgw-wenkai-latin-500-normal.woff2');
   const catalog = join(outDir, 'model.json');
+  const coverageFile = join(outDir, 'model-coverage.json');
   const css = join(stylesDir, 'model-kai.css');
   const sources = [source, fileURLToPath(import.meta.url)];
-  if ((await isFresh(catalog, sources)) && (await isFresh(css, sources))) return;
+  const outputs = [catalog, coverageFile, css];
+  const fresh = await Promise.all(outputs.map((output) => isFresh(output, sources)));
+  if (fresh.every(Boolean)) return;
   const full = await subsetFont(await readFile(source), null, {
     targetFormat: 'sfnt',
     keepAllGlyphs: true,
@@ -241,6 +245,9 @@ async function cutModelFont(notoSlices) {
     postscriptName: font.postscriptName,
   }));
   await writeFile(catalog, `${JSON.stringify(entries)}\n`);
+  // A interface só precisa saber se a fonte tem o caractere: faixas dos Han, sem as fatias.
+  const han = codePoints.filter((codePoint) => HAN.test(String.fromCodePoint(codePoint)));
+  await writeFile(coverageFile, `${JSON.stringify(toRanges(han))}\n`);
 }
 
 await mkdir(outDir, { recursive: true });
