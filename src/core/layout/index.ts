@@ -9,8 +9,12 @@ import { cellGuides } from './guides';
 import { FALLBACK_UI_HEADER_LABELS, headerItems } from './header';
 import { pinyinLines } from './pinyin';
 import { checkRuler } from './ruler';
+import { type TraceLayoutOptions, traceOverlays } from './trace';
 
-export type LayoutOptions = { headerLabels?: Partial<Record<HeaderField, string>> };
+export type LayoutOptions = {
+  headerLabels?: Partial<Record<HeaderField, string>>;
+  trace?: TraceLayoutOptions;
+};
 
 function allCellGuides(config: SheetConfig, grid: GridGeometry): LineItem[] {
   return grid.rowTops.flatMap((_, row) =>
@@ -49,11 +53,15 @@ export function layout(config: SheetConfig, options: LayoutOptions = {}): Scene 
   ];
   const width = roundMm(grid.page.width);
   const height = roundMm(grid.page.height);
-  const pages: Page[] = Array.from({ length: config.pages }, () => ({
-    width,
-    height,
-    items: [...items],
-  }));
+  const traced = traceOverlays(config, grid, options.trace);
+  const overlays = traced?.overlays.length ? traced.overlays : undefined;
+  const pageCount = overlays?.length ?? config.pages;
+  const pages: Page[] = Array.from({ length: pageCount }, (_, index) => {
+    const overlay = overlays?.[index];
+    return overlay
+      ? { width, height, items: [...items], overlay }
+      : { width, height, items: [...items] };
+  });
   return {
     pages,
     summary: {
@@ -61,8 +69,13 @@ export function layout(config: SheetConfig, options: LayoutOptions = {}): Scene 
       rows: grid.rows,
       cellsPerPage: grid.cols * grid.rows,
       cell: roundMm(grid.cell),
-      pages: config.pages,
+      pages: pageCount,
     },
-    warnings: [...grid.warnings, ...counter.warnings, ...ruler.warnings],
+    warnings: [
+      ...grid.warnings,
+      ...counter.warnings,
+      ...ruler.warnings,
+      ...(traced?.warnings ?? []),
+    ],
   };
 }

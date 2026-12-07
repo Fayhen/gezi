@@ -5,9 +5,11 @@ import { validateConfig } from '@/core/config/validate';
 import { layout } from '@/core/layout';
 import { COUNTER_SIZE } from '@/core/layout/counter';
 import { computeGrid } from '@/core/layout/grid';
-import type { Item } from '@/core/scene/types';
+import { MODEL_TEXT_COLOR } from '@/core/layout/trace';
+import type { Item, Page } from '@/core/scene/types';
+import { traceCharacters } from '@/core/trace/characters';
 
-import { sheetConfigArbitrary } from '../support/arbitraries';
+import { sheetConfigArbitrary, traceConfigArbitrary } from '../support/arbitraries';
 
 const ROUNDING = 0.0005;
 const RUNS = 200;
@@ -46,6 +48,22 @@ function inside([x, y]: [number, number], bounds: Bounds): boolean {
     y >= bounds.top - ROUNDING &&
     y <= bounds.bottom + ROUNDING
   );
+}
+
+// Os caracteres de uma página, um por grupo de rowsPerChar linhas com o mesmo modelo.
+function placedCharacters(page: Page, rowsPerChar: number): string[] {
+  const models = (page.overlay ?? [])
+    .filter((item) => item.font === 'model' && item.color === MODEL_TEXT_COLOR)
+    .sort((a, b) => a.y - b.y);
+  expect(models.length % rowsPerChar).toBe(0);
+  const groups = Array.from({ length: models.length / rowsPerChar }, (_, index) =>
+    models.slice(index * rowsPerChar, (index + 1) * rowsPerChar),
+  );
+  return groups.map((group) => {
+    const texts = new Set(group.map((model) => model.text));
+    expect(texts.size).toBe(1);
+    return group[0]?.text ?? '';
+  });
 }
 
 describe('layout properties', { timeout: PROPERTY_TIMEOUT_MS }, () => {
@@ -136,6 +154,47 @@ describe('layout properties', { timeout: PROPERTY_TIMEOUT_MS }, () => {
         expect(layout(structuredClone(config))).toEqual(layout(config));
       }),
       { numRuns: 50 },
+    );
+  });
+
+  const tracedSheet = fc
+    .tuple(sheetConfigArbitrary, traceConfigArbitrary)
+    .filter(([config]) => config.grid.kind !== 'none')
+    .map(([config, trace]) => ({ ...config, ruler: false, trace }));
+
+  it('keeps calligraphy characters inside the printable area', () => {
+    fc.assert(
+      fc.property(tracedSheet, (config) => {
+        const grid = computeGrid(config);
+        const { margins } = config.page;
+        const bounds: Bounds = {
+          left: margins.left,
+          top: margins.top,
+          right: grid.page.width - margins.right,
+          bottom: grid.page.height - margins.bottom,
+        };
+        for (const page of layout(config).pages) {
+          expect(firstItemOutside(page.overlay ?? [], bounds)).toBeUndefined();
+        }
+      }),
+      { numRuns: RUNS },
+    );
+  });
+
+  it('fills pages in order and never splits a character across pages', () => {
+    fc.assert(
+      fc.property(tracedSheet, (config) => {
+        const grid = computeGrid(config);
+        if (grid.rows === 0) return;
+        const rowsPerChar = Math.min(config.trace.rowsPerChar, grid.rows);
+        const placed = layout(config).pages.flatMap((page) => placedCharacters(page, rowsPerChar));
+        const expected = traceCharacters(config.trace).characters.map(({ char }) => char);
+        expect(placed).toEqual(expected.slice(0, placed.length));
+        expect(placed.length).toBe(
+          Math.min(expected.length, 50 * Math.floor(grid.rows / rowsPerChar)),
+        );
+      }),
+      { numRuns: RUNS },
     );
   });
 });
