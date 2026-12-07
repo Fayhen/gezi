@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { messagesFor } from '@/i18n';
 
-import { openEditor, pdfOf } from './editor';
+import { openEditor, pdfOf, sheet } from './editor';
 
 const m = messagesFor('en');
 
@@ -25,6 +25,50 @@ test('the editor works offline after the first visit', async ({ page, context })
   await page.getByRole('button', { name: m.actions.download }).click();
   const [first] = await pdfOf(await download);
   expect(first?.widthPt).toBeCloseTo(595.276, 2);
+});
+
+test('calligraphy works offline after it was opened once', async ({ page, context }) => {
+  const link = `?labs=calligraphy&v=1&m=pinyin-tian-16#${new URLSearchParams({ t: '你好' })}`;
+  await openEditor(page, 'en', link);
+  await expect
+    .poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null))
+    .toBe(true);
+  await expect(sheet(page).getByText('nǐ', { exact: true })).toBeAttached();
+  await page.evaluate(() => document.fonts.ready);
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const urls = await Promise.all(
+          (await caches.keys()).map(async (name) =>
+            (await (await caches.open(name)).keys()).map((request) => request.url),
+          ),
+        );
+        return urls.flat().filter((url) => /calligraphy-runtime|pinyin-readings|model-/.test(url))
+          .length;
+      }),
+    )
+    .toBeGreaterThanOrEqual(4);
+  const online = page.waitForEvent('download');
+  await page.getByRole('button', { name: m.actions.download }).click();
+  await online;
+
+  await context.setOffline(true);
+  await openEditor(page, 'en', link);
+  await expect(sheet(page).getByText('nǐ', { exact: true })).toBeAttached();
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        await document.fonts.load('16px "Gezi Model Kai"', '你好');
+        return document.fonts.check('16px "Gezi Model Kai"', '你好');
+      }),
+    )
+    .toBe(true);
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: m.actions.download }).click();
+  const pages = await pdfOf(await download);
+  const texts = pages.flatMap((pdfPage) => pdfPage.texts.map((text) => text.text));
+  expect(texts).toEqual(expect.arrayContaining(['你', '好', 'nǐ', 'hǎo']));
 });
 
 test('the web app manifest names the app and its icons', async ({ request }) => {
