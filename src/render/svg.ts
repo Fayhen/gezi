@@ -1,7 +1,21 @@
 import type { Stroke } from '@/core/config/types';
-import type { Item, LineItem, Page, RectItem, StyleKey, TextItem } from '@/core/scene/types';
+import type {
+  Item,
+  LineItem,
+  Page,
+  RectItem,
+  StyleKey,
+  TextFont,
+  TextItem,
+} from '@/core/scene/types';
 
-import { type LineCap, lineCapFor, type RenderStyles, UI_FONT_FAMILY } from './stroke';
+import {
+  type LineCap,
+  lineCapFor,
+  MODEL_FONT_FAMILY,
+  type RenderStyles,
+  UI_FONT_FAMILY,
+} from './stroke';
 
 export type SvgStyles = RenderStyles;
 
@@ -58,6 +72,12 @@ const SVG_ANCHOR: Record<TextItem['anchor'], string> = {
   end: 'end',
 };
 
+const FONT_FAMILIES: Record<TextFont, string> = {
+  ui: UI_FONT_FAMILY,
+  kai: UI_FONT_FAMILY,
+  model: MODEL_FONT_FAMILY,
+};
+
 function groupTexts(items: Item[]): TextItem[][] {
   const groups = new Map<string, TextItem[]>();
   for (const item of items) {
@@ -74,7 +94,7 @@ function renderTextGroup(texts: TextItem[]): string {
   const spans = texts
     .map((text) => `<tspan x="${text.x}" y="${text.y}">${escapeText(text.text)}</tspan>`)
     .join('');
-  return `<text font-family="${UI_FONT_FAMILY}" font-size="${first.size}" fill="${first.color}" text-anchor="${SVG_ANCHOR[first.anchor]}">${spans}</text>`;
+  return `<text font-family="${FONT_FAMILIES[first.font]}" font-size="${first.size}" fill="${first.color}" text-anchor="${SVG_ANCHOR[first.anchor]}">${spans}</text>`;
 }
 
 export function renderSvg(page: Page, styles: SvgStyles, { label }: SvgOptions): string {
@@ -82,7 +102,7 @@ export function renderSvg(page: Page, styles: SvgStyles, { label }: SvgOptions):
     const stroke = styles[group.style];
     return stroke ? [renderPath(group, stroke, lineCapFor(group.style, styles))] : [];
   });
-  const texts = groupTexts(page.items).map(renderTextGroup);
+  const texts = [...groupTexts(page.items), ...groupTexts(page.overlay ?? [])].map(renderTextGroup);
   const accessibility =
     label === undefined
       ? 'aria-hidden="true"'

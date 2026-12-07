@@ -24,7 +24,7 @@ export const MODEL_TEXT_COLOR: HexColor = '#000000';
 const BAND_SPACES = 3;
 const PINYIN_BASELINE_LINE = 2;
 
-export type TracedPages = { overlays: TextItem[][]; warnings: Warning[] };
+export type TracedPages = { overlays: TextItem[][]; characters: string; warnings: Warning[] };
 
 type RowPlan = { row: number; character: TraceCharacter };
 
@@ -144,9 +144,13 @@ export function traceOverlays(
   const { trace } = config;
   if (!trace) return undefined;
   if (isPinyinOnly(config)) {
-    return { overlays: [], warnings: [{ code: 'trace-needs-cells', path: 'grid.kind' }] };
+    return {
+      overlays: [],
+      characters: '',
+      warnings: [{ code: 'trace-needs-cells', path: 'grid.kind' }],
+    };
   }
-  if (grid.rows === 0) return { overlays: [[]], warnings: [] };
+  if (grid.rows === 0) return { overlays: [[]], characters: '', warnings: [] };
   const warnings = paperWarnings(config, trace, grid);
   const text = traceCharacters(trace, options);
   warnings.push(...text.warnings);
@@ -159,5 +163,5 @@ export function traceOverlays(
       rowItems(trace, grid, plan),
     ),
   );
-  return { overlays, warnings };
+  return { overlays, characters: characters.map(({ char }) => char).join(''), warnings };
 }

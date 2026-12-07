@@ -5822,7 +5822,8 @@
     "rows": 9,
     "cellsPerPage": 99,
     "cell": 16,
-    "pages": 1
+    "pages": 1,
+    "characters": "你好世界"
   },
   "warnings": []
 }

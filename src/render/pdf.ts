@@ -10,6 +10,7 @@ import {
   PDFDocument,
   type PDFFont,
   type PDFOperator,
+  type PDFPage,
   popGraphicsState,
   pushGraphicsState,
   rectangle,
@@ -28,7 +29,7 @@ import {
 import type { Item, LineItem, Page, RectItem, Scene, StyleKey, TextItem } from '@/core/scene/types';
 
 import { openFont } from './font-file';
-import type { EmbeddableFont } from './fonts';
+import { type EmbeddableFont, type FontRole, fontRoleOf } from './fonts';
 import { lineCapFor, type RenderStyles } from './stroke';
 
 export const PT_PER_MM = 72 / 25.4;
@@ -50,7 +51,7 @@ type StrokedItem = LineItem | RectItem;
 
 type StrokeGroup = { style: StyleKey; dash: LineItem['dash']; items: StrokedItem[] };
 
-type FontEntry = { bytes: Uint8Array; characters: Set<number>; name: string };
+type FontEntry = { bytes: Uint8Array; characters: Set<number>; name: string; role: FontRole };
 
 type FontStack = {
   entries: FontEntry[];
@@ -114,9 +115,11 @@ function strokeOperators(group: StrokeGroup, styles: RenderStyles, pageHeight: n
   ];
 }
 
-function splitRuns(text: string, entries: FontEntry[], missing: Set<string>): TextRun[] {
+function splitRuns(item: TextItem, allEntries: FontEntry[], missing: Set<string>): TextRun[] {
+  const role = fontRoleOf(item);
+  const entries = allEntries.filter((entry) => entry.role === role);
   const runs: TextRun[] = [];
-  for (const char of text) {
+  for (const char of item.text) {
     const codePoint = char.codePointAt(0) ?? 0;
     const entry = entries.find((candidate) => candidate.characters.has(codePoint));
     if (!entry) {
@@ -139,7 +142,7 @@ async function textOperators(
   pageHeight: number,
   missing: Set<string>,
 ): Promise<PDFOperator[]> {
-  const runs = splitRuns(item.text, fonts.entries, missing);
+  const runs = splitRuns(item, fonts.entries, missing);
   if (runs.length === 0) return [];
   const size = mmToPt(item.size);
   const placed = await Promise.all(
@@ -176,12 +179,13 @@ function samePage(a: Page, b: Page): boolean {
 }
 
 async function fontStack(document: PDFDocument, fonts: EmbeddableFont[]): Promise<FontStack> {
-  const entries = fonts.map(({ bytes, postscriptName }, index) => {
+  const entries = fonts.map(({ bytes, postscriptName, role }, index) => {
     const font = openFont(bytes);
     return {
       bytes,
       characters: new Set(font.characterSet),
       name: `${subsetTag(index)}+${postscriptName}`,
+      role: role ?? 'ui',
     };
   });
   const embedded = new Map<FontEntry, PDFFont>();
@@ -207,7 +211,9 @@ type SheetRenderer = {
 
 type SheetRef = ReturnType<PDFDocument['context']['register']>;
 
-async function sheetForm(page: Page, { document, styles, stack, missing }: SheetRenderer) {
+type FormContent = { width: number; height: number; items: Item[] };
+
+async function sheetForm(page: FormContent, { document, styles, stack, missing }: SheetRenderer) {
   const fontNames = new Map<PDFFont, string>();
   const operators: PDFOperator[] = groupStrokes(page.items).flatMap((group) =>
     strokeOperators(group, styles, page.height),
@@ -222,6 +228,14 @@ async function sheetForm(page: Page, { document, styles, stack, missing }: Sheet
     Resources: { Font: fontResources },
   });
   return document.context.register(stream);
+}
+
+// O papel é uma Form XObject compartilhada; os caracteres de cada página vão numa forma própria,
+// para 50 páginas de caligrafia não repetirem a grade.
+async function drawOverlay(page: Page, pdfPage: PDFPage, renderer: SheetRenderer) {
+  if (!page.overlay?.length) return;
+  const overlay = await sheetForm({ ...page, items: page.overlay }, renderer);
+  pdfPage.pushOperators(drawObject(pdfPage.node.newXObject('Overlay', overlay)));
 }
 
 export async function renderPdf(
@@ -253,6 +267,7 @@ export async function renderPdf(
     const pdfPage = document.addPage([mmToPt(page.width), mmToPt(page.height)]);
     const name = pdfPage.node.newXObject('Sheet', form.ref);
     pdfPage.pushOperators(drawObject(name));
+    await drawOverlay(page, pdfPage, renderer);
   }
 
   const { missing } = renderer;

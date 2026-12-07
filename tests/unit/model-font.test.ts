@@ -48,7 +48,9 @@ describe('model font slices (LXGW WenKai)', () => {
   it('centres glyphs on the ideographic body the layout assumes', () => {
     const slice = sliceFor('口');
     const font = openFont(readFileSync(join(FONTS, slice?.file ?? '')));
-    const os2 = font['OS/2'] as { typoAscender: number; typoDescender: number };
+    const os2 = (
+      font as unknown as Record<'OS/2', { typoAscender: number; typoDescender: number }>
+    )['OS/2'];
     const center = (os2.typoAscender + os2.typoDescender) / 2 / font.unitsPerEm;
     expect(MODEL_EM_CENTER).toBeCloseTo(center, 3);
   });

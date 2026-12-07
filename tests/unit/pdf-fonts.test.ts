@@ -1,3 +1,4 @@
+import { PDFDict, PDFDocument, PDFName, PDFRawStream } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_CONFIG } from '@/core/config/defaults';
@@ -9,6 +10,7 @@ import { renderPdf } from '@/render/pdf';
 import { fontSource } from '../support/fonts';
 import { readPdf } from '../support/pdf-reader';
 import { renderConfig } from '../support/render';
+import { nihaoSheet, withTrace } from '../support/trace';
 
 function recordingSource(): { source: FontSource; catalogs: FontCatalog[] } {
   const catalogs: FontCatalog[] = [];
@@ -26,6 +28,22 @@ function recordingSource(): { source: FontSource; catalogs: FontCatalog[] } {
 
 const withTitle = (title: string, labels: 'zh' | 'ui' | 'both' = 'ui') =>
   applyOverrides(DEFAULT_CONFIG, { header: { enabled: true, title, labels } });
+
+function nihaoSheetWithoutTrace() {
+  const { trace: _trace, ...paper } = nihaoSheet();
+  return paper;
+}
+
+async function embeddedFontBytes(bytes: Uint8Array): Promise<number> {
+  const document = await PDFDocument.load(bytes);
+  return document.context
+    .enumerateIndirectObjects()
+    .map(([, object]) =>
+      object instanceof PDFDict ? object.lookup(PDFName.of('FontFile2')) : null,
+    )
+    .filter((file): file is PDFRawStream => file instanceof PDFRawStream)
+    .reduce((sum, file) => sum + file.contents.length, 0);
+}
 
 describe('fonts for a scene', () => {
   it('keeps pinyin tones and common punctuation on the build-time cut', async () => {
@@ -78,4 +96,20 @@ describe('fonts for a scene', () => {
     await fontFilesFor(layout(resolvePreset('composition-420-tian')), source);
     expect(catalogs).toEqual(['base']);
   });
+
+  it('loads no model font without calligraphy', async () => {
+    const { source, catalogs } = recordingSource();
+    await fontFilesFor(layout(nihaoSheetWithoutTrace()), source);
+    expect(catalogs).not.toContain('model');
+  });
+
+  it.each(['一二三四五六七八九十', '着行了鹰龍學習書寫讀'])(
+    'embeds less than 150 KB of font for 10 characters (%s)',
+    async (text) => {
+      const config = withTrace(resolvePreset('tian-16'), { text, traceCopies: 0 });
+      const { bytes, warnings } = await renderConfig(config);
+      expect(warnings).toEqual([]);
+      expect(await embeddedFontBytes(bytes)).toBeLessThan(150_000);
+    },
+  );
 });

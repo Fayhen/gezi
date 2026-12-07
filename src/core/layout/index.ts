@@ -70,6 +70,7 @@ export function layout(config: SheetConfig, options: LayoutOptions = {}): Scene 
       cellsPerPage: grid.cols * grid.rows,
       cell: roundMm(grid.cell),
       pages: pageCount,
+      ...(overlays && traced ? { characters: traced.characters } : {}),
     },
     warnings: [
       ...grid.warnings,

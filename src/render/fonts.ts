@@ -1,38 +1,72 @@
 import type { Scene, TextItem } from '@/core/scene/types';
+import { type CodePointRange, coversCodePoint } from '@/core/trace/coverage';
 
-export type CodePointRange = [first: number, last: number];
+export type { CodePointRange };
 
 export type FontFile = { file: string; ranges: CodePointRange[]; postscriptName: string };
 
-export type EmbeddableFont = { bytes: Uint8Array; postscriptName: string };
+// 'model' só desenha os caracteres do modo caligrafia; 'ui' é o resto (pinyin, cabeçalho, contador).
+export type FontRole = 'ui' | 'model';
 
-export type FontCatalog = 'base' | 'slices';
+export type SceneFont = FontFile & { role: FontRole };
+
+export type EmbeddableFont = { bytes: Uint8Array; postscriptName: string; role?: FontRole };
+
+export type FontCatalog = 'base' | 'slices' | 'model';
 
 export type FontSource = {
   catalog: (name: FontCatalog) => Promise<FontFile[]>;
   bytes: (file: string) => Promise<Uint8Array>;
 };
 
-export function sceneCodePoints(scene: Scene): Set<number> {
-  const texts = scene.pages
-    .flatMap((page) => page.items)
+export function fontRoleOf(item: TextItem): FontRole {
+  return item.font === 'model' ? 'model' : 'ui';
+}
+
+function sceneTexts(scene: Scene): TextItem[] {
+  return scene.pages
+    .flatMap((page) => [...page.items, ...(page.overlay ?? [])])
     .filter((item): item is TextItem => item.t === 'text');
+}
+
+function codePointsOf(texts: TextItem[]): Set<number> {
   return new Set(texts.flatMap((item) => [...item.text].map((char) => char.codePointAt(0) ?? 0)));
 }
 
-function covers(font: FontFile, codePoint: number): boolean {
-  return font.ranges.some(([first, last]) => codePoint >= first && codePoint <= last);
+export function sceneCodePoints(scene: Scene, role: FontRole = 'ui'): Set<number> {
+  return codePointsOf(sceneTexts(scene).filter((item) => fontRoleOf(item) === role));
 }
 
-export async function fontFilesFor(scene: Scene, source: FontSource): Promise<FontFile[]> {
+function covering(fonts: FontFile[], codePoints: number[]): FontFile[] {
+  return fonts.filter((font) =>
+    codePoints.some((codePoint) => coversCodePoint(font.ranges, codePoint)),
+  );
+}
+
+async function uiFontFiles(scene: Scene, source: FontSource): Promise<FontFile[]> {
   const base = await source.catalog('base');
-  const uncovered = [...sceneCodePoints(scene)].filter(
-    (codePoint) => !base.some((font) => covers(font, codePoint)),
+  const uncovered = [...sceneCodePoints(scene, 'ui')].filter(
+    (codePoint) => !base.some((font) => coversCodePoint(font.ranges, codePoint)),
   );
   if (uncovered.length === 0) return base;
-  const slices = await source.catalog('slices');
-  const needed = slices.filter((slice) => uncovered.some((codePoint) => covers(slice, codePoint)));
-  return [...base, ...needed];
+  return [...base, ...covering(await source.catalog('slices'), uncovered)];
+}
+
+async function modelFontFiles(scene: Scene, source: FontSource): Promise<FontFile[]> {
+  const codePoints = [...sceneCodePoints(scene, 'model')];
+  if (codePoints.length === 0) return [];
+  return covering(await source.catalog('model'), codePoints);
+}
+
+export async function fontFilesFor(scene: Scene, source: FontSource): Promise<SceneFont[]> {
+  const [ui, model] = await Promise.all([
+    uiFontFiles(scene, source),
+    modelFontFiles(scene, source),
+  ]);
+  return [
+    ...ui.map((font) => ({ ...font, role: 'ui' as const })),
+    ...model.map((font) => ({ ...font, role: 'model' as const })),
+  ];
 }
 
 export async function fontsFor(scene: Scene, source: FontSource): Promise<EmbeddableFont[]> {
@@ -40,8 +74,13 @@ export async function fontsFor(scene: Scene, source: FontSource): Promise<Embedd
   return Promise.all(files.map((font) => embeddable(font, source)));
 }
 
-export async function embeddable(font: FontFile, source: FontSource): Promise<EmbeddableFont> {
-  return { bytes: await source.bytes(font.file), postscriptName: font.postscriptName };
+export async function embeddable(
+  font: FontFile & { role?: FontRole },
+  source: FontSource,
+): Promise<EmbeddableFont> {
+  const bytes = await source.bytes(font.file);
+  const embeddableFont = { bytes, postscriptName: font.postscriptName };
+  return font.role ? { ...embeddableFont, role: font.role } : embeddableFont;
 }
 
 export function fetchFontSource(baseUrl: string): FontSource {

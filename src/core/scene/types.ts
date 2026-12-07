@@ -37,7 +37,14 @@ export type Item = LineItem | RectItem | TextItem;
 // (os caracteres do modo caligrafia).
 export type Page = { width: Mm; height: Mm; items: Item[]; overlay?: TextItem[] };
 
-export type Summary = { cols: number; rows: number; cellsPerPage: number; cell: Mm; pages: number };
+export type Summary = {
+  cols: number;
+  rows: number;
+  cellsPerPage: number;
+  cell: Mm;
+  pages: number;
+  characters?: string;
+};
 
 export type WarningCode =
   | 'margin-may-clip'
