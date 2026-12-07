@@ -3,7 +3,9 @@ import { batch, effect } from '@preact/signals';
 import type { TraceConfig } from '@/core/config/schema';
 import { decodeTrace, encodeTrace } from '@/core/config/trace-url';
 import { layout } from '@/core/layout';
+import modelKaiCss from '@/styles/generated/model-kai.css?url';
 import type { EditorState } from '@/ui/state/editor-state';
+import { loadStylesheet } from '@/ui/stylesheet';
 
 import { followTraceSources } from './trace-sources';
 
@@ -14,7 +16,7 @@ let fontRequested = false;
 function loadModelFont(): void {
   if (fontRequested) return;
   fontRequested = true;
-  void import('@/styles/generated/model-kai.css');
+  loadStylesheet(modelKaiCss);
 }
 
 // Carregado por import() só com o opt-in: o layout dos caracteres, a fonte modelo e o pinyin

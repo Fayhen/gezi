@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_TRACE } from '@/core/config/defaults';
 import { layout } from '@/core/layout';
@@ -6,6 +6,9 @@ import { DEFAULT_PRESET_ID } from '@/core/presets';
 import { withText } from '@/core/trace/overrides';
 import { setTrace, startCalligraphy } from '@/ui/calligraphy/calligraphy-runtime';
 import { createEditorState, openInitialSheet, sheetAddress } from '@/ui/state/editor-state';
+import { loadStylesheet } from '@/ui/stylesheet';
+
+vi.mock('@/ui/stylesheet', () => ({ loadStylesheet: vi.fn() }));
 
 const NIHAO = { ...DEFAULT_TRACE, text: '你好世界' };
 
@@ -13,7 +16,9 @@ describe('editor state with calligraphy', () => {
   it('writes the text in the fragment, never in the query, once calligraphy runs', () => {
     const state = createEditorState();
     const stop = startCalligraphy(state);
+    expect(loadStylesheet).not.toHaveBeenCalled();
     setTrace(state, NIHAO);
+    expect(loadStylesheet).toHaveBeenCalledOnce();
     expect(state.query.value).toBe('v=1&m=composition-420-tian');
     expect(state.fragment.value).toBe(new URLSearchParams({ t: '你好世界' }).toString());
     setTrace(state, undefined);
