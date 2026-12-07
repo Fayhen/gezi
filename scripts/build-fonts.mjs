@@ -1,4 +1,4 @@
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -218,8 +218,14 @@ async function cutModelFont(notoSlices) {
     keepAllGlyphs: true,
   });
   const font = fontkit.create(full);
-  const codePoints = [...font.characterSet].sort((a, b) => a - b);
+  // Só os Han: uma fatia com U+0020 seria baixada em toda prévia, porque o navegador tira as
+  // métricas da linha da face que cobre o espaço ("first available font" do CSS Fonts).
+  const codePoints = [...font.characterSet]
+    .filter((codePoint) => HAN.test(String.fromCodePoint(codePoint)))
+    .sort((a, b) => a - b);
   const slices = modelSliceMembers(codePoints, notoSlices);
+  await rm(join(outDir, 'model'), { recursive: true, force: true });
+  await rm(join(stylesDir, 'model'), { recursive: true, force: true });
   await mkdir(join(outDir, 'model'), { recursive: true });
   await mkdir(join(stylesDir, 'model'), { recursive: true });
   const files = await Promise.all(
@@ -245,9 +251,8 @@ async function cutModelFont(notoSlices) {
     postscriptName: font.postscriptName,
   }));
   await writeFile(catalog, `${JSON.stringify(entries)}\n`);
-  // A interface só precisa saber se a fonte tem o caractere: faixas dos Han, sem as fatias.
-  const han = codePoints.filter((codePoint) => HAN.test(String.fromCodePoint(codePoint)));
-  await writeFile(coverageFile, `${JSON.stringify(toRanges(han))}\n`);
+  // A interface só precisa saber se a fonte tem o caractere: as faixas, sem as fatias.
+  await writeFile(coverageFile, `${JSON.stringify(toRanges(codePoints))}\n`);
 }
 
 await mkdir(outDir, { recursive: true });

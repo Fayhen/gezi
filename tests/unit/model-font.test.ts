@@ -43,7 +43,11 @@ describe('model font slices (LXGW WenKai)', () => {
   it('puts each code point in one slice only', () => {
     const codePoints = catalog.flatMap((slice) => slice.ranges.flatMap(expandRange));
     expect(new Set(codePoints).size).toBe(codePoints.length);
-    expect(codePoints.length).toBeGreaterThan(30_000);
+    expect(codePoints.length).toBeGreaterThan(20_000);
+  });
+
+  it('leaves the space and Latin out, so the preview never downloads a slice for line metrics', () => {
+    for (const char of ' Aa0nǐ') expect(sliceFor(char), JSON.stringify(char)).toBeUndefined();
   });
 
   it('publishes a Han-only coverage table that matches the slices', () => {
