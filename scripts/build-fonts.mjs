@@ -209,8 +209,10 @@ async function cutModelFont(notoSlices) {
   const catalog = join(outDir, 'model.json');
   const coverageFile = join(outDir, 'model-coverage.json');
   const css = join(stylesDir, 'model-kai.css');
-  const sources = [source, fileURLToPath(import.meta.url)];
-  const outputs = [catalog, coverageFile, css];
+  // A partição vem do CSS da Noto Sans SC; apagar uma pasta model/ também obriga a refazer.
+  const notoCss = join(dirname(dirname(notoSlices[0].source)), '400.css');
+  const sources = [source, notoCss, fileURLToPath(import.meta.url)];
+  const outputs = [catalog, coverageFile, css, join(outDir, 'model'), join(stylesDir, 'model')];
   const fresh = await Promise.all(outputs.map((output) => isFresh(output, sources)));
   if (fresh.every(Boolean)) return;
   const full = await subsetFont(await readFile(source), null, {
