@@ -1,4 +1,5 @@
-import { MAX_PAGES, type SheetConfig, type TraceConfig } from '@/core/config/schema';
+import { MAX_PAGES } from '@/core/config/limits';
+import type { SheetConfig, TraceConfig } from '@/core/config/schema';
 import type { HexColor } from '@/core/config/types';
 import { roundMm } from '@/core/scene/round';
 import type { Mm, TextItem, Warning } from '@/core/scene/types';

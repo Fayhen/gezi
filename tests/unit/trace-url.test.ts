@@ -2,7 +2,8 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_TRACE } from '@/core/config/defaults';
-import { decodeConfig, decodeTrace, encodeConfig, encodeTrace } from '@/core/config/url';
+import { decodeSheet, decodeTrace, encodeTrace } from '@/core/config/trace-url';
+import { decodeConfig, encodeConfig } from '@/core/config/url';
 import { validateConfig } from '@/core/config/validate';
 import { resolvePreset } from '@/core/presets';
 
@@ -22,7 +23,7 @@ describe('calligraphy text in the URL fragment', () => {
     fc.assert(
       fc.property(sheetConfigArbitrary, traceConfigArbitrary, (paper, trace) => {
         const config = { ...paper, trace };
-        const decoded = decodeConfig(encodeConfig(config, 'tian-16'), encodeTrace(trace));
+        const decoded = decodeSheet(encodeConfig(config, 'tian-16'), encodeTrace(trace));
         expect(decoded).toEqual({ config, presetId: 'tian-16', warnings: [] });
       }),
       { numRuns: 300 },
@@ -51,7 +52,7 @@ describe('calligraphy text in the URL fragment', () => {
     const config = { ...resolvePreset('tian-16'), trace: { ...DEFAULT_TRACE, text: '你好世界' } };
     const query = encodeConfig(config, 'tian-16');
     expect(query).toBe('v=1&m=tian-16');
-    expect(decodeConfig(query, `#${encodeTrace(config.trace)}`).config).toEqual(config);
+    expect(decodeSheet(query, `#${encodeTrace(config.trace)}`).config).toEqual(config);
   });
 
   it('falls back to the default, with a warning, for each bad trace field', () => {
@@ -66,7 +67,7 @@ describe('calligraphy text in the URL fragment', () => {
 
   it('leaves a v1 link without a fragment unchanged', () => {
     const query = 'v=1&m=composition-420-tian&g=fang';
-    expect(decodeConfig(query)).toEqual(decodeConfig(query, ''));
+    expect(decodeSheet(query, '')).toEqual(decodeConfig(query));
     expect(decodeConfig(query).config.trace).toBeUndefined();
   });
 });

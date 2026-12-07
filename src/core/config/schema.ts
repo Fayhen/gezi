@@ -1,10 +1,9 @@
 import { z } from 'zod/mini';
 
-import { hanCharacters, MAX_TRACE_CHARACTERS } from '@/core/trace/han';
-
+import { MAX_PAGES, MAX_TRACE_CHARACTERS } from './limits';
 import type { HexColor } from './types';
 
-export const MAX_PAGES = 50;
+export { MAX_PAGES, MAX_TRACE_CHARACTERS };
 
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
 
@@ -27,22 +26,30 @@ const stroke = z.object({ color: hexColor, width: strokeWidth });
 export const MAX_TRACE_TEXT_LENGTH = 400;
 export const TRACE_PINYIN_MODES = ['auto', 'off'] as const;
 
-const traceText = z.string().check(
-  z.maxLength(MAX_TRACE_TEXT_LENGTH),
-  z.superRefine((text, context) => {
-    if (hanCharacters(text).length <= MAX_TRACE_CHARACTERS) return;
-    context.addIssue({
-      code: 'too_big',
-      maximum: MAX_TRACE_CHARACTERS,
-      origin: 'string',
-      input: text,
-      inclusive: true,
-    });
-  }),
-);
+// Conta os Han aqui, sem importar src/core/trace: o schema está na ilha do editor, e o resto do
+// modo caligrafia carrega só por import().
+const HAN_CHARACTERS = /\p{Script=Han}/gu;
+
+function fitsTraceLimits(text: string): boolean {
+  const han = text.match(HAN_CHARACTERS)?.length ?? 0;
+  return text.length <= MAX_TRACE_TEXT_LENGTH && han <= MAX_TRACE_CHARACTERS;
+}
+
+// refine com params custa bem menos na ilha que superRefine; validate.ts lê params.max como too-big.
+const traceText = z
+  .string()
+  .check(z.refine(fitsTraceLimits, { params: { max: MAX_TRACE_CHARACTERS } }));
 
 const READING = /^[^\s,:]{1,12}$/u;
 const CHARACTER_INDEX = /^\d+$/;
+
+function isOverrides(value: unknown): value is Record<string, string> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  return Object.entries(value).every(
+    ([index, reading]) =>
+      CHARACTER_INDEX.test(index) && typeof reading === 'string' && READING.test(reading),
+  );
+}
 
 export const traceSchema = z.object({
   text: traceText,
@@ -50,10 +57,7 @@ export const traceSchema = z.object({
   traceCopies: z.int().check(z.gte(0), z.lte(10)),
   traceOpacity: between(0.15, 0.4),
   pinyin: z.enum(TRACE_PINYIN_MODES),
-  pinyinOverrides: z.record(
-    z.string().check(z.regex(CHARACTER_INDEX)),
-    z.string().check(z.regex(READING)),
-  ),
+  pinyinOverrides: z.custom<Record<string, string>>(isOverrides),
   dedupe: z.boolean(),
 });
 

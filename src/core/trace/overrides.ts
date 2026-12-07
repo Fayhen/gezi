@@ -33,3 +33,11 @@ export function remapOverrides(previousText: string, nextText: string, overrides
   }
   return remapped;
 }
+
+export function withText(trace: TraceConfig, text: string): TraceConfig {
+  return {
+    ...trace,
+    text,
+    pinyinOverrides: remapOverrides(trace.text, text, trace.pinyinOverrides),
+  };
+}
