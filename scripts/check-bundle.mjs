@@ -17,9 +17,11 @@ async function single(pattern) {
 // Worker medido no M3 (626 KB); ilha do editor medida no M4 com zod/mini (106 KB, 36 KB gzip).
 // Ilha subiu para 118 KB / 40 KB gzip na issue #30: o limite de aninhamento e complexidade dividiu
 // componentes em funções menores (114 KB, 38,8 KB gzip), sem recurso novo.
+// Ilha subiu para 121 KB / 41 KB gzip na issue #32: o modo caligrafia carrega por import(), mas o
+// opt-in, o carregador do runtime e a validação do trace ficam na ilha (117,3 KB, 40,05 KB gzip).
 const BUDGETS = [
   { name: 'PDF worker', files: () => single(/^pdf\.worker-.*\.js$/), raw: 660_000, gzip: 215_000 },
-  { name: 'Editor island', files: () => islandChunks(ASSETS), raw: 118_000, gzip: 40_000 },
+  { name: 'Editor island', files: () => islandChunks(ASSETS), raw: 121_000, gzip: 41_000 },
 ];
 
 let failed = false;
