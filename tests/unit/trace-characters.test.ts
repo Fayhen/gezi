@@ -31,6 +31,12 @@ describe('traceCharacters', () => {
     ]);
   });
 
+  it('treats the iteration marks 々 and 〻 as other characters', () => {
+    const result = traceCharacters(trace({ text: '人々〻' }));
+    expect(result.characters.map(({ char }) => char)).toEqual(['人']);
+    expect(hanCharacters('人々〻〇')).toEqual(['人', '〇']);
+  });
+
   it('leaves out characters the model font does not cover, keeping the indices', () => {
     const coverage: [number, number][] = [
       [0x4f60, 0x4f60],

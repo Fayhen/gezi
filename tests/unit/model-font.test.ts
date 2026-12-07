@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 
 import { MODEL_EM_CENTER, PINYIN_X_HEIGHT_EM } from '@/core/layout/trace';
 import { coversCodePoint } from '@/core/trace/coverage';
-import { isHan } from '@/core/trace/han';
 import { openFont } from '@/render/font-file';
 import type { FontFile } from '@/render/fonts';
 
@@ -56,11 +55,14 @@ describe('model font slices (LXGW WenKai)', () => {
       number,
     ][];
     const tableCodePoints = table.flatMap(expandRange);
-    const hanInSlices = catalog
+    const inSlices = catalog
       .flatMap((slice) => slice.ranges.flatMap(expandRange))
-      .filter((codePoint) => isHan(String.fromCodePoint(codePoint)))
       .sort((a, b) => a - b);
-    expect(tableCodePoints).toEqual(hanInSlices);
+    expect(tableCodePoints).toEqual(inSlices);
+    const scriptHan = /\p{Script=Han}/u;
+    expect(inSlices.every((codePoint) => scriptHan.test(String.fromCodePoint(codePoint)))).toBe(
+      true,
+    );
   });
 
   it('centres glyphs on the ideographic body the layout assumes', () => {

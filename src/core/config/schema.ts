@@ -30,15 +30,17 @@ export const TRACE_PINYIN_MODES = ['auto', 'off'] as const;
 // modo caligrafia carrega só por import().
 const HAN_CHARACTERS = /\p{Script=Han}/gu;
 
-function fitsTraceLimits(text: string): boolean {
-  const han = text.match(HAN_CHARACTERS)?.length ?? 0;
-  return text.length <= MAX_TRACE_TEXT_LENGTH && han <= MAX_TRACE_CHARACTERS;
+function fitsHanLimit(text: string): boolean {
+  return (text.match(HAN_CHARACTERS)?.length ?? 0) <= MAX_TRACE_CHARACTERS;
 }
 
 // refine com params custa bem menos na ilha que superRefine; validate.ts lê params.max como too-big.
 const traceText = z
   .string()
-  .check(z.refine(fitsTraceLimits, { params: { max: MAX_TRACE_CHARACTERS } }));
+  .check(
+    z.maxLength(MAX_TRACE_TEXT_LENGTH),
+    z.refine(fitsHanLimit, { params: { max: MAX_TRACE_CHARACTERS } }),
+  );
 
 const READING = /^[^\s,:]{1,12}$/u;
 const CHARACTER_INDEX = /^\d+$/;

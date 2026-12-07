@@ -89,4 +89,11 @@ describe('calligraphy text limits', () => {
       { path: 'trace.text', code: 'too-big', params: { max: 100 } },
     ]);
   });
+
+  it('reports the 400-character limit, not the Chinese one, for long text with few characters', () => {
+    const result = validateConfig(withText(`字${'a'.repeat(400)}`));
+    expect(!result.ok && result.issues).toEqual([
+      { path: 'trace.text', code: 'too-big', params: { max: 400 } },
+    ]);
+  });
 });
