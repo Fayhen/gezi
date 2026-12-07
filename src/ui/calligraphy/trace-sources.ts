@@ -1,63 +1,111 @@
 import { batch, computed, effect, signal } from '@preact/signals';
 
 import type { CodePointRange } from '@/core/trace/coverage';
-import type { Polyphone } from '@/pinyin/pinyin-readings';
+import type { Polyphone, readingsOf } from '@/pinyin/pinyin-readings';
 import type { EditorState } from '@/ui/state/editor-state';
 
-type Sources = {
-  readingsOf: typeof import('@/pinyin/pinyin-readings').readingsOf;
-  coverage: CodePointRange[] | undefined;
-};
+type ReadingsOf = typeof readingsOf;
+type TextReadings = { text: string; readings: ReturnType<ReadingsOf>['readings'] };
 
-let sources: Promise<Sources> | undefined;
+let readingsModule: Promise<ReadingsOf> | undefined;
+let coverageTable: Promise<CodePointRange[]> | undefined;
 
 // Os caracteres com mais de uma leitura no texto atual, para o seletor de leituras.
 export const polyphones = signal<readonly Polyphone[]>([]);
 
-async function fetchCoverage(): Promise<CodePointRange[] | undefined> {
+// Uma falha (offline antes do cache, rede instável) não fica guardada: a próxima edição tenta de novo.
+function retryable<T>(load: () => Promise<T>, forget: () => void): Promise<T> {
+  const loading = load();
+  loading.catch(forget);
+  return loading;
+}
+
+async function fetchCoverage(): Promise<CodePointRange[]> {
   const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-  try {
-    const response = await fetch(`${base}fonts/model-coverage.json`);
-    return response.ok ? ((await response.json()) as CodePointRange[]) : undefined;
-  } catch {
-    return undefined;
-  }
+  const response = await fetch(`${base}fonts/model-coverage.json`);
+  if (!response.ok) throw new Error(`model-coverage.json: ${response.status}`);
+  return (await response.json()) as CodePointRange[];
 }
 
-// O pinyin-pro (142 KB gzip) e a tabela de cobertura só baixam quando a folha tem caracteres.
-function loadSources(): Promise<Sources> {
-  sources ??= Promise.all([import('@/pinyin/pinyin-readings'), fetchCoverage()]).then(
-    ([{ readingsOf }, coverage]) => ({ readingsOf, coverage }),
+function loadCoverage(): Promise<CodePointRange[]> {
+  coverageTable ??= retryable(fetchCoverage, () => {
+    coverageTable = undefined;
+  });
+  return coverageTable;
+}
+
+// O pinyin-pro (142 KB gzip) só baixa quando a folha tem caracteres e o pinyin automático.
+function loadReadings(): Promise<ReadingsOf> {
+  readingsModule ??= retryable(
+    () => import('@/pinyin/pinyin-readings').then((module) => module.readingsOf),
+    () => {
+      readingsModule = undefined;
+    },
   );
-  return sources;
+  return readingsModule;
 }
 
-function clearSources(state: EditorState): void {
-  batch(() => {
-    state.traceSources.value = undefined;
-    polyphones.value = [];
+function followCoverage(state: EditorState, coverage: { value: CodePointRange[] | undefined }) {
+  const text = computed(() => state.config.value.trace?.text);
+  return effect(() => {
+    if (text.value === undefined || coverage.value) return;
+    loadCoverage().then(
+      (table) => {
+        coverage.value = table;
+      },
+      () => undefined,
+    );
   });
 }
 
-export function followTraceSources(state: EditorState): () => void {
-  const text = computed(() => state.config.value.trace?.text);
+function followReadings(state: EditorState, read: { value: TextReadings | undefined }) {
+  const text = computed(() => {
+    const trace = state.config.value.trace;
+    return trace?.pinyin === 'auto' ? trace.text : undefined;
+  });
   return effect(() => {
     const current = text.value;
     if (current === undefined) {
-      clearSources(state);
+      polyphones.value = [];
       return;
     }
     let cancelled = false;
-    void loadSources().then(({ readingsOf, coverage }) => {
-      if (cancelled) return;
-      const read = readingsOf(current);
-      batch(() => {
-        state.traceSources.value = { readings: read.readings, coverage };
-        polyphones.value = read.polyphones;
-      });
-    });
+    loadReadings().then(
+      (readingsOf) => {
+        if (cancelled) return;
+        const result = readingsOf(current);
+        batch(() => {
+          read.value = { text: current, readings: result.readings };
+          polyphones.value = result.polyphones;
+        });
+      },
+      () => undefined,
+    );
     return () => {
       cancelled = true;
     };
   });
+}
+
+// As leituras chegam depois do texto: só valem para o texto de onde vieram, senão o pinyin
+// sairia deslocado por um instante.
+export function followTraceSources(state: EditorState): () => void {
+  const coverage = signal<CodePointRange[] | undefined>(undefined);
+  const read = signal<TextReadings | undefined>(undefined);
+  const stopCoverage = followCoverage(state, coverage);
+  const stopReadings = followReadings(state, read);
+  const stopSources = effect(() => {
+    const trace = state.config.value.trace;
+    if (!trace) {
+      state.traceSources.value = undefined;
+      return;
+    }
+    const readings = read.value?.text === trace.text ? read.value.readings : undefined;
+    state.traceSources.value = { readings, coverage: coverage.value };
+  });
+  return () => {
+    stopCoverage();
+    stopReadings();
+    stopSources();
+  };
 }

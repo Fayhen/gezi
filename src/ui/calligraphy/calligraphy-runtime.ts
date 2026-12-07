@@ -11,7 +11,7 @@ import { followTraceSources } from './trace-sources';
 
 let fontRequested = false;
 
-// As 164 fatias da LXGW WenKai só entram com o modo caligrafia; o navegador baixa só as que
+// As 134 fatias da LXGW WenKai só entram com o modo caligrafia; o navegador baixa só as que
 // cobrem os caracteres desenhados (unicode-range).
 function loadModelFont(): void {
   if (fontRequested) return;
@@ -19,8 +19,6 @@ function loadModelFont(): void {
   loadStylesheet(modelKaiCss);
 }
 
-// Carregado por import() só com o opt-in: o layout dos caracteres, a fonte modelo e o pinyin
-// ficam fora da ilha do editor.
 // O merge profundo de edit() juntaria as chaves de pinyinOverrides; o trace troca inteiro.
 export function setTrace(state: EditorState, trace: TraceConfig | undefined): void {
   const { trace: _previous, ...paper } = state.draft.value;
@@ -39,6 +37,8 @@ function openFragment(state: EditorState): void {
   });
 }
 
+// Carregado por import() só com o opt-in: o layout dos caracteres, a fonte modelo e o pinyin
+// ficam fora da ilha do editor.
 export function startCalligraphy(state: EditorState): () => void {
   openFragment(state);
   state.sheetLayout.value = layout;

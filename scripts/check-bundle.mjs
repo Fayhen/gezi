@@ -23,12 +23,13 @@ const BUDGETS = [
   { name: 'PDF worker', files: () => single(/^pdf\.worker-.*\.js$/), raw: 660_000, gzip: 215_000 },
   { name: 'Editor island', files: () => islandChunks(ASSETS), raw: 121_000, gzip: 41_000 },
   // Chunks do modo caligrafia, carregados por import() (issue #32). Medidos no M5 sem a seção:
-  // runtime 5,8 KB (2,7 KB gzip); pinyin-pro 287,7 KB (141,3 KB gzip).
+  // runtime 5,8 KB (2,7 KB gzip); pinyin-pro 287,7 KB (141,3 KB gzip). Runtime subiu para 6,3 KB
+  // (2,8 KB gzip) na revisão do #33: nova tentativa após falha e carga separada de pinyin e cobertura.
   {
     name: 'Calligraphy runtime',
     files: () => single(/^calligraphy-runtime\..*\.js$/),
-    raw: 6_100,
-    gzip: 2_850,
+    raw: 6_600,
+    gzip: 3_000,
   },
   {
     name: 'Pinyin readings',
