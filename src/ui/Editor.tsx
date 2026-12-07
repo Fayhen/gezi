@@ -11,7 +11,7 @@ import {
   type Editor as EditorModel,
   I18nContext,
 } from './context';
-import { calligraphyEnabled } from './labs';
+import { calligraphyEnabled, hasTraceFragment } from './labs';
 import { ControlPanel, type PanelSection } from './panel/ControlPanel';
 import { AdvancedSection } from './panel/sections/AdvancedSection';
 import { GridSection } from './panel/sections/GridSection';
@@ -61,6 +61,23 @@ function useCalligraphyRuntime(state: EditorModel['state'], enabled: boolean) {
 
 // Depois da hidratação: a URL (ou a última folha) substitui o padrão renderizado no build,
 // e daí em diante cada mudança vai para a URL e para o localStorage.
+// Sem texto de caligrafia, a URL mantém outro fragmento (a âncora do link de pular).
+function hashFor(fragment: string): string {
+  if (fragment) return `#${fragment}`;
+  return hasTraceFragment(location.hash) ? '' : location.hash;
+}
+
+// Colar um link que só muda o #t= não recarrega a página; recarregar abre o texto novo.
+function reloadOnNewText(state: EditorModel['state']): () => void {
+  const onHashChange = () => {
+    if (hasTraceFragment(location.hash) && location.hash.slice(1) !== state.fragment.value) {
+      location.reload();
+    }
+  };
+  addEventListener('hashchange', onHashChange);
+  return () => removeEventListener('hashchange', onHashChange);
+}
+
 function useSheetSync(
   { state, storage, preview }: EditorModel,
   onCalligraphy: (on: boolean) => void,
@@ -69,18 +86,20 @@ function useSheetSync(
     preview.value = storage.previewPrefs();
     const calligraphy = calligraphyEnabled(location.search, location.hash, browserStorage());
     openInitialSheet(state, location.search, storage.lastSheet(), location.hash);
-    if (!calligraphy) state.fragment.value = '';
     onCalligraphy(calligraphy);
-    return effect(() => {
+    const stopSync = effect(() => {
       const query = state.query.value;
       const fragment = state.fragment.value;
-      history.replaceState(
-        history.state,
-        '',
-        `${location.pathname}?${query}${fragment ? `#${fragment}` : ''}`,
-      );
+      // Sem o opt-in o texto guardado continua guardado, só não vai para a URL.
+      const shown = calligraphy ? fragment : '';
+      history.replaceState(history.state, '', `${location.pathname}?${query}${hashFor(shown)}`);
       storage.saveSheet(sheetAddress(query, fragment));
     });
+    const stopReload = reloadOnNewText(state);
+    return () => {
+      stopSync();
+      stopReload();
+    };
   }, [state, storage, preview, onCalligraphy]);
 }
 

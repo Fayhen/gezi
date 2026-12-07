@@ -38,7 +38,7 @@ export type EditorState = {
   canDownload: ReadonlySignal<boolean>;
   query: ReadonlySignal<string>;
   // Texto da caligrafia na URL (sem o #). Abre com o do link ou da última folha; o runtime do modo
-  // (calligraphy/runtime.ts) decodifica e passa a mantê-lo.
+  // (calligraphy/calligraphy-runtime.ts) decodifica e passa a mantê-lo.
   fragment: Signal<string>;
   traceSources: Signal<TraceLayoutOptions | undefined>;
   layoutOptions: ReadonlySignal<LayoutOptions>;
@@ -118,7 +118,7 @@ export function createEditorState(
     if (result.ok) lastValid = result.config;
     return lastValid;
   });
-  // Até o modo caligrafia carregar (calligraphy/runtime.ts), a prévia desenha só o papel.
+  // Até o modo caligrafia carregar (calligraphy/calligraphy-runtime.ts), a prévia desenha só o papel.
   const sheetLayout = signal<SheetLayout>(layoutPaper);
   const scene = computed(() => sheetLayout.value(config.value, layoutOptions.value));
   const issues = computed(() => {
@@ -239,6 +239,19 @@ function linkedSheet(search: string): DecodedUrl | undefined {
   return [...query.keys()].length > 0 ? decodeConfig(query) : undefined;
 }
 
+// O texto do link vale primeiro. Sem ele, o texto guardado volta se a folha aberta é a mesma
+// (um recarregamento, ou um clique no link de pular que trocou o fragmento), não num link alheio.
+function initialFragment(
+  state: EditorState,
+  hash: string,
+  linked: boolean,
+  last: { query: string; fragment: string } | undefined,
+): string {
+  if (hasTraceFragment(hash)) return hash.replace(/^#/, '');
+  if (!last) return '';
+  return !linked || state.query.value === last.query ? last.fragment : '';
+}
+
 export function openInitialSheet(
   state: EditorState,
   search: string,
@@ -250,8 +263,7 @@ export function openInitialSheet(
   const linked = linkedSheet(search);
   if (linked) state.openLink(linked, lastSheet);
   else if (lastSheet) state.load(lastSheet.config, lastSheet.presetId, lastSheet.warnings);
-  const linkFragment = hasTraceFragment(hash) ? hash.replace(/^#/, '') : '';
-  state.fragment.value = linkFragment || (linked ? '' : (last?.fragment ?? ''));
+  state.fragment.value = initialFragment(state, hash, linked !== undefined, last);
 }
 
 export function warningsAt(warnings: readonly Warning[], path: string): Warning[] {

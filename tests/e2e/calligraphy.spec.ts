@@ -73,3 +73,26 @@ test('?labs=off forgets the opt-in', async ({ page }) => {
   await openEditor(page, 'en', '?labs=off');
   expect(await page.evaluate(() => localStorage.getItem('gezi.labs'))).toBeNull();
 });
+
+test('a link that changes only the text opens the new text', async ({ page }) => {
+  await openEditor(page, 'en', NIHAO_LINK);
+  await modelGlyphsReady(page);
+  const url = new URL(page.url());
+  url.hash = new URLSearchParams({ t: '一口' }).toString();
+  await page.evaluate((href) => {
+    location.href = href;
+  }, url.href);
+  await expect(sheet(page).getByText('口', { exact: true }).first()).toBeAttached();
+  await expect(sheet(page).getByText('你', { exact: true })).toHaveCount(0);
+});
+
+test('a visit without the opt-in keeps the stored text', async ({ page }) => {
+  await openEditor(page, 'en', NIHAO_LINK);
+  await modelGlyphsReady(page);
+  await page.evaluate(() => localStorage.removeItem('gezi.labs'));
+  await openEditor(page, 'en', '?v=1&m=pinyin-tian-16');
+  await expect(sheet(page)).toBeVisible();
+  expect(new URL(page.url()).hash).toBe('');
+  await openEditor(page, 'en', '?labs=calligraphy&v=1&m=pinyin-tian-16');
+  await modelGlyphsReady(page);
+});

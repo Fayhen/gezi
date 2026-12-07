@@ -104,6 +104,22 @@ describe('editor state with calligraphy', () => {
     expect(state.draft.value.trace).toMatchObject({ text: '好', traceCopies: 0 });
   });
 
+  it('keeps the stored text on a reload, even after the skip link replaced the fragment', () => {
+    const stored = sheetAddress('v=1&m=tian-16', 't=%E5%A5%BD');
+    for (const hash of ['', '#gz-panel']) {
+      const state = createEditorState();
+      openInitialSheet(state, '?v=1&m=tian-16', stored, hash);
+      expect(state.fragment.value, hash).toBe('t=%E5%A5%BD');
+    }
+  });
+
+  it('prefers the text of the link to the stored one', () => {
+    const stored = sheetAddress('v=1&m=tian-16', 't=%E5%A5%BD');
+    const state = createEditorState();
+    openInitialSheet(state, '?v=1&m=tian-16', stored, '#t=%E4%BD%A0');
+    expect(state.fragment.value).toBe('t=%E4%BD%A0');
+  });
+
   it('does not carry the last text into a link that has none', () => {
     const stored = sheetAddress('v=1&m=tian-16', 't=%E5%A5%BD');
     const state = createEditorState();
