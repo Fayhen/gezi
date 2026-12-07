@@ -4,7 +4,7 @@ import { DEFAULT_TRACE } from '@/core/config/defaults';
 import { layout } from '@/core/layout';
 import { DEFAULT_PRESET_ID } from '@/core/presets';
 import { withText } from '@/core/trace/overrides';
-import { setTrace, startCalligraphy } from '@/ui/calligraphy/runtime';
+import { setTrace, startCalligraphy } from '@/ui/calligraphy/calligraphy-runtime';
 import { createEditorState, openInitialSheet, sheetAddress } from '@/ui/state/editor-state';
 
 const NIHAO = { ...DEFAULT_TRACE, text: '你好世界' };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { readingsOf } from '@/pinyin/readings';
+import { readingsOf } from '@/pinyin/pinyin-readings';
 
 describe('pinyin readings', () => {
   it('reads "你好世界" as nǐ hǎo shì jiè', () => {

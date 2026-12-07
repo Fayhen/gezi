@@ -46,7 +46,7 @@ function useCalligraphyRuntime(state: EditorModel['state'], enabled: boolean) {
     if (!enabled) return;
     let stop: (() => void) | undefined;
     let cancelled = false;
-    void import('./calligraphy/runtime').then(({ startCalligraphy }) => {
+    void import('./calligraphy/calligraphy-runtime').then(({ startCalligraphy }) => {
       if (!cancelled) stop = startCalligraphy(state);
     });
     return () => {

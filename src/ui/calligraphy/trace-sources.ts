@@ -1,11 +1,11 @@
 import { batch, computed, effect, signal } from '@preact/signals';
 
 import type { CodePointRange } from '@/core/trace/coverage';
-import type { Polyphone } from '@/pinyin/readings';
+import type { Polyphone } from '@/pinyin/pinyin-readings';
 import type { EditorState } from '@/ui/state/editor-state';
 
 type Sources = {
-  readingsOf: typeof import('@/pinyin/readings').readingsOf;
+  readingsOf: typeof import('@/pinyin/pinyin-readings').readingsOf;
   coverage: CodePointRange[] | undefined;
 };
 
@@ -26,7 +26,7 @@ async function fetchCoverage(): Promise<CodePointRange[] | undefined> {
 
 // O pinyin-pro (142 KB gzip) e a tabela de cobertura só baixam quando a folha tem caracteres.
 function loadSources(): Promise<Sources> {
-  sources ??= Promise.all([import('@/pinyin/readings'), fetchCoverage()]).then(
+  sources ??= Promise.all([import('@/pinyin/pinyin-readings'), fetchCoverage()]).then(
     ([{ readingsOf }, coverage]) => ({ readingsOf, coverage }),
   );
   return sources;
