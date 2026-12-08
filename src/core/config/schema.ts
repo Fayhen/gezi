@@ -1,6 +1,9 @@
 import { z } from 'zod/mini';
 
+import { MAX_PAGES, MAX_TRACE_CHARACTERS } from './limits';
 import type { HexColor } from './types';
+
+export { MAX_PAGES, MAX_TRACE_CHARACTERS };
 
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
 
@@ -19,6 +22,46 @@ const pinyinHeight = between(3, 15);
 const dashTarget = between(0.3, 5);
 
 const stroke = z.object({ color: hexColor, width: strokeWidth });
+
+export const MAX_TRACE_TEXT_LENGTH = 400;
+export const TRACE_PINYIN_MODES = ['auto', 'off'] as const;
+
+// Conta os Han aqui, sem importar src/core/trace: o schema está na ilha do editor, e o resto do
+// modo caligrafia carrega só por import().
+const HAN_CHARACTERS = /\p{Script=Han}/gu;
+
+function fitsHanLimit(text: string): boolean {
+  return (text.match(HAN_CHARACTERS)?.length ?? 0) <= MAX_TRACE_CHARACTERS;
+}
+
+// refine com params custa bem menos na ilha que superRefine; validate.ts lê params.max como too-big.
+const traceText = z
+  .string()
+  .check(
+    z.maxLength(MAX_TRACE_TEXT_LENGTH),
+    z.refine(fitsHanLimit, { params: { max: MAX_TRACE_CHARACTERS } }),
+  );
+
+const READING = /^[^\s,:]{1,12}$/u;
+const CHARACTER_INDEX = /^\d+$/;
+
+function isOverrides(value: unknown): value is Record<string, string> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  return Object.entries(value).every(
+    ([index, reading]) =>
+      CHARACTER_INDEX.test(index) && typeof reading === 'string' && READING.test(reading),
+  );
+}
+
+export const traceSchema = z.object({
+  text: traceText,
+  rowsPerChar: z.int().check(z.gte(1), z.lte(5)),
+  traceCopies: z.int().check(z.gte(0), z.lte(10)),
+  traceOpacity: between(0.15, 0.4),
+  pinyin: z.enum(TRACE_PINYIN_MODES),
+  pinyinOverrides: z.custom<Record<string, string>>(isOverrides),
+  dedupe: z.boolean(),
+});
 
 export const PAGE_SIZES = ['A4', 'Letter', 'A5', 'B5'] as const;
 export const GRID_KINDS = ['fang', 'tian', 'mi', 'jing', 'huigong', 'mihuigong', 'none'] as const;
@@ -64,10 +107,12 @@ export const sheetConfigSchema = z.object({
   }),
   counter: z.object({ enabled: z.boolean(), every: count }),
   ruler: z.boolean(),
-  pages: z.int().check(z.gte(1), z.lte(50)),
+  pages: z.int().check(z.gte(1), z.lte(MAX_PAGES)),
+  trace: z.optional(traceSchema),
 });
 
 export type SheetConfig = z.output<typeof sheetConfigSchema>;
 export type GridKind = SheetConfig['grid']['kind'];
 export type PageSize = SheetConfig['page']['size'];
 export type HeaderField = SheetConfig['header']['fields'][number];
+export type TraceConfig = z.output<typeof traceSchema>;

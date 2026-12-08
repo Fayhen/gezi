@@ -243,6 +243,16 @@ export const en = {
     'url-invalid-field': 'Part of the link was invalid and went back to the default.',
     'url-unknown-preset':
       'The link names a template that does not exist; the default opened instead.',
+    'trace-ignored-chars': 'Only Chinese characters go on the sheet; ignored: {chars}',
+    'trace-missing-glyph':
+      'The model font has no shape for these characters, so they were left out: {chars}',
+    'trace-rows-per-char-reduced': 'Only {max} rows fit on a page, so each character uses {max}.',
+    'trace-text-truncated':
+      'The sheet stops at 50 pages: the first {kept} characters fit, the rest were left out.',
+    'trace-small-cell': 'Cells under {min} mm leave little room to trace a character.',
+    'trace-pinyin-needs-band': 'Turn on the pinyin band to show pinyin above the characters.',
+    'trace-needs-cells':
+      'Pinyin lines have no cells; pick a grid with cells to fill in characters.',
     pdfMissingGlyphs: 'Some characters have no font and were left out of the PDF: {chars}',
   },
   headerLabels: { name: 'Name', date: 'Date', class: 'Class' },

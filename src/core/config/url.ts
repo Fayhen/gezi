@@ -5,14 +5,14 @@ import { CURRENT_VERSION } from './migrate';
 import type { SheetConfig } from './schema';
 import { validateConfig } from './validate';
 
-type Codec = {
+export type Codec = {
   encode: (value: unknown) => string;
   decode: (raw: string) => unknown;
 };
 
-const INVALID = Symbol('invalid');
+export const INVALID = Symbol('invalid');
 
-const numberCodec: Codec = {
+export const numberCodec: Codec = {
   encode: (value) => String(value),
   decode: (raw) => (raw.trim() === '' ? INVALID : Number(raw)),
 };
@@ -22,14 +22,14 @@ const countCodec: Codec = {
   decode: (raw) => (raw === 'auto' ? raw : numberCodec.decode(raw)),
 };
 
-const textCodec: Codec = { encode: (value) => String(value), decode: (raw) => raw };
+export const textCodec: Codec = { encode: (value) => String(value), decode: (raw) => raw };
 
 const BOOLEAN_FLAGS = new Map([
   ['1', true],
   ['0', false],
 ]);
 
-const booleanCodec: Codec = {
+export const booleanCodec: Codec = {
   encode: (value) => (value ? '1' : '0'),
   decode: (raw) => BOOLEAN_FLAGS.get(raw) ?? INVALID,
 };
@@ -44,9 +44,9 @@ const listCodec: Codec = {
   decode: (raw) => (raw === '' ? [] : raw.split(',')),
 };
 
-type Field = { key: string; path: readonly string[]; codec: Codec };
+export type Field = { key: string; path: readonly string[]; codec: Codec };
 
-const field = (key: string, path: string, codec: Codec): Field => ({
+export const field = (key: string, path: string, codec: Codec): Field => ({
   key,
   path: path.split('.'),
   codec,
@@ -91,14 +91,14 @@ export const URL_FIELDS: readonly Field[] = [
   field('pages', 'pages', numberCodec),
 ];
 
-function readPath(source: unknown, path: readonly string[]): unknown {
+export function readPath(source: unknown, path: readonly string[]): unknown {
   return path.reduce<unknown>(
     (node, key) => (node as Record<string, unknown> | undefined)?.[key],
     source,
   );
 }
 
-function writePath(target: SheetConfig, path: readonly string[], value: unknown): SheetConfig {
+export function writePath<T>(target: T, path: readonly string[], value: unknown): T {
   const copy = structuredClone(target);
   const parentPath = path.slice(0, -1);
   const parent = readPath(copy, parentPath) as Record<string, unknown>;
@@ -107,7 +107,7 @@ function writePath(target: SheetConfig, path: readonly string[], value: unknown)
   return copy;
 }
 
-function sameValue(a: unknown, b: unknown): boolean {
+export function sameValue(a: unknown, b: unknown): boolean {
   return Object.is(a, b) || JSON.stringify(a) === JSON.stringify(b);
 }
 

@@ -20,7 +20,7 @@ type Generation = {
   failed: boolean;
 };
 
-function useGeneration(headerLabels: Record<string, string>) {
+function useGeneration() {
   const { state } = useEditor();
   const [generation, setGeneration] = useState<Generation>({
     job: undefined,
@@ -37,7 +37,7 @@ function useGeneration(headerLabels: Record<string, string>) {
     flag.current.start();
     try {
       return await requestPdf(state.config.value, {
-        headerLabels,
+        ...state.layoutOptions.value,
         onProgress: (fraction) => setGeneration((current) => ({ ...current, fraction })),
       });
     } catch {
@@ -98,7 +98,8 @@ function useCopyLink() {
   useEffect(() => () => clearTimeout(copyTimer.current), []);
 
   const copy = async () => {
-    const url = `${location.origin}${location.pathname}?${state.query.value}`;
+    const fragment = state.fragment.value;
+    const url = `${location.origin}${location.pathname}?${state.query.value}${fragment ? `#${fragment}` : ''}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied('copied');
@@ -139,7 +140,7 @@ export function ActionTray() {
   const i18n = useI18n();
   const { m } = i18n;
   const { state } = useEditor();
-  const { generation, run } = useGeneration(m.headerLabels);
+  const { generation, run } = useGeneration();
   const { copied, copy } = useCopyLink();
   const blocked = !state.canDownload.value;
   const busy = generation.job !== undefined;

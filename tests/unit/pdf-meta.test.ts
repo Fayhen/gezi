@@ -7,6 +7,7 @@ import { applyOverrides, resolvePreset } from '@/core/presets';
 import { pdfFileName, pdfTitle } from '@/render/pdf-meta';
 
 import { renderConfig } from '../support/render';
+import { withTrace } from '../support/trace';
 
 describe('PDF metadata', () => {
   const golden = resolvePreset('composition-420-tian');
@@ -16,6 +17,25 @@ describe('PDF metadata', () => {
     expect(pdfFileName(golden, summary)).toBe('gezi-tian-9mm-a4-21x20.pdf');
     const tian16 = resolvePreset('tian-16');
     expect(pdfFileName(tian16, layout(tian16).summary)).toBe('gezi-tian-16mm-a4-15x11.pdf');
+  });
+
+  it('names a calligraphy sheet after its characters', () => {
+    const config = withTrace(resolvePreset('tian-16'), { text: '你好世界' });
+    const { summary: traced } = layout(config);
+    expect(pdfFileName(config, traced)).toBe('gezi-practice-tian-16mm-a4-4chars.pdf');
+    expect(pdfTitle(config, traced)).toBe('田字格 16 mm — 你好世界 — A4');
+  });
+
+  it('names a calligraphy sheet without characters like its paper', () => {
+    const config = withTrace(resolvePreset('tian-16'), { text: '' });
+    expect(pdfFileName(config, layout(config).summary)).toBe('gezi-tian-16mm-a4-15x11.pdf');
+  });
+
+  it('shortens a long calligraphy text in the title', () => {
+    const config = withTrace(resolvePreset('tian-16'), { text: '一二三四五六七八九十百千' });
+    expect(pdfTitle(config, layout(config).summary)).toBe(
+      '田字格 16 mm — 一二三四五六七八九十… — A4',
+    );
   });
 
   it('names a pinyin-only sheet by its rows', () => {

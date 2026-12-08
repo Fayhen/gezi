@@ -28,6 +28,9 @@ function toFieldIssue(issue: z.core.$ZodIssue): FieldIssue {
   if (issue.code === 'too_big') {
     return { path, code: 'too-big', params: { max: Number(issue.maximum) } };
   }
+  const max =
+    issue.code === 'custom' ? (issue.params as { max?: unknown } | undefined)?.max : undefined;
+  if (typeof max === 'number') return { path, code: 'too-big', params: { max } };
   return { path, code: 'invalid' };
 }
 

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { openEditor } from './editor';
 
-test('interface fonts come from the site, never from Google Fonts', async ({ page }) => {
+test('interface fonts come from the site, never from Google Fonts', async ({ page, baseURL }) => {
   const fontHosts = new Set<string>();
   page.on('request', (request) => {
     if (request.resourceType() === 'font') fontHosts.add(new URL(request.url()).host);
@@ -15,7 +15,7 @@ test('interface fonts come from the site, never from Google Fonts', async ({ pag
     [...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family),
   );
   expect(loadedFaces).toContain('Source Sans 3');
-  expect([...fontHosts]).toEqual(['localhost:4321']);
+  expect([...fontHosts]).toEqual([new URL(baseURL ?? '').host]);
   expect(
     await page.evaluate(() =>
       [...document.styleSheets].some((sheet) => sheet.href?.includes('googleapis')),

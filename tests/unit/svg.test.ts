@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Page } from '@/core/scene/types';
+import { MODEL_FONT_FAMILY } from '@/render/stroke';
 import { renderSvg } from '@/render/svg';
 
 const styles = {
@@ -88,5 +89,28 @@ describe('renderSvg', () => {
     );
     expect(texts[1]).toContain('text-anchor="start"><tspan x="2" y="1">姓名</tspan>');
     expect(output.indexOf('<path')).toBeLessThan(output.indexOf('<text'));
+  });
+
+  it('writes calligraphy characters in the model font, after the paper', () => {
+    const page: Page = {
+      width: 20,
+      height: 20,
+      items: [{ t: 'rect', x: 2, y: 2, w: 16, h: 16, style: 'outline' }],
+      overlay: [
+        {
+          t: 'text',
+          x: 10,
+          y: 15,
+          text: '口',
+          size: 13.6,
+          color: '#000000',
+          anchor: 'middle',
+          font: 'model',
+        },
+      ],
+    };
+    const rendered = renderSvg(page, styles, {});
+    expect(rendered).toContain(`font-family="${MODEL_FONT_FAMILY}"`);
+    expect(rendered.indexOf('<path')).toBeLessThan(rendered.indexOf('口'));
   });
 });

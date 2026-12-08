@@ -18,6 +18,8 @@ export type RectItem = { t: 'rect'; x: Mm; y: Mm; w: Mm; h: Mm; style: StyleKey 
 
 export type TextAnchor = 'start' | 'middle' | 'end';
 
+export type TextFont = 'ui' | 'kai' | 'model';
+
 export type TextItem = {
   t: 'text';
   x: Mm;
@@ -26,14 +28,23 @@ export type TextItem = {
   size: Mm;
   color: string;
   anchor: TextAnchor;
-  font: 'ui' | 'kai';
+  font: TextFont;
 };
 
 export type Item = LineItem | RectItem | TextItem;
 
-export type Page = { width: Mm; height: Mm; items: Item[] };
+// items é o papel, igual em todas as páginas; overlay é o que muda de uma página para outra
+// (os caracteres do modo caligrafia).
+export type Page = { width: Mm; height: Mm; items: Item[]; overlay?: TextItem[] };
 
-export type Summary = { cols: number; rows: number; cellsPerPage: number; cell: Mm; pages: number };
+export type Summary = {
+  cols: number;
+  rows: number;
+  cellsPerPage: number;
+  cell: Mm;
+  pages: number;
+  characters?: string;
+};
 
 export type WarningCode =
   | 'margin-may-clip'
@@ -46,7 +57,14 @@ export type WarningCode =
   | 'counter-overlaps-ruler'
   | 'ruler-margin-too-small'
   | 'url-invalid-field'
-  | 'url-unknown-preset';
+  | 'url-unknown-preset'
+  | 'trace-ignored-chars'
+  | 'trace-missing-glyph'
+  | 'trace-rows-per-char-reduced'
+  | 'trace-text-truncated'
+  | 'trace-small-cell'
+  | 'trace-pinyin-needs-band'
+  | 'trace-needs-cells';
 
 export type Warning = {
   code: WarningCode;

@@ -2,14 +2,15 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import type { SheetConfig } from '@/core/config/schema';
-import { layout } from '@/core/layout';
+import { type LayoutOptions, layout } from '@/core/layout';
 import { resolvePreset } from '@/core/presets';
 import type { Page } from '@/core/scene/types';
 import { renderSvg } from '@/render/svg';
 
-import { sheetConfigArbitrary } from '../support/arbitraries';
+import { sheetConfigArbitrary, traceConfigArbitrary } from '../support/arbitraries';
 import { readPdf } from '../support/pdf-reader';
 import { renderConfig } from '../support/render';
+import { contextReadings, NIHAO, nihaoSheet } from '../support/trace';
 
 const RANDOM_RUNS = 20;
 const PARITY_TIMEOUT_MS = 60_000;
@@ -20,7 +21,7 @@ function sceneCounts(page: Page): Counts {
   return {
     lines: page.items.filter((item) => item.t === 'line').length,
     rects: page.items.filter((item) => item.t === 'rect').length,
-    texts: page.items.filter((item) => item.t === 'text').length,
+    texts: page.items.filter((item) => item.t === 'text').length + (page.overlay?.length ?? 0),
   };
 }
 
@@ -46,8 +47,8 @@ async function pdfCounts(bytes: Uint8Array): Promise<Counts> {
   };
 }
 
-async function expectSameCounts(config: SheetConfig) {
-  const { scene, bytes, warnings } = await renderConfig({ ...config, pages: 1 });
+async function expectSameCounts(config: SheetConfig, options: LayoutOptions = {}) {
+  const { scene, bytes, warnings } = await renderConfig({ ...config, pages: 1 }, options);
   const [page] = scene.pages;
   if (!page) throw new Error('no page');
   const expected = sceneCounts(page);
@@ -63,6 +64,23 @@ describe('preview and PDF parity', { timeout: PARITY_TIMEOUT_MS }, () => {
     await expectSameCounts(resolvePreset(id));
   });
 
+  it('match for calligraphy with pinyin', async () => {
+    await expectSameCounts(nihaoSheet(), { trace: { readings: contextReadings(NIHAO) } });
+  });
+
+  it('match for random calligraphy sheets', async () => {
+    const traced = fc
+      .tuple(sheetConfigArbitrary, traceConfigArbitrary)
+      .filter(([config]) => config.grid.kind !== 'none')
+      .map(([config, trace]) => ({ ...config, trace }));
+    await fc.assert(
+      fc.asyncProperty(traced, (config) => expectSameCounts(config)),
+      {
+        numRuns: RANDOM_RUNS,
+      },
+    );
+  });
+
   it('keeps the 420-cell preview under ten elements', () => {
     const config = resolvePreset('composition-420-tian');
     const [page] = layout(config).pages;
@@ -72,8 +90,11 @@ describe('preview and PDF parity', { timeout: PARITY_TIMEOUT_MS }, () => {
   });
 
   it('match for random valid configs', async () => {
-    await fc.assert(fc.asyncProperty(sheetConfigArbitrary, expectSameCounts), {
-      numRuns: RANDOM_RUNS,
-    });
+    await fc.assert(
+      fc.asyncProperty(sheetConfigArbitrary, (config) => expectSameCounts(config)),
+      {
+        numRuns: RANDOM_RUNS,
+      },
+    );
   });
 });

@@ -67,14 +67,14 @@ O mesmo `src/core` roda no navegador e no build. Por isso o PDF pronto de cada p
 | Checagem de tipos | `@astrojs/check` (MIT) + `@types/node` (MIT) | `astro check` cobre `.astro` e `.ts`; fixa o TypeScript em 6.x enquanto não suportar o 7 |
 | Validação | Zod (MIT), pela API `zod/mini` | Um schema só para URL, UI, presets e testes. A API `zod/mini` (tree-shakable) tirou 36% da ilha do editor no M4 (issue #12) |
 | PDF | [`@cantoo/pdf-lib`](https://unpkg.com/@cantoo/pdf-lib@2.7.1/README.md) (MIT) + `@cantoo/fontkit` (MIT) | O pdf-lib original está parado; o fork da Cantoo é mantido. Fontkit embute só os glifos usados (essencial para fontes chinesas). O fork 2.x chama a API síncrona do fontkit 2; com o `@pdf-lib/fontkit` (1.x) o corte quebra, então vale o fontkit da própria Cantoo |
-| Pinyin (fase 2) | [`pinyin-pro`](https://unpkg.com/pinyin-pro@3.27.0/README.md) (MIT) | Converte Hanzi em pinyin com tons e trata palavras com mais de uma leitura |
+| Pinyin (fase 2) | [`pinyin-pro`](https://unpkg.com/pinyin-pro@3.29.5/README.md) (MIT), 3.29.5 | Converte Hanzi em pinyin com tons e trata palavras com mais de uma leitura. Tem 326 KB (142 KB gzip): carrega só por `import()` quando o modo caligrafia é aberto e fica fora de `src/core` e do worker; as leituras chegam ao layout por parâmetro (M5) |
 | Fonte modelo (fase 2) | [LXGW WenKai](https://fontsource.org/fonts/lxgw-wenkai/about) (OFL 1.1) | Estilo 楷体 (kai), bom como modelo de escrita à mão; licença permite embutir |
 | Ordem dos traços (fase 3) | [`hanzi-writer-data`](https://hanziwriter.org/license.html) | Dados sob Arphic Public License, separada do código MIT: ficam isolados em `public/data/strokes/` |
 | Testes | Vitest, fast-check (MIT), Playwright, `axe-core` + `@axe-core/playwright` (MPL-2.0, só em dev), `pdfjs-dist` (Apache-2.0) | Unidade, propriedades, ponta a ponta, acessibilidade e leitura dos PDFs gerados |
 | Fonte da interface | Source Sans 3 via `@fontsource/source-sans-3` (OFL 1.1) | Cobre as vogais com tom do pinyin; servida pelo próprio site, sem Google Fonts. Também é a fonte de interface do PDF |
 | Hanzi da interface | LXGW WenKai via `@fontsource/lxgw-wenkai` (OFL 1.1), cortada no build | Só os Hanzi dos arquivos de mensagens (botões 方 田 米…, nomes das grades), em `--gz-font-kai`. A fonte modelo completa do SPEC-07 continua sob demanda |
 | Fonte CJK da interface do PDF | Noto Sans SC via `@fontsource/noto-sans-sc` (OFL 1.1) | Rótulos 姓名日期班级 e títulos com Hanzi; a Source Sans 3 não tem Hanzi. Fatias servidas pelo site como sfnt (o fontkit não corta a partir de woff2), carregadas sob demanda |
-| Corte de fontes no build | `subset-font` (BSD-3-Clause, sobre `harfbuzzjs`, MIT) | Gera em `public/fonts/` os cortes base da fonte de interface (`scripts/build-fonts.mjs`) |
+| Corte de fontes no build | `subset-font` (BSD-3-Clause, sobre `harfbuzzjs`, MIT) | Gera em `public/fonts/` os cortes base da fonte de interface (`scripts/build-fonts.mjs`) e, desde o M5, as 134 fatias da fonte modelo, só com os Han: woff2 para a prévia (`'Gezi Model Kai'` com `unicode-range`) e sfnt para o worker, com o catálogo `model.json` e a tabela de cobertura `model-coverage.json` (~23 s a frio, cache por data depois) |
 | Lint e formatação | Biome | Uma ferramenta só, rápida. Também barra imports que quebram a regra 1 abaixo e imports com `../` entre pastas de `src` (use o alias `@/`). Hook de pre-commit em `.githooks/`, ligado pelo `prepare` do `pnpm install`, sem dependência |
 | Sitemap | `@astrojs/sitemap` (MIT) | `sitemap.xml` com `hreflang` entre os três idiomas (SPEC-09) |
 | Imagens no build | `sharp` (Apache-2.0; binários da libvips sob LGPL-3.0), só em `devDependencies` | Converte o SVG do renderizador em PNG (imagens Open Graph e ícones do PWA) em `scripts/build-pdfs.ts`. Nada dele vai para o bundle nem para o site. O `@resvg/resvg-js` é MPL-2.0 e ficou de fora pela regra 5 |
@@ -704,6 +704,59 @@ ENTREGUE TAMBÉM
 
 Quando o design estiver aprovado, exporte tokens e telas e entregue ao Claude Code junto com o prompt do M3.
 
+### Prompt do modo caligrafia (M5)
+
+Cole no mesmo projeto do Claude Design, para manter a direção A (Papelaria) e os componentes já aprovados. O export acrescenta telas a `docs/design/` sem mudar as existentes.
+
+```text
+Acrescente ao Gézi o modo caligrafia, na direção A (Papelaria) já aprovada. Use só os
+tokens de tokens.css e os componentes de 10-componentes; peças novas entram na lista de
+componentes com todos os estados (padrão, hover, foco, desabilitado, erro).
+
+O QUE É
+A pessoa digita caracteres chineses e a folha sai pronta para treinar: em cada linha, o
+caractere modelo em preto (fonte kai LXGW WenKai, 85% da célula), cópias em cinza claro
+para traçar por cima e células vazias até o fim da linha. O pinyin com tom aparece na faixa
+四线三格 sobre cada modelo. A folha continua branca e com a mesma grade de hoje.
+
+ONDE FICA
+Uma seção nova do painel, "Caracteres", logo depois de Modelo. No celular, uma aba nova
+da gaveta com o mesmo conteúdo. Nada muda no cabeçalho do site nem na barra de ações.
+
+CONTROLES DA SEÇÃO, NESTA ORDEM
+- Switch "Preencher com caracteres".
+- Caixa de texto de várias linhas para os caracteres, com contador "4 / 100".
+- Linhas por caractere: 1 a 5 (stepper).
+- Cópias em cinza: 0 a 10 (stepper); 0 aparece como "linha toda".
+- Intensidade do cinza: 15% a 40% (controle deslizante + campo em %).
+- Pinyin automático (switch).
+- Ignorar repetidos (switch).
+- Leituras: para cada caractere com mais de uma leitura, uma linha com o caractere em kai
+  e um controle segmentado com as leituras, a escolhida já marcada. Exemplo para 着:
+  zháo | zhe | zhuó | zhāo. Pode haver várias linhas (着, 行, 了, 好); mostre como fica
+  com 4.
+
+TELAS
+1. Editor desktop 1440 × 900, seção Caracteres aberta com "你好世界着" e 1 cópia em
+   cinza, grade 田 16 mm; a prévia mostra 5 linhas modelo / cinza / vazias com pinyin
+   nǐ hǎo shì jiè zháo.
+2. Celular 390 × 844, gaveta aberta na aba Caracteres.
+3. Tema escuro da tela 1.
+4. Estados, ao lado do controle que os causou (nunca modal): primeira abertura com a
+   fonte modelo carregando (a prévia mostra a grade e um indicador discreto);
+   "caracteres ignorados: A, 1, ?"; célula menor que 10 mm; pinyin ligado com a faixa
+   desligada; texto cortado no limite de 50 páginas; seção desabilitada com a grade 四线
+   (só pinyin), com a dica do porquê; campo Páginas da seção Página mostrando o total
+   calculado pelo texto, sem edição.
+
+RESTRIÇÕES
+- WCAG 2.2 AA: contraste, foco visível, alvos ≥ 44 px, rótulo em todo campo; as
+  leituras funcionam por teclado como grupo de opções.
+- Textos em português do Brasil.
+- Sem cores novas: o cinza das cópias é o preto da folha com opacidade, só na folha.
+- Será implementado em Preact com CSS próprio, sem biblioteca de componentes.
+```
+
 ### Divergências conhecidas do design
 
 O export do Claude Design em `docs/design/` é referência visual. Onde ele diverge do spec, vale o spec:
@@ -749,6 +802,19 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | Estilos nas páginas de modelo | Vermelho nos botões Baixar A4 / Letter e uma linha "Outras cores" com Verde, Preto e Azul; 120 PDFs (M4) |
 | Navegação do site | Editor · Modelos · Como imprimir · Sobre, como no design; Licenças no rodapé (M4) |
 | Rotas das páginas | Slug em inglês igual nos três idiomas: `templates`, `how-to-print`, `about`, `licenses` e o slug de cada preset (M4) |
+| Design do modo caligrafia | Desenhado no Claude Design antes da UI, como no M3 (ver "Prompt do modo caligrafia"). Núcleo, fontes e PDF podem andar antes do export (M5) |
+| Onde o modo entra no editor | Seção "Caracteres" logo depois de Modelo, com o switch "Preencher com caracteres"; no celular, mais uma aba da gaveta. A grade `none` desliga o modo com uma dica; cabeçalho, cores, margens e régua seguem iguais (M5) |
+| Trocar de modelo com o modo ligado | `trace` sobrevive: o modelo é o papel, o texto é o conteúdo. Só "Restaurar padrão" apaga. O "Desfazer" da troca continua valendo (M5) |
+| Texto do modo na URL | No fragmento (`#t=…`, junto com as correções de pinyin), nunca na query: o link compartilhado funciona e o texto não chega ao servidor. Máximo de 100 caracteres chineses, cerca de 900 caracteres na URL (M5) |
+| Entrega da fonte modelo | Fatias da LXGW WenKai cortadas no build pelos `unicode-range` da Noto Sans SC (101, por frequência) e fatias de 250 para o resto (63): woff2 na prévia, sfnt no worker. Medido: 10 caracteres baixam 170–410 KB na prévia e 300–720 KB no worker, contra 23 MB da fonte inteira (7,2 MB woff2 + 16 MB sfnt); no PDF, 3–7 KB (M5) |
+| Linhas de um caractere | Toda linha repete `[modelo] [cinza × traceCopies] [vazias]`, com pinyin sobre cada modelo. `traceCopies = 0` (ou ≥ colunas − 1): modelo preto e cinza até o fim da linha (M5) |
+| Grades no modo caligrafia | Todas menos `none`; célula de 6 a 30 mm, com aviso `trace-small-cell` abaixo de 10 mm (M5) |
+| Pinyin automático e a faixa 四线三格 | O pinyin só é desenhado com `pinyin.enabled`. Ligar o pinyin automático liga a faixa; desligar a faixa depois gera o aviso `trace-pinyin-needs-band` (M5) |
+| Caracteres sem glifo na WenKai | Ignorados com aviso que os lista (`trace-missing-glyph`), como os não chineses. O build gera a tabela de cobertura e o layout a recebe por parâmetro, como os rótulos do cabeçalho (M5) |
+| Páginas no modo caligrafia | Saem do texto: `pages` fica guardado, sem efeito, e o controle mostra o total calculado. Um caractere nunca é partido (`rowsPerChar` maior que as linhas da página é reduzido, com aviso); a última página completa a grade com linhas vazias; acima de 50 páginas o texto é cortado, com aviso; texto vazio dá 1 página de grade vazia. O contador recomeça a cada página (M5) |
+| Leituras múltiplas (着, 行, 了) | Abaixo do texto, um controle segmentado por caractere polifônico com as leituras do `pinyin-pro`, já marcada a que o contexto escolheu. Só leituras do dicionário, sem pinyin digitado (M5) |
+| Correções de pinyin ao editar o texto | O índice de `pinyinOverrides` é a posição entre os caracteres chineses do texto, antes do `dedupe` (que mantém a 1ª ocorrência e a correção dela). Ao editar, compara prefixo e sufixo comuns: correções antes do trecho editado ficam, as depois acompanham o deslocamento, as de dentro somem (M5) |
+| Liberação do modo caligrafia | Opt-in em tempo de execução até a v1.1: a seção só aparece com `?labs=calligraphy` (salvo no `localStorage`; `?labs=off` desliga) ou num link que traga `#t=`. Todo o código do modo carrega por `import()` dinâmico. Um PR final remove a flag (M5) |
 
 ## Decisões em aberto
 
@@ -756,6 +822,8 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | --- | --- | --- |
 | Domínio próprio | Começar em `<usuário>.github.io/gezi`. Num site de projeto, os buscadores só leem o `robots.txt` da raiz do domínio; até lá o sitemap vai pelo Search Console | Depois da v1.0 |
 | Ordem dos traços com dados Arphic | Entrar na v1.2, isolada e com crédito | M6 |
+| Listas prontas do modo caligrafia (SPEC-07, PODE) | Fora do M5. "Números 1–10" e "20 caracteres para começar", escolhidos a partir de uma fonte oficial citada | Depois do M5 |
+| Divergências do design do modo caligrafia | Listar em "Divergências conhecidas do design" quando o export do Claude Design chegar | Fim do M5 |
 
 ## Fontes
 
@@ -764,5 +832,5 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 - [@cantoo/pdf-lib — README do fork](https://unpkg.com/@cantoo/pdf-lib@2.7.1/README.md)
 - [LXGW WenKai — Fontsource (OFL-1.1)](https://fontsource.org/fonts/lxgw-wenkai/about)
 - [Hanzi Writer — Licença do código e dos dados](https://hanziwriter.org/license.html)
-- [pinyin-pro — README](https://unpkg.com/pinyin-pro@3.27.0/README.md)
+- [pinyin-pro — README](https://unpkg.com/pinyin-pro@3.29.5/README.md)
 - [Impeccable — skill de design para Claude Code](https://collectivebrain.de/en/skills/impeccable/)

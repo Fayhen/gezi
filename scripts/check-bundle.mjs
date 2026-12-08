@@ -17,9 +17,26 @@ async function single(pattern) {
 // Worker medido no M3 (626 KB); ilha do editor medida no M4 com zod/mini (106 KB, 36 KB gzip).
 // Ilha subiu para 118 KB / 40 KB gzip na issue #30: o limite de aninhamento e complexidade dividiu
 // componentes em funções menores (114 KB, 38,8 KB gzip), sem recurso novo.
+// Ilha subiu para 121 KB / 41 KB gzip na issue #32: o modo caligrafia carrega por import(), mas o
+// opt-in, o carregador do runtime e a validação do trace ficam na ilha (117,3 KB, 40,05 KB gzip).
 const BUDGETS = [
   { name: 'PDF worker', files: () => single(/^pdf\.worker-.*\.js$/), raw: 660_000, gzip: 215_000 },
-  { name: 'Editor island', files: () => islandChunks(ASSETS), raw: 118_000, gzip: 40_000 },
+  { name: 'Editor island', files: () => islandChunks(ASSETS), raw: 121_000, gzip: 41_000 },
+  // Chunks do modo caligrafia, carregados por import() (issue #32). Medidos no M5 sem a seção:
+  // runtime 5,8 KB (2,7 KB gzip); pinyin-pro 287,7 KB (141,3 KB gzip). Runtime subiu para 6,3 KB
+  // (2,8 KB gzip) na revisão do #33: nova tentativa após falha e carga separada de pinyin e cobertura.
+  {
+    name: 'Calligraphy runtime',
+    files: () => single(/^calligraphy-runtime\..*\.js$/),
+    raw: 6_600,
+    gzip: 3_000,
+  },
+  {
+    name: 'Pinyin readings',
+    files: () => single(/^pinyin-readings\..*\.js$/),
+    raw: 302_000,
+    gzip: 148_500,
+  },
 ];
 
 let failed = false;

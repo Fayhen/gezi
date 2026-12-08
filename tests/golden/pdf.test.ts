@@ -2,30 +2,47 @@ import { decodePDFRawStream, PDFDict, PDFDocument, PDFName, PDFRawStream } from 
 import { describe, expect, it } from 'vitest';
 
 import type { SheetConfig } from '@/core/config/schema';
+import type { LayoutOptions } from '@/core/layout';
 import { applyOverrides, resolvePreset } from '@/core/presets';
-import type { Item, LineItem, RectItem, StyleKey, TextItem } from '@/core/scene/types';
+import type { Item, LineItem, Page, RectItem, StyleKey, TextItem } from '@/core/scene/types';
 import { openFont } from '@/render/font-file';
 import { lineCapFor } from '@/render/stroke';
 
 import { type ReadPath, type ReadText, readPdf } from '../support/pdf-reader';
 import { renderConfig } from '../support/render';
+import { contextReadings, NIHAO, nihaoSheet, withTrace } from '../support/trace';
 
 const TOLERANCE_MM = 0.01;
 const BUTT_CAP = 0;
 const ROUND_CAP = 1;
 
-const CASES: Record<string, SheetConfig> = {
-  'golden #1 (composition-420-tian)': resolvePreset('composition-420-tian'),
-  'golden #2 (tian-16)': resolvePreset('tian-16'),
-  'mi with dotted guides, pinyin, header and ruler': applyOverrides(resolvePreset('tian-16'), {
-    grid: { kind: 'mi', rows: 'auto', rowGap: 4 },
-    pinyin: { enabled: true, height: 8 },
-    style: { guide: { pattern: 'dotted' } },
-    header: { enabled: true, title: '汉字练习', labels: 'both' },
-    counter: { enabled: true, every: 11 },
-    ruler: true,
-    pages: 2,
-  }),
+type Case = { config: SheetConfig; options?: LayoutOptions };
+
+const CASES: Record<string, Case> = {
+  'golden #1 (composition-420-tian)': { config: resolvePreset('composition-420-tian') },
+  'golden #2 (tian-16)': { config: resolvePreset('tian-16') },
+  'mi with dotted guides, pinyin, header and ruler': {
+    config: applyOverrides(resolvePreset('tian-16'), {
+      grid: { kind: 'mi', rows: 'auto', rowGap: 4 },
+      pinyin: { enabled: true, height: 8 },
+      style: { guide: { pattern: 'dotted' } },
+      header: { enabled: true, title: '汉字练习', labels: 'both' },
+      counter: { enabled: true, every: 11 },
+      ruler: true,
+      pages: 2,
+    }),
+  },
+  'calligraphy "你好世界" with pinyin (SPEC-07)': {
+    config: nihaoSheet(),
+    options: { trace: { readings: contextReadings(NIHAO) } },
+  },
+  'calligraphy 一口鹰的 over two pages': {
+    config: withTrace(applyOverrides(resolvePreset('tian-16'), { grid: { rows: 6 } }), {
+      text: '一口鹰的',
+      rowsPerChar: 3,
+      traceCopies: 0,
+    }),
+  },
 };
 
 type StrokedItem = LineItem | RectItem;
@@ -76,9 +93,23 @@ function anchorPoint(text: ReadText, anchor: TextItem['anchor']): number {
   return (text.start + text.end) / 2;
 }
 
+type DecodedGlyph = { components?: Array<{ glyphID: number }> } | null;
+
+// Glifos que nenhum glifo composto usa como componente, sem contar o .notdef: são os desenhados.
+function standaloneGlyphs(font: ReturnType<typeof openFont>): number {
+  const ids = Array.from({ length: font.numGlyphs - 1 }, (_, index) => index + 1);
+  const components = new Set(
+    ids.flatMap((id) => {
+      const glyph = font.getGlyph(id) as unknown as { _decode: () => DecodedGlyph };
+      return glyph._decode()?.components?.map((component) => component.glyphID) ?? [];
+    }),
+  );
+  return ids.filter((id) => !components.has(id)).length;
+}
+
 async function embeddedFonts(bytes: Uint8Array) {
   const document = await PDFDocument.load(bytes);
-  const fonts: Array<{ name: string; glyphs: number }> = [];
+  const fonts: Array<{ name: string; standalone: number }> = [];
   let images = 0;
   for (const [, object] of document.context.enumerateIndirectObjects()) {
     const dict = object instanceof PDFRawStream ? object.dict : object;
@@ -88,13 +119,22 @@ async function embeddedFonts(bytes: Uint8Array) {
     const file = dict.lookup(PDFName.of('FontFile2'));
     if (!(file instanceof PDFRawStream)) continue;
     const font = openFont(decodePDFRawStream(file).decode());
-    fonts.push({ name: String(dict.get(PDFName.of('FontName'))), glyphs: font.numGlyphs });
+    fonts.push({
+      name: String(dict.get(PDFName.of('FontName'))),
+      standalone: standaloneGlyphs(font),
+    });
   }
   return { fonts, images };
 }
 
-describe.each(Object.entries(CASES))('PDF of %s', (_, config) => {
-  const rendered = renderConfig(config);
+function pageTexts(page: Page | undefined): TextItem[] {
+  return [...(page?.items ?? []), ...(page?.overlay ?? [])].filter(
+    (item): item is TextItem => item.t === 'text',
+  );
+}
+
+describe.each(Object.entries(CASES))('PDF of %s', (_, { config, options }) => {
+  const rendered = renderConfig(config, options);
 
   it('draws every line and rectangle at the scene position, within 0.01 mm', async () => {
     const { scene, bytes } = await rendered;
@@ -125,9 +165,7 @@ describe.each(Object.entries(CASES))('PDF of %s', (_, config) => {
     const pages = await readPdf(bytes);
     expect(warnings).toEqual([]);
     pages.forEach((page, pageIndex) => {
-      const texts = (scene.pages[pageIndex]?.items ?? []).filter(
-        (item): item is TextItem => item.t === 'text',
-      );
+      const texts = pageTexts(scene.pages[pageIndex]);
       expect(page.texts.map((text) => text.text)).toEqual(texts.map((text) => text.text));
       texts.forEach((expected, index) => {
         const actual = page.texts[index];
@@ -157,16 +195,13 @@ describe.each(Object.entries(CASES))('PDF of %s', (_, config) => {
     }
     const { fonts, images } = await embeddedFonts(bytes);
     expect(images).toBe(0);
-    const usedGlyphs = [...(pages[0]?.glyphsByFont.values() ?? [])].reduce(
-      (sum, glyphs) => sum + glyphs.size,
-      0,
-    );
     for (const font of fonts) {
-      expect(font.name).toMatch(/^\/[A-Z]{6}\+(SourceSans3|NotoSansSC)-Regular$/);
+      expect(font.name).toMatch(/^\/[A-Z]{6}\+(SourceSans3|NotoSansSC|LXGWWenKai)-Regular$/);
     }
-    const notdefPerFont = 1;
-    expect(fonts.reduce((sum, font) => sum + font.glyphs, 0)).toBe(
-      usedGlyphs + notdefPerFont * fonts.length,
+    // Contar glifos não basta: ǐ e ǎ são compostos e trazem os componentes para o subconjunto.
+    const used = new Set(
+      pages.flatMap((page) => [...page.glyphsByFont.values()].flatMap((glyphs) => [...glyphs])),
     );
+    expect(fonts.reduce((sum, font) => sum + font.standalone, 0)).toBe(used.size);
   });
 });
