@@ -96,3 +96,80 @@ test('a visit without the opt-in keeps the stored text', async ({ page }) => {
   await openEditor(page, 'en', '?labs=calligraphy&v=1&m=pinyin-tian-16');
   await modelGlyphsReady(page);
 });
+
+const LABS = '?labs=calligraphy&v=1&m=pinyin-tian-16';
+
+async function openCharacters(page: Page): Promise<void> {
+  const heading = page.locator('#gz-heading-characters');
+  await expect(heading).toBeVisible();
+  if ((await heading.getAttribute('aria-expanded')) === 'false') await heading.click();
+}
+
+test('typing characters fills the preview and the PDF', async ({ page }) => {
+  await openEditor(page, 'en', LABS);
+  await openCharacters(page);
+  await page.getByRole('switch', { name: m.calligraphy.fill }).click();
+  const text = page.getByRole('textbox', { name: m.calligraphy.text });
+  await text.fill('你好世界');
+  await expect(page.locator('#gz-trace-count')).toContainText('4 / 100');
+  await modelGlyphsReady(page);
+  for (const char of '你好世界') {
+    await expect(sheet(page).getByText(char, { exact: true })).toHaveCount(2);
+  }
+  await expect(sheet(page).getByText('jiè', { exact: true })).toHaveCount(1);
+  expect(new URL(page.url()).hash).toBe(`#${new URLSearchParams({ t: '你好世界' })}`);
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: m.actions.download }).click();
+  const texts = (await pdfOf(await download)).flatMap((pdfPage) =>
+    pdfPage.texts.map((item) => item.text),
+  );
+  expect(texts.filter((item) => item === '界')).toHaveLength(2);
+  expect(texts).toEqual(expect.arrayContaining(['nǐ', 'hǎo', 'shì', 'jiè']));
+});
+
+test('a reading picked for 着 goes to the sheet, the PDF and the link', async ({ page }) => {
+  await openEditor(page, 'en', `${LABS}#${new URLSearchParams({ t: '睡着了' })}`);
+  await openCharacters(page);
+  const zhe = page.getByRole('radiogroup', { name: `Reading of 着` });
+  await expect(zhe.getByRole('radio', { name: 'zháo' })).toBeChecked();
+  await expect(sheet(page).getByText('zháo', { exact: true })).toHaveCount(1);
+
+  await zhe.getByRole('radio', { name: 'zhe', exact: true }).click();
+  await expect(zhe.getByRole('radio', { name: 'zhe', exact: true })).toBeChecked();
+  await expect(sheet(page).getByText('zhe', { exact: true })).toHaveCount(1);
+  expect(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('po')).toBe('1:zhe');
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: m.actions.download }).click();
+  const texts = (await pdfOf(await download)).flatMap((pdfPage) =>
+    pdfPage.texts.map((item) => item.text),
+  );
+  expect(texts).toContain('zhe');
+  expect(texts).not.toContain('zháo');
+});
+
+test('pinyin lines disable the section and point to the grid', async ({ page }) => {
+  await openEditor(
+    page,
+    'en',
+    `?labs=calligraphy&v=1&m=pinyin-lines#${new URLSearchParams({ t: '你好' })}`,
+  );
+  await expect(page.locator('#gz-heading-characters')).toContainText(m.panel.summaries.unavailable);
+  await openCharacters(page);
+  await expect(page.getByRole('switch', { name: m.calligraphy.fill })).toBeDisabled();
+  await expect(page.getByRole('textbox', { name: m.calligraphy.text })).toBeDisabled();
+  await page.getByRole('button', { name: m.calligraphy.pickGrid }).click();
+  await expect(page.locator('input[name="gz-grid-kind"]:checked')).toBeFocused();
+});
+
+test('with characters, the page count comes from the text', async ({ page }) => {
+  const text = '一二三四五六七八九十'.repeat(2);
+  await openEditor(page, 'en', `${LABS}#${new URLSearchParams({ t: text })}`);
+  await expect(page.locator('#gz-heading-characters')).toBeVisible();
+  const heading = page.locator('#gz-heading-page');
+  if ((await heading.getAttribute('aria-expanded')) === 'false') await heading.click();
+  const pages = page.locator('#gz-pages');
+  await expect(pages).toHaveAttribute('readonly', '');
+  await expect(pages).toHaveValue('3');
+});

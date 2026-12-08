@@ -86,7 +86,7 @@ function revealGrid(): void {
   const heading = document.getElementById('gz-heading-grid');
   if (heading?.getAttribute('aria-expanded') === 'false') heading.click();
   requestAnimationFrame(() => {
-    document.querySelector<HTMLInputElement>('#gz-section-grid input:checked')?.focus();
+    document.querySelector<HTMLInputElement>('input[name="gz-grid-kind"]:checked')?.focus();
   });
 }
 
