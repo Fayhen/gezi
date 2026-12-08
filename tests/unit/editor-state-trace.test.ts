@@ -18,7 +18,8 @@ describe('editor state with calligraphy', () => {
     const stop = startCalligraphy(state);
     expect(loadStylesheet).not.toHaveBeenCalled();
     setTrace(state, NIHAO);
-    expect(loadStylesheet).toHaveBeenCalledOnce();
+    const requested = new Set(vi.mocked(loadStylesheet).mock.calls.map(([href]) => href));
+    expect(requested.size).toBe(1);
     expect(state.query.value).toBe('v=1&m=composition-420-tian');
     expect(state.fragment.value).toBe(new URLSearchParams({ t: '你好世界' }).toString());
     setTrace(state, undefined);

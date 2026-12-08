@@ -10,13 +10,10 @@ import { loadStylesheet } from '@/ui/stylesheet';
 
 import { followTraceSources } from './trace-sources';
 
-let modelFont: Promise<void> | undefined;
-
 // As 134 fatias da LXGW WenKai só entram com o modo caligrafia; o navegador baixa só as que
 // cobrem os caracteres desenhados (unicode-range).
 function loadModelFont(): Promise<void> {
-  modelFont ??= loadStylesheet(modelKaiCss);
-  return modelFont;
+  return loadStylesheet(modelKaiCss);
 }
 
 const FONT_PROBE = `16px ${MODEL_FONT_FAMILY}`;

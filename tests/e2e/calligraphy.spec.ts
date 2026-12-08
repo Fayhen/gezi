@@ -193,3 +193,23 @@ test('a re-render during an IME composition keeps the pinyin being typed', async
   await expect(text).toHaveValue('你好世');
   await expect(page.locator('#gz-trace-count')).toContainText('3 / 100');
 });
+
+test('the Characters section appears only with its stylesheet', async ({ page }) => {
+  await page.route(/calligraphy-section\.[^/]+\.css$/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    await route.continue();
+  });
+  await openEditor(page, 'en', LABS);
+  await expect(page.locator('#gz-heading-characters')).toBeVisible();
+  const styled = await page.evaluate(() =>
+    [...document.styleSheets].some((sheet) => sheet.href?.includes('calligraphy-section')),
+  );
+  expect(styled).toBe(true);
+});
+
+test('without its stylesheet, the Characters section still appears', async ({ page }) => {
+  await page.route(/calligraphy-section\.[^/]+\.css$/, (route) => route.abort());
+  await openEditor(page, 'en', LABS);
+  await openCharacters(page);
+  await expect(page.getByRole('switch', { name: m.calligraphy.fill })).toBeEnabled();
+});

@@ -10,7 +10,12 @@ export function loadStylesheet(href: string): Promise<void> {
   link.href = href;
   const loaded = new Promise<void>((resolve, reject) => {
     link.addEventListener('load', () => resolve());
-    link.addEventListener('error', () => reject(new Error(`stylesheet ${href}`)));
+    // Estes CSS ficam fora do pré-cache do SW: esquecer a falha deixa o próximo pedido tentar de novo.
+    link.addEventListener('error', () => {
+      requested.delete(href);
+      link.remove();
+      reject(new Error(`stylesheet ${href}`));
+    });
   });
   requested.set(href, loaded);
   document.head.append(link);

@@ -54,9 +54,14 @@ function useCalligraphy(state: EditorModel['state'], enabled: boolean): Calligra
     import('./calligraphy/calligraphy-section').then(
       (module) => {
         if (cancelled) return;
-        module.loadSectionStyles().catch(() => undefined);
         stop = module.startCalligraphy(state);
-        setUi(module);
+        // Sem o CSS, a seção aparece crua e a pílula de carregamento da prévia empurra a folha.
+        module
+          .loadSectionStyles()
+          .catch(() => undefined)
+          .then(() => {
+            if (!cancelled) setUi(module);
+          });
       },
       () => undefined,
     );
