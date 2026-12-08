@@ -69,6 +69,8 @@ function followReadings(state: EditorState, read: { value: TextReadings | undefi
       polyphones.value = [];
       return;
     }
+    // As leituras do texto anterior apontariam para índices errados até as novas chegarem.
+    polyphones.value = [];
     let cancelled = false;
     loadReadings().then(
       (readingsOf) => {
