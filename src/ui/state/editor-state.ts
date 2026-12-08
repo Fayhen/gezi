@@ -41,6 +41,8 @@ export type EditorState = {
   // (calligraphy/calligraphy-runtime.ts) decodifica e passa a mantê-lo.
   fragment: Signal<string>;
   traceSources: Signal<TraceLayoutOptions | undefined>;
+  // Só na primeira carga da fonte modelo, enquanto a prévia mostra a grade sem os caracteres.
+  modelFontLoading: Signal<boolean>;
   layoutOptions: ReadonlySignal<LayoutOptions>;
   sheetLayout: Signal<SheetLayout>;
   counterMode: ReadonlySignal<CounterMode>;
@@ -171,6 +173,7 @@ export function createEditorState(
     query,
     fragment,
     traceSources,
+    modelFontLoading: signal(false),
     layoutOptions,
     sheetLayout,
     counterMode,

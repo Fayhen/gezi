@@ -1,6 +1,8 @@
+import type { ComponentType } from 'preact';
 import { useState } from 'preact/hooks';
 
 import { PAGE_SIZES } from '@/core/config/schema';
+import { isPinyinOnly } from '@/core/layout/grid';
 import { pageSize } from '@/core/layout/page-size';
 import { useEditor, useI18n } from '@/ui/context';
 import { RadioList } from '@/ui/controls/ChoiceList';
@@ -131,11 +133,14 @@ function CounterControl() {
   );
 }
 
-export function PageSection() {
+type PageSectionProps = { computedPages?: ComponentType | undefined };
+
+export function PageSection({ computedPages: ComputedPages }: PageSectionProps) {
   const i18n = useI18n();
   const { m, t, num } = i18n;
   const { state } = useEditor();
-  const { page, pages, ruler } = state.draft.value;
+  const { page, pages, ruler, trace } = state.draft.value;
+  const computed = trace !== undefined && !isPinyinOnly(state.draft.value) && ComputedPages;
   const rulerWarning = warningsFor(
     i18n,
     state.warnings.value,
@@ -178,18 +183,22 @@ export function PageSection() {
         }))}
       />
       <MarginsControl />
-      <Stepper
-        id="gz-pages"
-        label={m.page.pages}
-        fieldLabel={m.page.pagesField}
-        decreaseLabel={m.page.fewerPages}
-        increaseLabel={m.page.morePages}
-        path="pages"
-        value={pages}
-        min={1}
-        max={PAGES_MAX}
-        onValue={(value) => state.edit({ pages: value })}
-      />
+      {computed ? (
+        <ComputedPages />
+      ) : (
+        <Stepper
+          id="gz-pages"
+          label={m.page.pages}
+          fieldLabel={m.page.pagesField}
+          decreaseLabel={m.page.fewerPages}
+          increaseLabel={m.page.morePages}
+          path="pages"
+          value={pages}
+          min={1}
+          max={PAGES_MAX}
+          onValue={(value) => state.edit({ pages: value })}
+        />
+      )}
       <CounterControl />
       <Switch
         id="gz-ruler"

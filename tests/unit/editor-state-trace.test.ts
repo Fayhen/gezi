@@ -8,7 +8,7 @@ import { setTrace, startCalligraphy } from '@/ui/calligraphy/calligraphy-runtime
 import { createEditorState, openInitialSheet, sheetAddress } from '@/ui/state/editor-state';
 import { loadStylesheet } from '@/ui/stylesheet';
 
-vi.mock('@/ui/stylesheet', () => ({ loadStylesheet: vi.fn() }));
+vi.mock('@/ui/stylesheet', () => ({ loadStylesheet: vi.fn(() => Promise.resolve()) }));
 
 const NIHAO = { ...DEFAULT_TRACE, text: '你好世界' };
 

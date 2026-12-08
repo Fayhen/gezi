@@ -3,20 +3,47 @@ import { batch, effect } from '@preact/signals';
 import type { TraceConfig } from '@/core/config/schema';
 import { decodeTrace, encodeTrace } from '@/core/config/trace-url';
 import { layout } from '@/core/layout';
+import { MODEL_FONT_FAMILY } from '@/render/stroke';
 import modelKaiCss from '@/styles/generated/model-kai.css?url';
 import type { EditorState } from '@/ui/state/editor-state';
 import { loadStylesheet } from '@/ui/stylesheet';
 
 import { followTraceSources } from './trace-sources';
 
-let fontRequested = false;
+let modelFont: Promise<void> | undefined;
 
 // As 134 fatias da LXGW WenKai só entram com o modo caligrafia; o navegador baixa só as que
 // cobrem os caracteres desenhados (unicode-range).
-function loadModelFont(): void {
-  if (fontRequested) return;
-  fontRequested = true;
-  loadStylesheet(modelKaiCss);
+function loadModelFont(): Promise<void> {
+  modelFont ??= loadStylesheet(modelKaiCss);
+  return modelFont;
+}
+
+const FONT_PROBE = `16px ${MODEL_FONT_FAMILY}`;
+
+async function waitForGlyphs(state: EditorState, characters: string): Promise<void> {
+  await loadModelFont();
+  if (document.fonts.check(FONT_PROBE, characters)) return;
+  state.modelFontLoading.value = true;
+  try {
+    await document.fonts.load(FONT_PROBE, characters);
+  } finally {
+    state.modelFontLoading.value = false;
+  }
+}
+
+// O aviso de carregamento vale só para a primeira vez: depois as fatias vêm do cache e uma fatia
+// nova aparece rápido demais para valer um aviso.
+function followModelFont(state: EditorState): () => void {
+  let firstLoadStarted = false;
+  return effect(() => {
+    if (!state.draft.value.trace) return;
+    loadModelFont().catch(() => undefined);
+    const characters = state.scene.value.summary.characters;
+    if (!characters || firstLoadStarted) return;
+    firstLoadStarted = true;
+    waitForGlyphs(state, characters).catch(() => undefined);
+  });
 }
 
 // O merge profundo de edit() juntaria as chaves de pinyinOverrides; o trace troca inteiro.
@@ -45,9 +72,7 @@ export function startCalligraphy(state: EditorState): () => void {
   const stopFragment = effect(() => {
     state.fragment.value = encodeTrace(state.config.value.trace);
   });
-  const stopFont = effect(() => {
-    if (state.draft.value.trace) loadModelFont();
-  });
+  const stopFont = followModelFont(state);
   const stopSources = followTraceSources(state);
   return () => {
     stopFragment();

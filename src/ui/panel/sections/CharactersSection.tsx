@@ -1,0 +1,379 @@
+import { batch } from '@preact/signals';
+
+import { DEFAULT_TRACE } from '@/core/config/defaults';
+import {
+  countTraceCharacters,
+  MAX_TRACE_CHARACTERS,
+  MAX_TRACE_TEXT_LENGTH,
+  type TraceConfig,
+} from '@/core/config/schema';
+import { withText } from '@/core/trace/overrides';
+import { GRID_NAMES } from '@/i18n/grid-names';
+import { setTrace } from '@/ui/calligraphy/calligraphy-runtime';
+import { charactersUnavailable, textLimit } from '@/ui/calligraphy/characters-panel';
+import { ReadingPicker } from '@/ui/calligraphy/ReadingPicker';
+import { useEditor, useI18n } from '@/ui/context';
+import { describedBy, FieldMessage } from '@/ui/controls/FieldMessage';
+import { NumberField } from '@/ui/controls/NumberField';
+import { Stepper } from '@/ui/controls/Stepper';
+import { Switch } from '@/ui/controls/Switch';
+import { Icon } from '@/ui/icons/Icon';
+import type { EditorState } from '@/ui/state/editor-state';
+import { warningsFor } from '@/ui/warning-text';
+
+const ROWS_MAX = 5;
+const COPIES_MAX = 10;
+const PERCENT = 100;
+const OPACITY_MIN = 0.15;
+const OPACITY_MAX = 0.4;
+const UNAVAILABLE_ID = 'gz-trace-unavailable';
+const BAND_MESSAGE_ID = 'gz-trace-pinyin-message';
+
+// Desligar e religar na mesma visita devolve o texto e os ajustes.
+let switchedOff: TraceConfig | undefined;
+
+type TraceControlProps = { trace: TraceConfig; update: (trace: TraceConfig) => void };
+
+type ActionMessageProps = {
+  id: string;
+  tone: 'info' | 'warn';
+  text: string;
+  action: string;
+  onAction: () => void;
+};
+
+function InfoIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="8.25" />
+      <path d="M12 11v5.5M12 7.8v.2" />
+    </svg>
+  );
+}
+
+function ActionMessage({ id, tone, text, action, onAction }: ActionMessageProps) {
+  return (
+    <div id={id} class={`gz-action-message gz-action-message-${tone}`}>
+      <p>
+        {tone === 'info' ? <InfoIcon /> : <Icon name="warning" size={18} />}
+        <span>{text}</span>
+      </p>
+      <button type="button" class="gz-link-button" onClick={onAction}>
+        {action}
+      </button>
+    </div>
+  );
+}
+
+function withBand(state: EditorState, trace: TraceConfig): void {
+  batch(() => {
+    setTrace(state, trace);
+    if (trace.pinyin === 'auto') state.edit({ pinyin: { enabled: true } });
+  });
+}
+
+// Leva à seção Grade: abre a aba no celular e o grupo no desktop, e foca o tipo marcado.
+function revealGrid(): void {
+  document.getElementById('gz-tab-grid')?.click();
+  const heading = document.getElementById('gz-heading-grid');
+  if (heading?.getAttribute('aria-expanded') === 'false') heading.click();
+  requestAnimationFrame(() => {
+    document.querySelector<HTMLInputElement>('#gz-section-grid input:checked')?.focus();
+  });
+}
+
+function FillSwitch({
+  trace,
+  unavailable,
+}: {
+  trace: TraceConfig | undefined;
+  unavailable: boolean;
+}) {
+  const { m } = useI18n();
+  const { state } = useEditor();
+  const toggle = (on: boolean) => {
+    if (on) {
+      withBand(state, switchedOff ?? DEFAULT_TRACE);
+      return;
+    }
+    switchedOff = trace;
+    setTrace(state, undefined);
+  };
+  return (
+    <Switch
+      id="gz-trace"
+      label={m.calligraphy.fill}
+      help={unavailable ? m.calligraphy.unavailableHelp : m.calligraphy.fillHelp}
+      checked={trace !== undefined}
+      disabled={unavailable}
+      describedById={unavailable ? UNAVAILABLE_ID : undefined}
+      onChange={toggle}
+    />
+  );
+}
+
+function textError(trace: TraceConfig, state: EditorState, i18n: ReturnType<typeof useI18n>) {
+  const { m, t, num } = i18n;
+  const issue = state.issues.value.get('trace.text');
+  const limit = textLimit(countTraceCharacters(trace.text), issue);
+  if (limit === 'too-many-characters') {
+    return {
+      tone: 'error',
+      text: t(m.calligraphy.tooManyCharacters, { max: num(MAX_TRACE_CHARACTERS) }),
+    } as const;
+  }
+  if (limit === 'too-long') {
+    return {
+      tone: 'error',
+      text: t(m.calligraphy.textTooLong, { max: num(MAX_TRACE_TEXT_LENGTH) }),
+    } as const;
+  }
+  if (limit === 'at-limit') {
+    return {
+      tone: 'help',
+      text: t(m.calligraphy.atLimit, { max: num(MAX_TRACE_CHARACTERS) }),
+    } as const;
+  }
+  return undefined;
+}
+
+function TextField({ trace, update }: TraceControlProps) {
+  const i18n = useI18n();
+  const { m, t, num } = i18n;
+  const { state } = useEditor();
+  const count = { count: num(countTraceCharacters(trace.text)), max: num(MAX_TRACE_CHARACTERS) };
+  const limit = textError(trace, state, i18n);
+  const warning = warningsFor(
+    i18n,
+    state.warnings.value,
+    state.config.value,
+    (item) => item.path === 'trace.text',
+  );
+  const onInput = (event: Event) => {
+    if ((event as InputEvent).isComposing) return;
+    update(withText(trace, (event.currentTarget as HTMLTextAreaElement).value));
+  };
+  return (
+    <div class="gz-field">
+      <div class="gz-label-row">
+        <label for="gz-trace-text" class="gz-label">
+          {m.calligraphy.text}
+        </label>
+        <span id="gz-trace-count" class="gz-count">
+          <span aria-hidden="true">{t(m.calligraphy.count, count)}</span>
+          <span class="gz-visually-hidden">{t(m.calligraphy.countLabel, count)}</span>
+        </span>
+      </div>
+      <textarea
+        id="gz-trace-text"
+        class={`gz-textarea gz-kai${limit?.tone === 'error' ? ' gz-textarea-error' : ''}`}
+        rows={2}
+        maxLength={MAX_TRACE_TEXT_LENGTH}
+        lang="zh-Hans"
+        spellcheck={false}
+        autoComplete="off"
+        value={trace.text}
+        aria-invalid={limit?.tone === 'error' ? 'true' : undefined}
+        aria-describedby={describedBy(
+          'gz-trace-count',
+          'gz-trace-text-help',
+          limit && 'gz-trace-text-limit',
+          warning && 'gz-trace-text-warning',
+        )}
+        onInput={onInput}
+        onCompositionEnd={onInput}
+      />
+      <FieldMessage id="gz-trace-text-help" tone="help" text={m.calligraphy.textHelp} />
+      {limit && <FieldMessage id="gz-trace-text-limit" tone={limit.tone} text={limit.text} />}
+      {warning && <FieldMessage id="gz-trace-text-warning" tone="warn" text={warning} />}
+    </div>
+  );
+}
+
+function RowSteppers({ trace, update }: TraceControlProps) {
+  const i18n = useI18n();
+  const { m } = i18n;
+  const { state } = useEditor();
+  const rowsWarning = warningsFor(
+    i18n,
+    state.warnings.value,
+    state.config.value,
+    (item) => item.code === 'trace-rows-per-char-reduced',
+  );
+  return (
+    <>
+      <Stepper
+        id="gz-trace-rows"
+        label={m.calligraphy.rowsPerChar}
+        fieldLabel={m.calligraphy.rowsPerCharField}
+        decreaseLabel={m.calligraphy.fewerRows}
+        increaseLabel={m.calligraphy.moreRows}
+        path="trace.rowsPerChar"
+        value={trace.rowsPerChar}
+        min={1}
+        max={ROWS_MAX}
+        warning={rowsWarning}
+        onValue={(rowsPerChar) => update({ ...trace, rowsPerChar })}
+      />
+      <Stepper
+        id="gz-trace-copies"
+        label={m.calligraphy.copies}
+        fieldLabel={m.calligraphy.copiesField}
+        decreaseLabel={m.calligraphy.fewerCopies}
+        increaseLabel={m.calligraphy.moreCopies}
+        path="trace.traceCopies"
+        value={trace.traceCopies}
+        min={0}
+        max={COPIES_MAX}
+        help={m.calligraphy.copiesHelp}
+        onValue={(traceCopies) => update({ ...trace, traceCopies })}
+      />
+    </>
+  );
+}
+
+function IntensityControl({ trace, update }: TraceControlProps) {
+  const { m, t, num } = useI18n();
+  const percent = Math.round(trace.traceOpacity * PERCENT);
+  const slider = Math.min(OPACITY_MAX * PERCENT, Math.max(OPACITY_MIN * PERCENT, percent));
+  const fill =
+    ((slider - OPACITY_MIN * PERCENT) / ((OPACITY_MAX - OPACITY_MIN) * PERCENT)) * PERCENT;
+  const setOpacity = (traceOpacity: number) => update({ ...trace, traceOpacity });
+  return (
+    <div class="gz-control">
+      <label class="gz-label" for="gz-trace-opacity">
+        {m.calligraphy.intensity}
+      </label>
+      <div class="gz-cell-row">
+        <input
+          class="gz-range"
+          type="range"
+          min={OPACITY_MIN * PERCENT}
+          max={OPACITY_MAX * PERCENT}
+          step={1}
+          value={slider}
+          style={{ '--gz-range-fill': `${fill}%` }}
+          aria-label={m.calligraphy.intensitySlider}
+          aria-valuetext={t(m.units.valueWithUnit, {
+            value: num(slider),
+            unit: m.units.percentPlainSpoken,
+          })}
+          onInput={(event) => setOpacity(Number(event.currentTarget.value) / PERCENT)}
+        />
+        <NumberField
+          id="gz-trace-opacity"
+          label={m.calligraphy.intensity}
+          path="trace.traceOpacity"
+          value={trace.traceOpacity}
+          onValue={setOpacity}
+          min={OPACITY_MIN}
+          max={OPACITY_MAX}
+          unit="percent"
+          displayScale={PERCENT}
+          labelledExternally
+          class="gz-cell-field"
+        />
+      </div>
+    </div>
+  );
+}
+
+function PinyinSwitches({ trace, update }: TraceControlProps) {
+  const i18n = useI18n();
+  const { m, t } = i18n;
+  const { state } = useEditor();
+  const needsBand = state.warnings.value.some((item) => item.code === 'trace-pinyin-needs-band');
+  const bandWarning = warningsFor(
+    i18n,
+    state.warnings.value,
+    state.config.value,
+    (item) => item.code === 'trace-pinyin-needs-band',
+  );
+  return (
+    <>
+      <Switch
+        id="gz-trace-pinyin"
+        label={m.calligraphy.autoPinyin}
+        help={t(m.calligraphy.autoPinyinHelp, { band: GRID_NAMES.none.name })}
+        checked={trace.pinyin === 'auto'}
+        describedById={needsBand ? BAND_MESSAGE_ID : undefined}
+        onChange={(on) => withBand(state, { ...trace, pinyin: on ? 'auto' : 'off' })}
+      />
+      {needsBand && bandWarning && (
+        <ActionMessage
+          id={BAND_MESSAGE_ID}
+          tone="warn"
+          text={bandWarning}
+          action={m.calligraphy.turnOnBand}
+          onAction={() => state.edit({ pinyin: { enabled: true } })}
+        />
+      )}
+      <Switch
+        id="gz-trace-dedupe"
+        label={m.calligraphy.dedupe}
+        help={m.calligraphy.dedupeHelp}
+        checked={trace.dedupe}
+        onChange={(dedupe) => update({ ...trace, dedupe })}
+      />
+    </>
+  );
+}
+
+function UnavailableMessage() {
+  const i18n = useI18n();
+  const { m } = i18n;
+  const { state } = useEditor();
+  const text = warningsFor(
+    i18n,
+    [{ code: 'trace-needs-cells', path: 'grid.kind' }],
+    state.config.value,
+    () => true,
+  );
+  return (
+    <ActionMessage
+      id={UNAVAILABLE_ID}
+      tone="info"
+      text={text ?? ''}
+      action={m.calligraphy.pickGrid}
+      onAction={revealGrid}
+    />
+  );
+}
+
+export function CharactersSection() {
+  const { m } = useI18n();
+  const { state } = useEditor();
+  const config = state.draft.value;
+  const { trace } = config;
+  const unavailable = charactersUnavailable(config);
+  const update = (next: TraceConfig) => setTrace(state, next);
+  return (
+    <>
+      {unavailable && <UnavailableMessage />}
+      <FillSwitch trace={trace} unavailable={unavailable} />
+      <div role="status" class="gz-trace-status">
+        {state.modelFontLoading.value && (
+          <p class="gz-help gz-loading">{m.calligraphy.loadingFont}</p>
+        )}
+      </div>
+      {trace && (
+        <fieldset class="gz-trace-controls" disabled={unavailable}>
+          <legend class="gz-visually-hidden">{m.panel.sections.characters}</legend>
+          <TextField trace={trace} update={update} />
+          <RowSteppers trace={trace} update={update} />
+          <IntensityControl trace={trace} update={update} />
+          <PinyinSwitches trace={trace} update={update} />
+          <ReadingPicker trace={trace} onChange={update} />
+        </fieldset>
+      )}
+    </>
+  );
+}

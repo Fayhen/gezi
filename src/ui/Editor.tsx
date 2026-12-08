@@ -41,14 +41,22 @@ function useEditorModel(messages: Messages): EditorModel {
   }, [messages]);
 }
 
-function useCalligraphyRuntime(state: EditorModel['state'], enabled: boolean) {
+type CalligraphyUi = typeof import('./calligraphy/calligraphy-section');
+
+// O modo caligrafia inteiro (runtime, seção Caracteres, páginas calculadas e o CSS deles) é um
+// chunk só, baixado com o opt-in.
+function useCalligraphy(state: EditorModel['state'], enabled: boolean): CalligraphyUi | undefined {
+  const [ui, setUi] = useState<CalligraphyUi | undefined>(undefined);
   useEffect(() => {
     if (!enabled) return;
     let stop: (() => void) | undefined;
     let cancelled = false;
-    import('./calligraphy/calligraphy-runtime').then(
-      ({ startCalligraphy }) => {
-        if (!cancelled) stop = startCalligraphy(state);
+    import('./calligraphy/calligraphy-section').then(
+      (module) => {
+        if (cancelled) return;
+        module.loadSectionStyles().catch(() => undefined);
+        stop = module.startCalligraphy(state);
+        setUi(module);
       },
       () => undefined,
     );
@@ -57,6 +65,7 @@ function useCalligraphyRuntime(state: EditorModel['state'], enabled: boolean) {
       stop?.();
     };
   }, [state, enabled]);
+  return ui;
 }
 
 // Depois da hidratação: a URL (ou a última folha) substitui o padrão renderizado no build,
@@ -112,7 +121,7 @@ export default function Editor({ locale, messages }: EditorProps) {
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
   useSheetSync(editor, setCalligraphy);
   useHeaderFont(editor.state);
-  useCalligraphyRuntime(editor.state, calligraphy);
+  const calligraphyUi = useCalligraphy(editor.state, calligraphy);
 
   const { m, plural, num, t } = i18n;
   const config = editor.state.draft.value;
@@ -120,6 +129,16 @@ export default function Editor({ locale, messages }: EditorProps) {
   const orientation = m.page[page.orientation];
   const sections: PanelSection[] = [
     { id: 'model', title: m.panel.sections.model, content: <PresetSection /> },
+    ...(calligraphyUi
+      ? [
+          {
+            id: 'characters',
+            title: m.panel.sections.characters,
+            summary: calligraphyUi.charactersSummary(config, i18n),
+            content: <calligraphyUi.CharactersSection />,
+          },
+        ]
+      : []),
     { id: 'grid', title: m.panel.sections.grid, content: <GridSection /> },
     {
       id: 'lines',
@@ -154,7 +173,7 @@ export default function Editor({ locale, messages }: EditorProps) {
             every: num(counter.every),
           })
         : t(m.panel.summaries.page, { paper: page.size, orientation }),
-      content: <PageSection />,
+      content: <PageSection computedPages={calligraphyUi?.ComputedPages} />,
     },
     {
       id: 'advanced',
