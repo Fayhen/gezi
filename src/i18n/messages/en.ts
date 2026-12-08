@@ -23,6 +23,7 @@ export const en = {
     in: 'in',
     percent: '%',
     percentSpoken: 'percent of the cell',
+    percentPlainSpoken: 'percent',
   },
   panel: {
     label: 'Sheet settings',

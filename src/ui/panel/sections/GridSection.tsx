@@ -88,7 +88,7 @@ function CellSizeControl() {
     i18n,
     state.warnings.value,
     state.config.value,
-    (item) => item.code === 'grid-does-not-fit',
+    (item) => item.code === 'grid-does-not-fit' || item.code === 'trace-small-cell',
   );
   return (
     <div class="gz-control">
@@ -233,7 +233,7 @@ export function GridSection() {
               onValue={(value) => state.edit({ grid: { innerRatio: value } })}
               min={INNER_MIN}
               max={INNER_MAX}
-              unit="percent"
+              unit="percent-of-cell"
               displayScale={PERCENT}
             />
           )}

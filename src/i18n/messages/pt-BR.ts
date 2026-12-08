@@ -25,6 +25,7 @@ export const ptBR: Messages = {
     in: 'pol',
     percent: '%',
     percentSpoken: 'por cento da célula',
+    percentPlainSpoken: 'por cento',
   },
   panel: {
     label: 'Configurações da folha',

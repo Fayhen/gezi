@@ -1,5 +1,6 @@
 import { Icon } from '@/ui/icons/Icon';
 
+import { FieldMessage } from './FieldMessage';
 import { NumberField } from './NumberField';
 
 type StepperProps = {
@@ -13,6 +14,8 @@ type StepperProps = {
   min: number;
   max: number;
   onValue: (value: number) => void;
+  help?: string | undefined;
+  warning?: string | undefined;
 };
 
 export function Stepper({
@@ -26,7 +29,11 @@ export function Stepper({
   min,
   max,
   onValue,
+  help,
+  warning,
 }: StepperProps) {
+  const helpId = help ? `${id}-help` : undefined;
+  const warningId = warning ? `${id}-warning` : undefined;
   const clamp = (next: number) => Math.min(max, Math.max(min, next));
   return (
     <div class="gz-field">
@@ -53,6 +60,8 @@ export function Stepper({
           min={min}
           max={max}
           integer
+          describedById={helpId}
+          externalWarningId={warningId}
           class="gz-stepper-field"
         />
         <button
@@ -65,6 +74,8 @@ export function Stepper({
           <Icon name="plus" />
         </button>
       </fieldset>
+      {helpId && help && <FieldMessage id={helpId} tone="help" text={help} />}
+      {warningId && warning && <FieldMessage id={warningId} tone="warn" text={warning} />}
     </div>
   );
 }

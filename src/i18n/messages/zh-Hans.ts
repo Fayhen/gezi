@@ -24,6 +24,7 @@ export const zhHans: Messages = {
     in: 'in',
     percent: '%',
     percentSpoken: '占格子的百分比',
+    percentPlainSpoken: '百分比',
   },
   panel: {
     label: '纸张设置',
