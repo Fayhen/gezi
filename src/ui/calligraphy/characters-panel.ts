@@ -1,5 +1,5 @@
 import { MAX_TRACE_CHARACTERS } from '@/core/config/limits';
-import { countTraceCharacters, type SheetConfig, type TraceConfig } from '@/core/config/schema';
+import type { SheetConfig, TraceConfig } from '@/core/config/schema';
 import type { FieldIssue } from '@/core/config/validate';
 import { isPinyinOnly } from '@/core/layout/grid';
 import type { Polyphone } from '@/pinyin/pinyin-readings';
@@ -13,10 +13,15 @@ export function charactersUnavailable(config: SheetConfig): boolean {
   return isPinyinOnly(config);
 }
 
-export function charactersSummary(config: SheetConfig, { m, plural }: I18n): string {
+// Conta o que entrou na folha (sem repetidos, sem glifo ou cortados), como o campo Páginas.
+export function charactersSummary(
+  config: SheetConfig,
+  onSheet: string | undefined,
+  { m, plural }: I18n,
+): string {
   if (charactersUnavailable(config)) return m.panel.summaries.unavailable;
   if (!config.trace) return m.panel.summaries.off;
-  return plural(m.calligraphy.characters, countTraceCharacters(config.trace.text));
+  return plural(m.calligraphy.characters, [...(onSheet ?? '')].length);
 }
 
 export function textLimit(count: number, issue: FieldIssue | undefined): TextLimit {

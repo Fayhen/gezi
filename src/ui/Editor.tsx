@@ -139,7 +139,11 @@ export default function Editor({ locale, messages }: EditorProps) {
           {
             id: 'characters',
             title: m.panel.sections.characters,
-            summary: calligraphyUi.charactersSummary(config, i18n),
+            summary: calligraphyUi.charactersSummary(
+              config,
+              editor.state.scene.value.summary.characters,
+              i18n,
+            ),
             content: <calligraphyUi.CharactersSection />,
           },
         ]

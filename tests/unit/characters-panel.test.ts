@@ -3,12 +3,17 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_TRACE } from '@/core/config/defaults';
 import type { TraceConfig } from '@/core/config/schema';
 import { resolvePreset } from '@/core/presets';
+import { messagesFor } from '@/i18n';
 import {
+  charactersSummary,
   charactersUnavailable,
   readingChoices,
   textLimit,
   withReading,
 } from '@/ui/calligraphy/characters-panel';
+import { createI18n } from '@/ui/context';
+
+const i18n = createI18n('en', messagesFor('en'));
 
 const ZHE = { index: 1, char: '着', readings: ['zháo', 'zhe', 'zhuó', 'zhāo'] };
 const HAO = { index: 0, char: '好', readings: ['hǎo', 'hào'] };
@@ -54,5 +59,23 @@ describe('reading picker', () => {
     const corrected = withReading(trace({ pinyinOverrides: { '0': 'hào' } }), ZHE, 'zhe');
     expect(corrected.pinyinOverrides).toEqual({ '0': 'hào', '1': 'zhe' });
     expect(withReading(corrected, ZHE, 'zháo').pinyinOverrides).toEqual({ '0': 'hào' });
+  });
+});
+
+describe('characters summary', () => {
+  it('counts the characters on the sheet, as the page count does', () => {
+    const config = { ...resolvePreset('tian-16'), trace: trace({ text: '你你你', dedupe: true }) };
+    expect(charactersSummary(config, '你', i18n)).toBe(
+      i18n.plural(i18n.m.calligraphy.characters, 1),
+    );
+  });
+
+  it('says off without text and unavailable on pinyin lines', () => {
+    expect(charactersSummary(resolvePreset('tian-16'), undefined, i18n)).toBe(
+      i18n.m.panel.summaries.off,
+    );
+    expect(charactersSummary(resolvePreset('pinyin-lines'), undefined, i18n)).toBe(
+      i18n.m.panel.summaries.unavailable,
+    );
   });
 });
