@@ -173,3 +173,23 @@ test('with characters, the page count comes from the text', async ({ page }) => 
   await expect(pages).toHaveAttribute('readonly', '');
   await expect(pages).toHaveValue('3');
 });
+
+test('a re-render during an IME composition keeps the pinyin being typed', async ({ page }) => {
+  await openEditor(page, 'en', `${LABS}#${new URLSearchParams({ t: '你好' })}`);
+  await openCharacters(page);
+  const text = page.getByRole('textbox', { name: m.calligraphy.text });
+  await text.click();
+  await page.keyboard.press('End');
+  const ime = await page.context().newCDPSession(page);
+  await ime.send('Input.imeSetComposition', { text: 'shi', selectionStart: 3, selectionEnd: 3 });
+  // Um render vindo de fora (como o fim da carga da fonte) não tira o foco da caixa.
+  await page.getByRole('switch', { name: m.calligraphy.dedupe }).evaluate((input) => {
+    (input as HTMLInputElement).click();
+  });
+  await expect(page.getByRole('switch', { name: m.calligraphy.dedupe })).toBeChecked();
+  await expect(text).toHaveValue('你好shi');
+
+  await ime.send('Input.insertText', { text: '世' });
+  await expect(text).toHaveValue('你好世');
+  await expect(page.locator('#gz-trace-count')).toContainText('3 / 100');
+});

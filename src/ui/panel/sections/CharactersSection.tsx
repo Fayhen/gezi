@@ -1,4 +1,5 @@
 import { batch } from '@preact/signals';
+import { useRef } from 'preact/hooks';
 
 import { DEFAULT_TRACE } from '@/core/config/defaults';
 import {
@@ -157,9 +158,17 @@ function TextField({ trace, update }: TraceControlProps) {
     state.config.value,
     (item) => item.path === 'trace.text',
   );
+  const composing = useRef(false);
+  const commit = (event: Event) => {
+    const text = (event.currentTarget as HTMLTextAreaElement).value;
+    if (text !== trace.text) update(withText(trace, text));
+  };
   const onInput = (event: Event) => {
-    if ((event as InputEvent).isComposing) return;
-    update(withText(trace, (event.currentTarget as HTMLTextAreaElement).value));
+    if (!composing.current) commit(event);
+  };
+  const onCompositionEnd = (event: Event) => {
+    composing.current = false;
+    commit(event);
   };
   return (
     <div class="gz-field">
@@ -180,7 +189,9 @@ function TextField({ trace, update }: TraceControlProps) {
         lang="zh-Hans"
         spellcheck={false}
         autoComplete="off"
-        value={trace.text}
+        // O Preact reescreve o value que difere da prop; no meio de uma composição isso apaga o
+        // pinyin que a pessoa está digitando e pode cancelar o IME.
+        value={composing.current ? undefined : trace.text}
         aria-invalid={limit?.tone === 'error' ? 'true' : undefined}
         aria-describedby={describedBy(
           'gz-trace-count',
@@ -189,7 +200,10 @@ function TextField({ trace, update }: TraceControlProps) {
           warning && 'gz-trace-text-warning',
         )}
         onInput={onInput}
-        onCompositionEnd={onInput}
+        onCompositionStart={() => {
+          composing.current = true;
+        }}
+        onCompositionEnd={onCompositionEnd}
       />
       <FieldMessage id="gz-trace-text-help" tone="help" text={m.calligraphy.textHelp} />
       {limit && <FieldMessage id="gz-trace-text-limit" tone={limit.tone} text={limit.text} />}
