@@ -30,7 +30,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* A fonte modelo já está carregada com o modo; a do tokens (corte da interface) é a reserva. */
+/* A fonte modelo já está carregada com o modo; letras e números digitados por engano caem na fonte
+   da interface, como no design, e não numa serifada do sistema. */
 .gz-textarea {
   width: 100%;
   min-height: var(--gz-trace-text-min-h);
@@ -40,7 +41,7 @@
   border-radius: var(--gz-radius-sm);
   background: var(--gz-raised);
   color: var(--gz-text);
-  font-family: "Gezi Model Kai", var(--gz-font-kai);
+  font-family: "Gezi Model Kai", "Kaiti SC", "STKaiti", "KaiTi", var(--gz-font-ui);
   font-size: var(--gz-trace-text-size);
   line-height: var(--gz-trace-text-leading);
   letter-spacing: var(--gz-trace-text-tracking);
