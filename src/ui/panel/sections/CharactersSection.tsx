@@ -114,7 +114,8 @@ function FillSwitch({
       label={m.calligraphy.fill}
       help={unavailable ? m.calligraphy.unavailableHelp : m.calligraphy.fillHelp}
       checked={trace !== undefined}
-      disabled={unavailable}
+      // Um link pode trazer texto para uma grade sem células: desligar continua possível.
+      disabled={unavailable && !trace}
       describedById={unavailable ? UNAVAILABLE_ID : undefined}
       onChange={toggle}
     />

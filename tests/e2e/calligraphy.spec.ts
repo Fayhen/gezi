@@ -157,10 +157,26 @@ test('pinyin lines disable the section and point to the grid', async ({ page }) 
   );
   await expect(page.locator('#gz-heading-characters')).toContainText(m.panel.summaries.unavailable);
   await openCharacters(page);
-  await expect(page.getByRole('switch', { name: m.calligraphy.fill })).toBeDisabled();
   await expect(page.getByRole('textbox', { name: m.calligraphy.text })).toBeDisabled();
   await page.getByRole('button', { name: m.calligraphy.pickGrid }).click();
   await expect(page.locator('input[name="gz-grid-kind"]:checked')).toBeFocused();
+});
+
+test('on pinyin lines, text from a link can still be turned off, but not back on', async ({
+  page,
+}) => {
+  await openEditor(
+    page,
+    'en',
+    `?labs=calligraphy&v=1&m=pinyin-lines#${new URLSearchParams({ t: '你好' })}`,
+  );
+  await openCharacters(page);
+  const fill = page.getByRole('switch', { name: m.calligraphy.fill });
+  await expect(fill).toBeChecked();
+  await fill.click();
+  await expect(fill).not.toBeChecked();
+  await expect(fill).toBeDisabled();
+  await expect.poll(() => new URL(page.url()).hash).not.toContain('t=');
 });
 
 test('with characters, the page count comes from the text', async ({ page }) => {
