@@ -129,7 +129,7 @@ describe('calligraphy layout (SPEC-07)', () => {
     expect(scene.warnings).toContainEqual({
       code: 'trace-text-truncated',
       path: 'trace.text',
-      params: { kept: 50 },
+      params: { kept: 50, total: 60, omitted: 10, rowsPerChar: 1 },
     });
   });
 
@@ -152,7 +152,7 @@ describe('calligraphy layout (SPEC-07)', () => {
     expect(scene.warnings).toContainEqual({
       code: 'trace-small-cell',
       path: 'grid.cell',
-      params: { min: 10 },
+      params: { min: 10, cell: 9, model: 7.7 },
     });
     expect(scene.warnings).toContainEqual({
       code: 'trace-pinyin-needs-band',

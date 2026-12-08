@@ -63,3 +63,37 @@ test('the whole flow works with the keyboard only', async ({ page }) => {
   expect((await downloadStarted).suggestedFilename()).toMatch(/^gezi-mi-12mm-a4-\d+x\d+\.pdf$/);
   await expect(page.locator('.gz-download')).toBeFocused();
 });
+
+test('the calligraphy steppers and the reading picker work with the keyboard', async ({ page }) => {
+  await openEditor(
+    page,
+    'en',
+    `?labs=calligraphy&v=1&m=pinyin-tian-16#${new URLSearchParams({ t: '着' })}`,
+  );
+  await tabTo(page, '#gz-heading-characters');
+  await page.keyboard.press('Enter');
+
+  await tabTo(
+    page,
+    `#gz-trace-rows-label + .gz-stepper button[aria-label="${m.calligraphy.moreRows}"]`,
+  );
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#gz-trace-rows')).toHaveValue('2');
+  await tabTo(
+    page,
+    `#gz-trace-copies-label + .gz-stepper button[aria-label="${m.calligraphy.fewerCopies}"]`,
+  );
+  await page.keyboard.press('Space');
+  await expect(page.locator('#gz-trace-copies')).toHaveValue('0');
+
+  await tabTo(page, 'input[name="gz-reading-0"]');
+  const group = page.getByRole('radiogroup', { name: 'Reading of 着' });
+  const first = await group.getByRole('radio').first().getAttribute('value');
+  await page.keyboard.press('ArrowRight');
+  const second = await group.getByRole('radio').nth(1).getAttribute('value');
+  await expect(group.getByRole('radio', { name: second ?? '', exact: true })).toBeChecked();
+  expect(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('po')).toBe(`0:${second}`);
+  await page.keyboard.press('ArrowLeft');
+  await expect(group.getByRole('radio', { name: first ?? '', exact: true })).toBeChecked();
+  expect(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('po')).toBeNull();
+});

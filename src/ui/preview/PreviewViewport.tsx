@@ -214,6 +214,12 @@ export function PreviewViewport({ variant, onOpenFullscreen, onClose }: PreviewV
             label={previewAlt(i18n, config, scene.summary)}
             class="gz-sheet-main"
           />
+          {state.modelFontLoading.value && (
+            // A seção Caracteres anuncia o mesmo carregamento; aqui é só o sinal visual.
+            <p class="gz-model-loading gz-loading" aria-hidden="true">
+              {m.calligraphy.loadingModels}
+            </p>
+          )}
         </div>
       </div>
     </div>

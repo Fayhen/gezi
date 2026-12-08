@@ -20,6 +20,7 @@ export const MODEL_EM_CENTER = 0.38;
 export const PINYIN_X_HEIGHT_EM = 0.486;
 
 export const TRACE_SMALL_CELL: Mm = 10;
+const TENTHS = 10;
 export const MODEL_TEXT_COLOR: HexColor = '#000000';
 
 const BAND_SPACES = 3;
@@ -101,7 +102,11 @@ function paperWarnings(config: SheetConfig, trace: TraceConfig, grid: GridGeomet
     warnings.push({
       code: 'trace-small-cell',
       path: 'grid.cell',
-      params: { min: TRACE_SMALL_CELL },
+      params: {
+        min: TRACE_SMALL_CELL,
+        cell: grid.cell,
+        model: Math.round(grid.cell * MODEL_SIZE_RATIO * TENTHS) / TENTHS,
+      },
     });
   }
   if (trace.pinyin === 'auto' && !config.pinyin.enabled) {
@@ -120,10 +125,20 @@ function rowsPerCharacter(trace: TraceConfig, grid: GridGeometry, warnings: Warn
   return grid.rows;
 }
 
-function fitPages(characters: TraceCharacter[], perPage: number, warnings: Warning[]) {
+function fitPages(
+  characters: TraceCharacter[],
+  rowsPerChar: number,
+  perPage: number,
+  warnings: Warning[],
+) {
   const capacity = MAX_PAGES * perPage;
-  if (characters.length <= capacity) return characters;
-  warnings.push({ code: 'trace-text-truncated', path: 'trace.text', params: { kept: capacity } });
+  const total = characters.length;
+  if (total <= capacity) return characters;
+  warnings.push({
+    code: 'trace-text-truncated',
+    path: 'trace.text',
+    params: { kept: capacity, total, omitted: total - capacity, rowsPerChar },
+  });
   return characters.slice(0, capacity);
 }
 
@@ -157,7 +172,7 @@ export function traceOverlays(
   warnings.push(...text.warnings);
   const rowsPerChar = rowsPerCharacter(trace, grid, warnings);
   const perPage = Math.floor(grid.rows / rowsPerChar);
-  const characters = fitPages(text.characters, perPage, warnings);
+  const characters = fitPages(text.characters, rowsPerChar, perPage, warnings);
   const pageCount = Math.max(1, Math.ceil(characters.length / perPage));
   const overlays = Array.from({ length: pageCount }, (_, page) =>
     pageRows(characters.slice(page * perPage, (page + 1) * perPage), rowsPerChar).flatMap((plan) =>

@@ -27,7 +27,7 @@ describe('traceCharacters', () => {
     const result = traceCharacters(trace({ text: '你 A好\n1？A' }));
     expect(result.characters.map(({ char }) => char)).toEqual(['你', '好']);
     expect(result.warnings).toEqual([
-      { code: 'trace-ignored-chars', path: 'trace.text', params: { chars: 'A1？' } },
+      { code: 'trace-ignored-chars', path: 'trace.text', params: { chars: 'A1？', count: 3 } },
     ]);
   });
 
@@ -51,7 +51,7 @@ describe('traceCharacters', () => {
       { char: '界', pinyin: 'jiè' },
     ]);
     expect(result.warnings).toEqual([
-      { code: 'trace-missing-glyph', path: 'trace.text', params: { chars: '好世' } },
+      { code: 'trace-missing-glyph', path: 'trace.text', params: { chars: '好世', count: 2 } },
     ]);
   });
 

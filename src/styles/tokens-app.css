@@ -86,6 +86,15 @@
   --gz-sections-pad-bottom-phone: 150px;
   --gz-page-info-top-phone: 270px;
 
+  /* Modo caligrafia — 12-caligrafia-editor, 15-caligrafia-estados */
+  --gz-trace-text-size: 24px; /* caixa de caracteres, em kai */
+  --gz-trace-text-leading: 1.45;
+  --gz-trace-text-tracking: 0.06em;
+  --gz-trace-text-min-h: 72px;
+  --gz-reading-char-size: 27px; /* caractere ao lado das leituras */
+  --gz-pad-action-message: 8px 10px 6px;
+  --gz-computed-w: 72px; /* Páginas calculadas pelo texto */
+
   /* Páginas do site — 06-galeria, 07-modelo */
   --gz-content-max: 1200px;
   --gz-intro-max: 680px;

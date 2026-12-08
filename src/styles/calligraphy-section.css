@@ -1,0 +1,269 @@
+/*
+ * Seção Caracteres (modo caligrafia), carregada com o chunk da seção por ?url + <link>.
+ * Telas de origem: 12-caligrafia-editor, 13-caligrafia-celular, 15-caligrafia-estados.
+ */
+
+.gz-trace-controls {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gz-space-5);
+}
+
+.gz-trace-status:empty {
+  display: none;
+}
+
+.gz-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gz-space-2);
+}
+
+.gz-count {
+  font-size: var(--gz-text-2xs);
+  color: var(--gz-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A fonte modelo já está carregada com o modo; letras e números digitados por engano caem na fonte
+   da interface, como no design, e não numa serifada do sistema. */
+.gz-textarea {
+  width: 100%;
+  min-height: var(--gz-trace-text-min-h);
+  resize: vertical;
+  padding: var(--gz-space-2) var(--gz-space-3);
+  border: 1px solid var(--gz-border-input);
+  border-radius: var(--gz-radius-sm);
+  background: var(--gz-raised);
+  color: var(--gz-text);
+  font-family: "Gezi Model Kai", "Kaiti SC", "STKaiti", "KaiTi", var(--gz-font-ui);
+  font-size: var(--gz-trace-text-size);
+  line-height: var(--gz-trace-text-leading);
+  letter-spacing: var(--gz-trace-text-tracking);
+}
+
+.gz-textarea:hover {
+  border-color: var(--gz-text-2);
+}
+
+.gz-textarea:focus-visible {
+  outline: var(--gz-focus-ring) solid var(--gz-focus);
+  outline-offset: 1px;
+}
+
+.gz-textarea-error {
+  border-color: var(--gz-danger);
+}
+
+.gz-action-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gz-space-1);
+  padding: var(--gz-pad-action-message);
+  border-radius: var(--gz-radius-sm);
+}
+
+.gz-action-message p {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gz-space-2);
+  font-size: var(--gz-text-sm);
+  line-height: var(--gz-leading-sm);
+}
+
+.gz-action-message svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.gz-action-message-info {
+  background: var(--gz-sunken);
+  color: var(--gz-text-muted);
+}
+
+.gz-action-message-warn {
+  background: var(--gz-warn-bg);
+  color: var(--gz-warn);
+}
+
+.gz-link-button {
+  min-height: var(--gz-target);
+  margin-left: var(--gz-icon-sm); /* o texto do botão alinha com o da mensagem, depois do ícone */
+  padding: 0 var(--gz-space-2);
+  border: 0;
+  border-radius: var(--gz-radius-sm);
+  background: transparent;
+  color: var(--gz-accent-text);
+  font-size: var(--gz-text-sm);
+  font-weight: var(--gz-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.gz-link-button:hover {
+  background: var(--gz-hover);
+}
+
+.gz-link-button:focus-visible {
+  outline: var(--gz-focus-ring) solid var(--gz-focus);
+  outline-offset: 1px;
+}
+
+.gz-readings {
+  gap: var(--gz-space-2);
+}
+
+.gz-reading {
+  display: flex;
+  align-items: center;
+  gap: var(--gz-space-3);
+}
+
+.gz-reading-char {
+  flex: none;
+  width: var(--gz-target);
+  height: var(--gz-target);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--gz-border);
+  border-radius: var(--gz-radius-sm);
+  background: var(--gz-raised);
+  color: var(--gz-text);
+}
+
+.gz-reading-char .gz-kai {
+  font-family: "Gezi Model Kai", var(--gz-font-kai);
+  font-size: var(--gz-reading-char-size);
+  line-height: 1;
+}
+
+.gz-reading-options {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.gz-loading {
+  display: flex;
+  align-items: center;
+  gap: var(--gz-space-2);
+}
+
+.gz-loading::before {
+  content: "";
+  flex: none;
+  width: var(--gz-icon-sm);
+  height: var(--gz-icon-sm);
+  border: 2px solid transparent;
+  border-top-color: var(--gz-accent);
+  border-right-color: var(--gz-accent);
+  border-radius: 50%;
+  animation: gz-spin 0.9s linear infinite;
+}
+
+@keyframes gz-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gz-loading::before {
+    animation: none;
+  }
+}
+
+/* Com a grade 四线三格 (fieldset desabilitado) e no switch desligado pela grade. */
+.gz-trace-controls:disabled .gz-textarea,
+.gz-trace-controls:disabled .gz-input,
+.gz-trace-controls:disabled .gz-stepper-button,
+.gz-trace-controls:disabled .gz-reading-char {
+  border-color: var(--gz-disabled-border);
+  background: var(--gz-disabled-bg);
+  color: var(--gz-disabled-text);
+}
+
+.gz-trace-controls:disabled .gz-label,
+.gz-trace-controls:disabled .gz-segment-face {
+  color: var(--gz-disabled-text);
+}
+
+.gz-switch:disabled {
+  cursor: not-allowed;
+}
+
+.gz-switch:disabled .gz-switch-track {
+  border-color: var(--gz-disabled-border);
+  background: var(--gz-disabled-bg);
+}
+
+.gz-switch:disabled .gz-switch-knob {
+  background: var(--gz-disabled-text);
+}
+
+/* Primeira carga da fonte modelo: a prévia mostra a grade e um aviso discreto sobre a folha. */
+.gz-editor[data-calligraphy] .gz-sheet-layout {
+  position: relative;
+}
+
+.gz-model-loading {
+  position: absolute;
+  top: var(--gz-space-6);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: var(--gz-space-1) var(--gz-space-3) var(--gz-space-1) var(--gz-gap-snug);
+  border: 1px solid var(--gz-border);
+  border-radius: var(--gz-radius-pill);
+  background: var(--gz-surface);
+  box-shadow: var(--gz-shadow-card);
+  color: var(--gz-text-muted);
+  font-size: var(--gz-text-2xs);
+  line-height: var(--gz-leading-xs);
+  white-space: nowrap;
+}
+
+.gz-model-loading::before {
+  width: var(--gz-space-4);
+  height: var(--gz-space-4);
+}
+
+/* Páginas calculadas pelo texto, na seção Página (15-caligrafia-estados, C4g). */
+.gz-computed-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gz-space-3);
+}
+
+.gz-label-note {
+  font-weight: var(--gz-weight-regular);
+  color: var(--gz-text-muted);
+}
+
+.gz-computed {
+  flex: none;
+  width: var(--gz-computed-w);
+  height: var(--gz-target);
+  border: 1px dashed var(--gz-border-input);
+  border-radius: var(--gz-radius-sm);
+  background: var(--gz-sunken);
+  color: var(--gz-text);
+  text-align: center;
+  font-size: var(--gz-text-lg);
+  font-weight: var(--gz-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.gz-computed:focus-visible {
+  outline: var(--gz-focus-ring) solid var(--gz-focus);
+  outline-offset: 1px;
+}

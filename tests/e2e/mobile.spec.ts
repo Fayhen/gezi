@@ -41,3 +41,25 @@ test('the drawer tabs follow the arrow keys and Download stays in view', async (
   await page.keyboard.press('End');
   await expect(page.getByRole('tab', { name: m.panel.sections.advanced })).toBeFocused();
 });
+
+test('with the calligraphy opt-in, the drawer gains an eighth tab after Template', async ({
+  page,
+}) => {
+  await openEditor(page, 'en', '?labs=calligraphy');
+  const tabs = page.getByRole('tab');
+  await expect(tabs).toHaveCount(8);
+  await expect(tabs.nth(1)).toHaveText(m.panel.sections.characters);
+  const template = page.getByRole('tab', { name: m.panel.sections.model });
+  await template.click();
+  await page.keyboard.press('ArrowRight');
+  const characters = page.getByRole('tab', { name: m.panel.sections.characters });
+  await expect(characters).toBeFocused();
+  await expect(characters).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('switch', { name: m.calligraphy.fill })).toBeVisible();
+});
+
+test('without the opt-in, the drawer keeps seven tabs', async ({ page }) => {
+  await openEditor(page);
+  await expect(page.getByRole('tab', { name: m.panel.sections.grid })).toBeVisible();
+  await expect(page.getByRole('tab')).toHaveCount(7);
+});

@@ -6,6 +6,8 @@ import { LOCALE_CASES, openEditor } from './editor';
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const BLOCKING = new Set(['serious', 'critical']);
 const WITH_WARNINGS = '?v=1&m=composition-420-tian&mt=3&ruler=1&mb=3&hd=1&ht=Lesson';
+// Pinyin automático sem a faixa (aviso com ação), um caractere ignorado e as leituras de 好 e 着.
+const CALLIGRAPHY = `?labs=calligraphy&v=1&m=tian-16#${new URLSearchParams({ t: '你好A着' })}`;
 
 async function blockingViolations(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
@@ -35,6 +37,26 @@ for (const { locale, m } of LOCALE_CASES) {
         const collapsed = page.locator('.gz-section-toggle[aria-expanded="false"]');
         while ((await collapsed.count()) > 0) await collapsed.first().click();
         await showErrorState(page);
+        expect(await blockingViolations(page)).toEqual([]);
+      });
+
+      test('desktop with the Caracteres section open', async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await openEditor(page, locale, CALLIGRAPHY);
+        const heading = page.locator('#gz-heading-characters');
+        await expect(heading).toBeVisible();
+        await heading.click();
+        await expect(page.locator('.gz-reading').first()).toBeVisible();
+        await expect(page.locator('.gz-action-message')).toBeVisible();
+        expect(await blockingViolations(page)).toEqual([]);
+      });
+
+      test('phone with the drawer open on Caracteres', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await openEditor(page, locale, CALLIGRAPHY);
+        await page.getByRole('button', { name: m.panel.expand }).click();
+        await page.getByRole('tab', { name: m.panel.sections.characters }).click();
+        await expect(page.locator('.gz-reading').first()).toBeVisible();
         expect(await blockingViolations(page)).toEqual([]);
       });
 

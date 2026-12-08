@@ -8,9 +8,21 @@ type SwitchProps = {
   help?: string | undefined;
   warning?: string | undefined;
   tag?: string | undefined;
+  disabled?: boolean | undefined;
+  describedById?: string | undefined;
 };
 
-export function Switch({ id, label, checked, onChange, help, warning, tag }: SwitchProps) {
+export function Switch({
+  id,
+  label,
+  checked,
+  onChange,
+  help,
+  warning,
+  tag,
+  disabled,
+  describedById,
+}: SwitchProps) {
   const labelId = `${id}-label`;
   const helpId = `${id}-help`;
   const warningId = `${id}-warning`;
@@ -30,7 +42,8 @@ export function Switch({ id, label, checked, onChange, help, warning, tag }: Swi
         class="gz-switch"
         aria-checked={checked ? 'true' : 'false'}
         aria-labelledby={labelId}
-        aria-describedby={describedBy(help && helpId, warning && warningId)}
+        aria-describedby={describedBy(help && helpId, warning && warningId, describedById)}
+        disabled={disabled}
         onClick={() => onChange(!checked)}
       >
         <span class="gz-switch-track" aria-hidden="true">

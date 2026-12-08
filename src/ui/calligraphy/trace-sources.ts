@@ -10,8 +10,11 @@ type TextReadings = { text: string; readings: ReturnType<ReadingsOf>['readings']
 let readingsModule: Promise<ReadingsOf> | undefined;
 let coverageTable: Promise<CodePointRange[]> | undefined;
 
-// Os caracteres com mais de uma leitura no texto atual, para o seletor de leituras.
-export const polyphones = signal<readonly Polyphone[]>([]);
+type TextPolyphones = { text: string; polyphones: readonly Polyphone[] };
+
+// Os caracteres com mais de uma leitura, para o seletor de leituras, com o texto de onde vieram:
+// enquanto o pinyin-pro não responde pelo texto novo, os índices são os do texto anterior.
+export const textPolyphones = signal<TextPolyphones>({ text: '', polyphones: [] });
 
 // Uma falha (offline antes do cache, rede instável) não fica guardada: a próxima edição tenta de novo.
 function retryable<T>(load: () => Promise<T>, forget: () => void): Promise<T> {
@@ -66,7 +69,7 @@ function followReadings(state: EditorState, read: { value: TextReadings | undefi
   return effect(() => {
     const current = text.value;
     if (current === undefined) {
-      polyphones.value = [];
+      textPolyphones.value = { text: '', polyphones: [] };
       return;
     }
     let cancelled = false;
@@ -76,7 +79,7 @@ function followReadings(state: EditorState, read: { value: TextReadings | undefi
         const result = readingsOf(current);
         batch(() => {
           read.value = { text: current, readings: result.readings };
-          polyphones.value = result.polyphones;
+          textPolyphones.value = { text: current, polyphones: result.polyphones };
         });
       },
       () => undefined,

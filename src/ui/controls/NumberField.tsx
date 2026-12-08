@@ -7,7 +7,7 @@ import { readPath } from '@/ui/paths';
 
 import { describedBy, FieldMessage } from './FieldMessage';
 
-export type NumberUnit = 'mm' | 'percent';
+export type NumberUnit = 'mm' | 'percent' | 'percent-of-cell';
 
 type NumberFieldProps = {
   id: string;
@@ -149,10 +149,15 @@ function useDraftText({ path, value, onValue, integer, displayScale }: DraftOpti
 function UnitSuffix({ id, unit }: { id: string; unit: NumberUnit }) {
   const { m } = useI18n();
   const isMm = unit === 'mm';
+  const spoken = {
+    mm: m.units.mmSpoken,
+    percent: m.units.percentPlainSpoken,
+    'percent-of-cell': m.units.percentSpoken,
+  };
   return (
     <span id={id} class="gz-unit">
       <span aria-hidden="true">{isMm ? m.units.mm : m.units.percent}</span>
-      <span class="gz-visually-hidden">{isMm ? m.units.mmSpoken : m.units.percentSpoken}</span>
+      <span class="gz-visually-hidden">{spoken[unit]}</span>
     </span>
   );
 }

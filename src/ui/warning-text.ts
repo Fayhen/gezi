@@ -19,16 +19,20 @@ export function warningText(i18n: I18n, warning: Warning, config: SheetConfig): 
     });
   }
   const template: string | Plural = m.warnings[warning.code];
-  if (typeof template === 'string') {
-    const formatted = Object.fromEntries(
-      Object.entries(params).map(([key, value]) => [
-        key,
-        typeof value === 'number' ? num(value) : value,
-      ]),
-    );
-    return t(template, formatted);
+  const formatted: Record<string, string> = Object.fromEntries(
+    Object.entries(params).map(([key, value]) => [
+      key,
+      typeof value === 'number' ? num(value) : value,
+    ]),
+  );
+  if (typeof params.chars === 'string') {
+    formatted.chars = [...params.chars].join(m.calligraphy.listSeparator);
   }
-  return plural(template, Number(params.omitted ?? 0));
+  if (typeof params.rowsPerChar === 'number') {
+    formatted.rows = plural(m.calligraphy.rows, params.rowsPerChar);
+  }
+  if (typeof template === 'string') return t(template, formatted);
+  return plural(template, Number(params.count ?? params.omitted ?? 0), formatted);
 }
 
 export function warningsFor(

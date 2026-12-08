@@ -8,7 +8,7 @@ import { setTrace, startCalligraphy } from '@/ui/calligraphy/calligraphy-runtime
 import { createEditorState, openInitialSheet, sheetAddress } from '@/ui/state/editor-state';
 import { loadStylesheet } from '@/ui/stylesheet';
 
-vi.mock('@/ui/stylesheet', () => ({ loadStylesheet: vi.fn() }));
+vi.mock('@/ui/stylesheet', () => ({ loadStylesheet: vi.fn(() => Promise.resolve()) }));
 
 const NIHAO = { ...DEFAULT_TRACE, text: '你好世界' };
 
@@ -18,7 +18,8 @@ describe('editor state with calligraphy', () => {
     const stop = startCalligraphy(state);
     expect(loadStylesheet).not.toHaveBeenCalled();
     setTrace(state, NIHAO);
-    expect(loadStylesheet).toHaveBeenCalledOnce();
+    const requested = new Set(vi.mocked(loadStylesheet).mock.calls.map(([href]) => href));
+    expect(requested.size).toBe(1);
     expect(state.query.value).toBe('v=1&m=composition-420-tian');
     expect(state.fragment.value).toBe(new URLSearchParams({ t: '你好世界' }).toString());
     setTrace(state, undefined);
@@ -56,11 +57,30 @@ describe('editor state with calligraphy', () => {
     expect(state.draft.value).toMatchObject({ grid: { cell: 12 }, trace: NIHAO });
   });
 
+  it('asks for the model font again on the next text edit', () => {
+    const state = createEditorState();
+    const stop = startCalligraphy(state);
+    setTrace(state, NIHAO);
+    const before = vi.mocked(loadStylesheet).mock.calls.length;
+    setTrace(state, { ...NIHAO, text: '你好' });
+    expect(vi.mocked(loadStylesheet).mock.calls.length).toBeGreaterThan(before);
+    stop();
+  });
+
   it('drops the text on restore default', () => {
     const state = createEditorState();
     setTrace(state, NIHAO);
     state.loadPreset(DEFAULT_PRESET_ID);
     expect(state.draft.value.trace).toBeUndefined();
+  });
+
+  it('forgets the text turned off by the switch when another sheet loads', () => {
+    const state = createEditorState();
+    state.switchedOffTrace.value = NIHAO;
+    state.edit({ grid: { cell: 18 } });
+    expect(state.switchedOffTrace.value).toBe(NIHAO);
+    state.loadPreset(DEFAULT_PRESET_ID);
+    expect(state.switchedOffTrace.value).toBeUndefined();
   });
 
   it('draws only the paper until the calligraphy layout is loaded', () => {

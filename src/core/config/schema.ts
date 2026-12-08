@@ -30,8 +30,12 @@ export const TRACE_PINYIN_MODES = ['auto', 'off'] as const;
 // modo caligrafia carrega só por import().
 const HAN_CHARACTERS = /\p{Script=Han}/gu;
 
+export function countTraceCharacters(text: string): number {
+  return text.match(HAN_CHARACTERS)?.length ?? 0;
+}
+
 function fitsHanLimit(text: string): boolean {
-  return (text.match(HAN_CHARACTERS)?.length ?? 0) <= MAX_TRACE_CHARACTERS;
+  return countTraceCharacters(text) <= MAX_TRACE_CHARACTERS;
 }
 
 // refine com params custa bem menos na ilha que superRefine; validate.ts lê params.max como too-big.
