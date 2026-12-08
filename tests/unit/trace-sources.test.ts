@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_TRACE } from '@/core/config/defaults';
 import { readingsOf } from '@/pinyin/pinyin-readings';
 import { setTrace } from '@/ui/calligraphy/calligraphy-runtime';
-import { followTraceSources } from '@/ui/calligraphy/trace-sources';
+import { followTraceSources, textPolyphones } from '@/ui/calligraphy/trace-sources';
 import { createEditorState } from '@/ui/state/editor-state';
 
 vi.mock('@/ui/stylesheet', () => ({ loadStylesheet: vi.fn() }));
@@ -69,6 +69,22 @@ describe('calligraphy sources (pinyin readings and model font coverage)', () => 
     expect(state.traceSources.value?.readings).toBeUndefined();
     await settle();
     expect(state.traceSources.value?.readings).toEqual(['r好', 'r你']);
+    stop();
+  });
+
+  it('tags the polyphones with the text they came from, so a stale list is never written', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(coverageResponse()));
+    const state = createEditorState();
+    const stop = followTraceSources(state);
+    setTrace(state, { ...DEFAULT_TRACE, text: '你好' });
+    await settle();
+    expect(textPolyphones.value.text).toBe('你好');
+    setTrace(state, { ...DEFAULT_TRACE, text: '你好世' });
+    expect(textPolyphones.value.text).toBe('你好');
+    await settle();
+    expect(textPolyphones.value.text).toBe('你好世');
+    setTrace(state, { ...DEFAULT_TRACE, text: '你好', pinyin: 'off' });
+    expect(textPolyphones.value).toEqual({ text: '', polyphones: [] });
     stop();
   });
 });

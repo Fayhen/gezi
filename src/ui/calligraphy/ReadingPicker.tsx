@@ -2,13 +2,17 @@ import type { TraceConfig } from '@/core/config/schema';
 import { useI18n } from '@/ui/context';
 
 import { type ReadingChoice, readingChoices, withReading } from './characters-panel';
-import { polyphones } from './trace-sources';
+import { textPolyphones } from './trace-sources';
 
 type ReadingPickerProps = { trace: TraceConfig; onChange: (trace: TraceConfig) => void };
 
-type ReadingRowProps = { choice: ReadingChoice; onPick: (reading: string) => void };
+type ReadingRowProps = {
+  choice: ReadingChoice;
+  stale: boolean;
+  onPick: (reading: string) => void;
+};
 
-function ReadingRow({ choice, onPick }: ReadingRowProps) {
+function ReadingRow({ choice, stale, onPick }: ReadingRowProps) {
   const { m, t, num } = useI18n();
   const labelId = `gz-reading-${choice.index}-label`;
   const label =
@@ -36,6 +40,7 @@ function ReadingRow({ choice, onPick }: ReadingRowProps) {
               name={`gz-reading-${choice.index}`}
               value={reading}
               checked={reading === choice.selected}
+              disabled={stale}
               onChange={() => onPick(reading)}
             />
             <span class="gz-segment-face">{reading}</span>
@@ -49,10 +54,13 @@ function ReadingRow({ choice, onPick }: ReadingRowProps) {
 // Uma linha por caractere com mais de uma leitura; a correção vale para aquela posição do texto.
 export function ReadingPicker({ trace, onChange }: ReadingPickerProps) {
   const { m } = useI18n();
-  const choices = trace.pinyin === 'auto' ? readingChoices(polyphones.value, trace) : [];
+  const { text, polyphones } = textPolyphones.value;
+  const choices = trace.pinyin === 'auto' ? readingChoices(polyphones, trace) : [];
   if (choices.length === 0) return null;
+  // A lista do texto anterior fica à mostra (sem salto no painel), mas não grava correções.
+  const stale = text !== trace.text;
   return (
-    <div class="gz-field gz-readings">
+    <div class="gz-field gz-readings" aria-busy={stale ? 'true' : undefined}>
       <div>
         <span class="gz-label">{m.calligraphy.readings}</span>
         <p class="gz-help">{m.calligraphy.readingsHelp}</p>
@@ -61,6 +69,7 @@ export function ReadingPicker({ trace, onChange }: ReadingPickerProps) {
         <ReadingRow
           key={choice.index}
           choice={choice}
+          stale={stale}
           onPick={(reading) => onChange(withReading(trace, choice, reading))}
         />
       ))}
