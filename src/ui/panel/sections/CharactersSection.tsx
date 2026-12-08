@@ -30,9 +30,6 @@ const OPACITY_MAX = 0.4;
 const UNAVAILABLE_ID = 'gz-trace-unavailable';
 const BAND_MESSAGE_ID = 'gz-trace-pinyin-message';
 
-// Desligar e religar na mesma visita devolve o texto e os ajustes.
-let switchedOff: TraceConfig | undefined;
-
 type TraceControlProps = { trace: TraceConfig; update: (trace: TraceConfig) => void };
 
 type ActionMessageProps = {
@@ -102,11 +99,13 @@ function FillSwitch({
   const { state } = useEditor();
   const toggle = (on: boolean) => {
     if (on) {
-      withBand(state, switchedOff ?? DEFAULT_TRACE);
+      withBand(state, state.switchedOffTrace.value ?? DEFAULT_TRACE);
       return;
     }
-    switchedOff = trace;
-    setTrace(state, undefined);
+    batch(() => {
+      setTrace(state, undefined);
+      state.switchedOffTrace.value = trace;
+    });
   };
   return (
     <Switch

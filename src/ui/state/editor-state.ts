@@ -1,6 +1,6 @@
 import { batch, computed, type ReadonlySignal, type Signal, signal } from '@preact/signals';
 
-import type { SheetConfig } from '@/core/config/schema';
+import type { SheetConfig, TraceConfig } from '@/core/config/schema';
 import { type DecodedUrl, decodeConfig, encodeConfig } from '@/core/config/url';
 import { type FieldIssue, type ValidationResult, validateConfig } from '@/core/config/validate';
 import { type LayoutOptions, layoutPaper } from '@/core/layout/paper';
@@ -43,6 +43,8 @@ export type EditorState = {
   traceSources: Signal<TraceLayoutOptions | undefined>;
   // Só na primeira carga da fonte modelo, enquanto a prévia mostra a grade sem os caracteres.
   modelFontLoading: Signal<boolean>;
+  // O texto que o switch Caracteres desligou volta ao religar, até outra folha ser carregada.
+  switchedOffTrace: Signal<TraceConfig | undefined>;
   layoutOptions: ReadonlySignal<LayoutOptions>;
   sheetLayout: Signal<SheetLayout>;
   counterMode: ReadonlySignal<CounterMode>;
@@ -134,6 +136,7 @@ export function createEditorState(
   const canDownload = computed(() => validation.value.ok && textErrors.value.size === 0);
   const query = computed(() => encodeConfig(config.value, presetId.value));
   const fragment = signal('');
+  const switchedOffTrace = signal<TraceConfig | undefined>(undefined);
 
   const counterMode = computed(() => counterModeOf(config.value, scene.value.summary.cols));
 
@@ -144,6 +147,7 @@ export function createEditorState(
       urlWarnings.value = loadWarnings;
       textErrors.value = new Set();
       notice.value = undefined;
+      switchedOffTrace.value = undefined;
     });
   }
 
@@ -174,6 +178,7 @@ export function createEditorState(
     fragment,
     traceSources,
     modelFontLoading: signal(false),
+    switchedOffTrace,
     layoutOptions,
     sheetLayout,
     counterMode,

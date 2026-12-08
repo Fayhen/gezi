@@ -64,6 +64,15 @@ describe('editor state with calligraphy', () => {
     expect(state.draft.value.trace).toBeUndefined();
   });
 
+  it('forgets the text turned off by the switch when another sheet loads', () => {
+    const state = createEditorState();
+    state.switchedOffTrace.value = NIHAO;
+    state.edit({ grid: { cell: 18 } });
+    expect(state.switchedOffTrace.value).toBe(NIHAO);
+    state.loadPreset(DEFAULT_PRESET_ID);
+    expect(state.switchedOffTrace.value).toBeUndefined();
+  });
+
   it('draws only the paper until the calligraphy layout is loaded', () => {
     const state = createEditorState();
     setTrace(state, NIHAO);

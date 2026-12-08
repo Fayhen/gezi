@@ -229,3 +229,21 @@ test('without its stylesheet, the Characters section still appears', async ({ pa
   await openCharacters(page);
   await expect(page.getByRole('switch', { name: m.calligraphy.fill })).toBeEnabled();
 });
+
+test('after Restore default, turning the mode back on starts with no text', async ({ page }) => {
+  await openEditor(page, 'en', `${LABS}#${new URLSearchParams({ t: '你好' })}`);
+  await openCharacters(page);
+  const fill = page.getByRole('switch', { name: m.calligraphy.fill });
+  const text = page.getByRole('textbox', { name: m.calligraphy.text });
+  await fill.click();
+  await fill.click();
+  await expect(text).toHaveValue('你好');
+
+  await fill.click();
+  const advanced = page.locator('#gz-heading-advanced');
+  if ((await advanced.getAttribute('aria-expanded')) === 'false') await advanced.click();
+  await page.getByRole('button', { name: m.advanced.restore }).click();
+  await openCharacters(page);
+  await fill.click();
+  await expect(text).toHaveValue('');
+});
