@@ -11,21 +11,25 @@ Exportado do canvas "Gézi (格子) — interface". Esta pasta é **referência*
 | `icons/icon-*.svg` | As 7 grades: 24 × 24, traço 1,5, `currentColor`, decorativas (`aria-hidden`). |
 | `assets/sheets/*.svg` | Folhas usadas nas telas (prévia, miniaturas, cartões da galeria). |
 | `assets/fonts/` | Subconjunto da LXGW WenKai usado nas telas, com a licença OFL. |
-| `reference/sheetgen.py` | Gerador em Python das folhas de exemplo, com a geometria do PDF de referência. Serve para conferir números, não para usar no app. |
+| `reference/sheetgen.py`, `reference/calisheet.py` | Geradores em Python das folhas de exemplo (grades e modo caligrafia). Servem para conferir números, não para usar no app. |
 
 ## Telas
 
 | Arquivo | Tela | Largura × altura |
 |---|---|---|
 | 01-editor | Editor desktop, réguas em mm | 1440 × 900 |
-| 02-painel-completo | Painel com todas as seções abertas | 360 × 2640 |
+| 02-painel-completo | Painel com todas as seções abertas, incluindo Caracteres | 360 × 3540 |
 | 03-editor-escuro | Tema escuro, réguas em polegadas (a folha continua branca) | 1440 × 900 |
 | 04-celular-editor | Celular: prévia, gaveta com abas, Baixar PDF fixo | 390 × 844 |
 | 05-celular-gaveta | Celular: gaveta aberta na aba Página | 390 × 844 |
 | 06-galeria | Galeria de modelos | 1440, rolável |
 | 07-modelo-tianzige-16 | Página de um modelo, para quem chega pela busca | 1440, rolável |
 | 08-estados | Aviso de margem, erro em campo, contador, gerando PDF, link copiado | 1440 × 1240 |
-| 09-tokens / 10-componentes / 11-icones | Sistema | — |
+| 09-tokens / 10-componentes / 11-icones | Sistema (10 inclui os componentes do modo caligrafia) | — |
+| 12-caligrafia-editor | Modo caligrafia: 你好世界着, 1 cópia, 田字格 16 mm | 1440 × 900 |
+| 13-caligrafia-celular | Modo caligrafia: celular, aba Caracteres, 4 leituras | 390 × 844 |
+| 14-caligrafia-escuro | Modo caligrafia: tema escuro | 1440 × 900 |
+| 15-caligrafia-estados | Fonte carregando, ignorados, célula < 10 mm, pinyin sem faixa, limite de 50 páginas, seção desabilitada, páginas calculadas | 1440 × 1720 |
 
 As telas desktop usam `100vh`. Para que fiquem iguais ao canvas, abra com a janela em 1440 × 900.
 
@@ -38,6 +42,17 @@ As telas desktop usam `100vh`. Para que fiquem iguais ao canvas, abra com a jane
 - **Réguas da prévia:** só na tela, nunca no PDF. Mostrar/ocultar e unidade mm ou in.
 - **Contador de quadrados:** desligado, a cada 100 ou a cada linha (total acumulado no fim da fila).
 - **Régua de conferência:** é outra coisa. Imprime 100 mm na folha para conferir a escala.
+
+## Modo caligrafia
+
+Seção "Caracteres", logo depois de Modelo (no celular, uma aba com o mesmo conteúdo). Controles, nesta ordem: Preencher com caracteres · caixa de texto com contador (até 100) · Linhas por caractere (1–5) · Cópias em cinza (0–10; 0 = linha toda) · Intensidade do cinza (15–40 %) · Pinyin automático · Ignorar repetidos · Leituras.
+
+- **Leituras:** cada caractere com mais de uma leitura ganha uma linha com `role="radiogroup"`. Os botões são `role="radio"` com `aria-checked` e tabindex móvel (só o marcado tem `tabindex="0"`). As setas trocam a leitura, e Tab entra e sai do grupo.
+- **Na folha:** o modelo usa a LXGW WenKai em 85 % da célula, centralizado pelo quadro ideográfico da fonte (ascendente 880 e descendente −120, em 1000 unidades). A tinta é #2B2B2B, o mesmo preto do estilo "Preto" (`--gz-style-black-line`). As cópias usam a mesma tinta com opacidade (`fill-opacity`, ou `ca` no PDF), para que as guias apareçam por baixo. Não use um cinza sólido no lugar da opacidade.
+- **Pinyin na folha:** Source Sans 3, com a altura-x igual ao espaço do meio do 四线三格. Na faixa de 9 mm, o espaço do meio tem 3 mm e o corpo da letra fica com 6,17 mm. A linha de base é a 3ª linha, e o pinyin fica centralizado sobre a célula do modelo.
+- **Geometria do exemplo:** 田字格 16 mm, faixa de 9 mm, 1 mm entre a faixa e as células e 3,5 mm entre as linhas. Isso dá 11 × 9 = 99 quadrados por A4, com 17 mm nas laterais e 17,5 mm no topo e na base.
+- **Regras:** limite de 50 páginas (o texto excedente é cortado, com aviso). Com 四线三格 a seção fica desabilitada e explica o porquê. Com o modo ligado, o campo Páginas mostra o total calculado e não pode ser editado. Células menores que 10 mm geram um aviso.
+- **Novos componentes** (em 10-componentes, com todos os estados): caixa de caracteres, stepper, deslizante com %, seletor de leitura, indicador de carregamento e mensagem com ação.
 
 ## Geometria do PDF de referência (estado inicial)
 
