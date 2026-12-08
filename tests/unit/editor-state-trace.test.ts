@@ -57,6 +57,16 @@ describe('editor state with calligraphy', () => {
     expect(state.draft.value).toMatchObject({ grid: { cell: 12 }, trace: NIHAO });
   });
 
+  it('asks for the model font again on the next text edit', () => {
+    const state = createEditorState();
+    const stop = startCalligraphy(state);
+    setTrace(state, NIHAO);
+    const before = vi.mocked(loadStylesheet).mock.calls.length;
+    setTrace(state, { ...NIHAO, text: '你好' });
+    expect(vi.mocked(loadStylesheet).mock.calls.length).toBeGreaterThan(before);
+    stop();
+  });
+
   it('drops the text on restore default', () => {
     const state = createEditorState();
     setTrace(state, NIHAO);
