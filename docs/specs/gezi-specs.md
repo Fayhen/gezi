@@ -776,6 +776,14 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | Página de modelo sem "Para que serve" nem "Dicas" | Ambas as seções (SPEC-09), mais a linha "Outras cores" |
 | Telas 06 e 07 só no desktop | No celular: dois cartões por linha, navegação num menu `<details>` |
 | Sem ajuste à largura, entre colunas, alinhamento vertical, quadrado interno e idioma dos rótulos | No painel (SPEC-05) |
+| Modo caligrafia: tinta #2B2B2B e cópias com `fill-opacity` ("não use cinza sólido") | Modelo em #000000 e cópias em cinza sólido calculado de `traceOpacity`: o PDF fica sem transparência (M5) |
+| Modo caligrafia: 田字格 16 mm com faixa de 9 mm, 1 mm e 3,5 mm entre linhas, 11 × 9 = 99 | Exemplo, não preset: o total sai da config (margens, `rowGap`, faixa) |
+| Modo caligrafia: texto vazio como erro ("Digite ao menos um caractere chinês.") | Texto vazio é válido e dá 1 página de grade vazia; só a dica aparece |
+| Modo caligrafia: pinyin sempre com altura-x igual ao espaço do meio | Encolhe para caber na largura da célula (SPEC-07, M5) |
+| Modo caligrafia: leituras com `role="radio"` e tabindex móvel | Rádios nativos num `role="radiogroup"`: mesmo teclado (setas, Tab entra e sai) |
+| Modo caligrafia: cópias em cinza com "linha toda" no campo quando 0 | O campo mostra 0, com a dica "0 = linha toda" |
+| Modo caligrafia: stepper com rótulo à esquerda e botões à direita | O stepper do painel (rótulo em cima), igual ao campo Páginas |
+| Modo caligrafia: fonte `lxgw-wenkai-subset.woff2` em `design/assets/fonts` | Fonte modelo fatiada no build (M5) |
 
 ## Decisões tomadas
 
@@ -815,6 +823,8 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | Leituras múltiplas (着, 行, 了) | Abaixo do texto, um controle segmentado por caractere polifônico com as leituras do `pinyin-pro`, já marcada a que o contexto escolheu. Só leituras do dicionário, sem pinyin digitado (M5) |
 | Correções de pinyin ao editar o texto | O índice de `pinyinOverrides` é a posição entre os caracteres chineses do texto, antes do `dedupe` (que mantém a 1ª ocorrência e a correção dela). Ao editar, compara prefixo e sufixo comuns: correções antes do trecho editado ficam, as depois acompanham o deslocamento, as de dentro somem (M5) |
 | Liberação do modo caligrafia | Opt-in em tempo de execução até a v1.1: a seção só aparece com `?labs=calligraphy` (salvo no `localStorage`; `?labs=off` desliga) ou num link que traga `#t=`. Todo o código do modo carrega por `import()` dinâmico. Um PR final remove a flag (M5) |
+| Cópias em cinza e avisos do modo | O design pede opacidade; ficou o cinza sólido, sem transparência no PDF. Os avisos `trace-*` usam a redação do design, com os números (célula e modelo em mm, caracteres que cabem e que ficaram de fora) (M5) |
+| Orçamento da ilha com a interface do modo | 121 KB / 42 KB gzip. Seção, páginas calculadas e runtime num chunk só, `calligraphy-section` (M5) |
 
 ## Decisões em aberto
 
@@ -823,7 +833,6 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | Domínio próprio | Começar em `<usuário>.github.io/gezi`. Num site de projeto, os buscadores só leem o `robots.txt` da raiz do domínio; até lá o sitemap vai pelo Search Console | Depois da v1.0 |
 | Ordem dos traços com dados Arphic | Entrar na v1.2, isolada e com crédito | M6 |
 | Listas prontas do modo caligrafia (SPEC-07, PODE) | Fora do M5. "Números 1–10" e "20 caracteres para começar", escolhidos a partir de uma fonte oficial citada | Depois do M5 |
-| Divergências do design do modo caligrafia | Listar em "Divergências conhecidas do design" quando o export do Claude Design chegar | Fim do M5 |
 
 ## Fontes
 
