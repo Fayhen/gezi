@@ -19,7 +19,7 @@ const WHITESPACE = /\s/u;
 
 function listWarning(code: Warning['code'], chars: ReadonlySet<string>): Warning[] {
   return chars.size > 0
-    ? [{ code, path: 'trace.text', params: { chars: [...chars].join('') } }]
+    ? [{ code, path: 'trace.text', params: { chars: [...chars].join(''), count: chars.size } }]
     : [];
 }
 
