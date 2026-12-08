@@ -19,17 +19,21 @@ async function single(pattern) {
 // componentes em funções menores (114 KB, 38,8 KB gzip), sem recurso novo.
 // Ilha subiu para 121 KB / 41 KB gzip na issue #32: o modo caligrafia carrega por import(), mas o
 // opt-in, o carregador do runtime e a validação do trace ficam na ilha (117,3 KB, 40,05 KB gzip).
+// Gzip subiu para 42 KB no PR 2 da issue #32: a interface do modo fica no chunk preguiçoso, mas o
+// import() dele, o aviso de carregamento na prévia, ajuda e aviso no Stepper e as exportações entre
+// chunks ficam na ilha (119,8 KB, 41,3 KB gzip; a main estava em 118,4 KB, 40,5 KB gzip).
 const BUDGETS = [
   { name: 'PDF worker', files: () => single(/^pdf\.worker-.*\.js$/), raw: 660_000, gzip: 215_000 },
-  { name: 'Editor island', files: () => islandChunks(ASSETS), raw: 121_000, gzip: 41_000 },
+  { name: 'Editor island', files: () => islandChunks(ASSETS), raw: 121_000, gzip: 42_000 },
   // Chunks do modo caligrafia, carregados por import() (issue #32). Medidos no M5 sem a seção:
   // runtime 5,8 KB (2,7 KB gzip); pinyin-pro 287,7 KB (141,3 KB gzip). Runtime subiu para 6,3 KB
-  // (2,8 KB gzip) na revisão do #33: nova tentativa após falha e carga separada de pinyin e cobertura.
+  // (2,8 KB gzip) na revisão do #33. No PR 2, runtime e seção Caracteres viraram um chunk só,
+  // calligraphy-section (16,7 KB, 6,3 KB gzip).
   {
-    name: 'Calligraphy runtime',
-    files: () => single(/^calligraphy-runtime\..*\.js$/),
-    raw: 6_600,
-    gzip: 3_000,
+    name: 'Calligraphy mode',
+    files: () => single(/^calligraphy-section\..*\.js$/),
+    raw: 17_500,
+    gzip: 6_600,
   },
   {
     name: 'Pinyin readings',

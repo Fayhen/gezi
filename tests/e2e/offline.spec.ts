@@ -43,7 +43,7 @@ test('calligraphy works offline after it was opened once', async ({ page, contex
             (await (await caches.open(name)).keys()).map((request) => request.url),
           ),
         );
-        return urls.flat().filter((url) => /calligraphy-runtime|pinyin-readings|model-/.test(url))
+        return urls.flat().filter((url) => /calligraphy-section|pinyin-readings|model-/.test(url))
           .length;
       }),
     )

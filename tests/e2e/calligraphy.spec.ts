@@ -7,7 +7,7 @@ import { openEditor, pdfOf, sheet } from './editor';
 const m = messagesFor('en');
 
 const NIHAO_LINK = `?labs=calligraphy&v=1&m=pinyin-tian-16#${new URLSearchParams({ t: '你好世界' })}`;
-const CALLIGRAPHY_ASSET = /calligraphy-runtime|pinyin-readings|model-kai|fonts\/model/;
+const CALLIGRAPHY_ASSET = /calligraphy-|pinyin-readings|model-kai|fonts\/model/;
 const MODEL_SLICE = /_astro\/model-[^/]+\.woff2$/;
 
 function recordRequests(page: Page): string[] {
