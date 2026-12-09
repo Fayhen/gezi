@@ -23,7 +23,7 @@ describe('PDF metadata', () => {
     const config = withTrace(resolvePreset('tian-16'), { text: '你好世界' });
     const { summary: traced } = layout(config);
     expect(pdfFileName(config, traced)).toBe('gezi-practice-tian-16mm-a4-4chars.pdf');
-    expect(pdfTitle(config, traced)).toBe('田字格 16 mm — 你好世界 — A4');
+    expect(pdfTitle(config, traced)).toBe('田字格 16 mm · 你好世界 · A4');
   });
 
   it('names a calligraphy sheet without characters like its paper', () => {
@@ -34,7 +34,7 @@ describe('PDF metadata', () => {
   it('shortens a long calligraphy text in the title', () => {
     const config = withTrace(resolvePreset('tian-16'), { text: '一二三四五六七八九十百千' });
     expect(pdfTitle(config, layout(config).summary)).toBe(
-      '田字格 16 mm — 一二三四五六七八九十… — A4',
+      '田字格 16 mm · 一二三四五六七八九十… · A4',
     );
   });
 
@@ -47,7 +47,7 @@ describe('PDF metadata', () => {
     expect(pdfFileName(config, layout(config).summary)).toBe(
       `gezi-pinyin-lines-letter-${rows}lines.pdf`,
     );
-    expect(pdfTitle(config, layout(config).summary)).toBe('四线三格 — Letter');
+    expect(pdfTitle(config, layout(config).summary)).toBe('四线三格 · Letter');
   });
 
   it('adds the orientation only for landscape', () => {
@@ -66,13 +66,13 @@ describe('PDF metadata', () => {
   });
 
   it('titles the document descriptively', () => {
-    expect(pdfTitle(golden, summary)).toBe('田字格 9 mm — A4');
+    expect(pdfTitle(golden, summary)).toBe('田字格 9 mm · A4');
   });
 
   it('carries the title and Gézi as creator and producer, nothing else', async () => {
     const { bytes } = await renderConfig(golden);
     const document = await PDFDocument.load(bytes, { updateMetadata: false });
-    expect(document.getTitle()).toBe('田字格 9 mm — A4');
+    expect(document.getTitle()).toBe('田字格 9 mm · A4');
     expect(document.getCreator()).toBe('Gézi');
     expect(document.getProducer()).toBe('Gézi');
     expect(document.getAuthor()).toBeUndefined();

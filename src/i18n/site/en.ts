@@ -23,7 +23,7 @@ export const en = {
     composition: 'Composition',
   },
   gallery: {
-    metaTitle: 'Chinese writing paper templates — 田字格, 米字格, pinyin, free PDF | Gézi',
+    metaTitle: 'Chinese writing paper templates: 田字格, 米字格, pinyin, free PDF | Gézi',
     metaDescription:
       'Fifteen free templates of Chinese writing paper: tian zi ge, mi zi ge, pinyin lines and composition paper. Vector PDF in A4 and Letter, no sign-up.',
     title: 'Sheet templates',
@@ -39,13 +39,13 @@ export const en = {
     download: 'Download {name} as a {paper} PDF',
   },
   template: {
-    metaTitle: '{hanzi} {measure} ({pinyin}) — free printable PDF | Gézi',
-    metaTitleNoMeasure: '{hanzi} ({pinyin}) — free printable PDF | Gézi',
+    metaTitle: '{hanzi} {measure} ({pinyin}): free printable PDF | Gézi',
+    metaTitleNoMeasure: '{hanzi} ({pinyin}): free printable PDF | Gézi',
     metaDescription:
       '{name}: {summary}. Free vector PDF in A4 and Letter, exact to the millimetre, with no sign-up and no watermark.',
     eyebrow: 'Free template · Vector PDF',
-    titleRest: '({pinyin}) {measure} — free PDF',
-    titleRestNoMeasure: '({pinyin}) — free PDF',
+    titleRest: '({pinyin}) {measure}: free PDF',
+    titleRestNoMeasure: '({pinyin}): free PDF',
     measureCell: '{cell}\u00a0mm',
     measureCount: '{count}',
     figureAlt: 'Preview of the {name} sheet on A4: {summary}',
@@ -227,7 +227,7 @@ export const en = {
     },
   },
   about: {
-    metaTitle: 'About Gézi — free and open-source Chinese writing paper | Gézi',
+    metaTitle: 'About Gézi: free and open-source Chinese writing paper | Gézi',
     metaDescription:
       'Gézi makes exact, vector PDF paper for writing Chinese characters, in the browser, with no sign-up, no ads and no tracking.',
     title: 'About Gézi',

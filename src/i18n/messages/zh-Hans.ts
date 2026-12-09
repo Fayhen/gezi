@@ -2,7 +2,8 @@ import type { Messages } from './en';
 
 export const zhHans: Messages = {
   meta: {
-    title: 'Gézi 格子 — 免费汉字练习纸，精确 PDF',
+    title: '免费汉字练习纸，精确 PDF | Gézi 格子',
+    heading: 'Gézi 格子：免费汉字练习纸，精确 PDF',
     description: '生成田字格、米字格和作文纸。精确的矢量 PDF，无需注册，没有水印。',
   },
   app: {

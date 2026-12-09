@@ -15,7 +15,7 @@ test.describe('without JavaScript', () => {
     await expect(page.getByRole('button', { name: m.actions.download })).toBeVisible();
     await expect(page.locator('.gz-noscript')).toHaveText(m.noscript);
     await expect(page.locator('.gz-noscript')).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1, name: m.meta.title })).toBeAttached();
+    await expect(page.getByRole('heading', { level: 1, name: m.meta.heading })).toBeAttached();
   });
 });
 

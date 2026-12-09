@@ -1,6 +1,7 @@
 export const en = {
   meta: {
-    title: 'Gézi — free Chinese writing paper, exact PDF',
+    title: 'Free Chinese writing paper, exact PDF | Gézi',
+    heading: 'Gézi: free Chinese writing paper, exact PDF',
     description:
       'Make 田字格, 米字格 and composition paper for Chinese characters. Exact vector PDF, no sign-up, no watermark.',
   },
@@ -133,7 +134,7 @@ export const en = {
     fields: 'Fields at the top of the sheet',
     fieldNames: { name: 'Name', date: 'Date', class: 'Class' },
     title: 'Title',
-    titlePlaceholder: 'E.g. Lesson 3 — numbers',
+    titlePlaceholder: 'E.g. Lesson 3: numbers',
     labels: 'Field labels',
     labelOptions: { zh: '中文', ui: 'English', both: 'Both' },
   },

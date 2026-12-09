@@ -24,7 +24,7 @@ export const zhHans: SiteMessages = {
     composition: '作文纸',
   },
   gallery: {
-    metaTitle: '汉字练习纸模板 — 田字格、米字格、拼音、作文纸 免费 PDF | Gézi',
+    metaTitle: '汉字练习纸模板：田字格、米字格、拼音、作文纸 免费 PDF | Gézi',
     metaDescription:
       '十五种免费汉字练习纸模板：田字格、米字格、四线三格和作文纸。A4 与 Letter 矢量 PDF，无需注册。',
     title: '练习纸模板',
@@ -39,13 +39,13 @@ export const zhHans: SiteMessages = {
     download: '下载 {name} 的 {paper} 版 PDF',
   },
   template: {
-    metaTitle: '{hanzi} {measure}（{pinyin}）— 免费打印 PDF | Gézi',
-    metaTitleNoMeasure: '{hanzi}（{pinyin}）— 免费打印 PDF | Gézi',
+    metaTitle: '{hanzi} {measure}（{pinyin}）：免费打印 PDF | Gézi',
+    metaTitleNoMeasure: '{hanzi}（{pinyin}）：免费打印 PDF | Gézi',
     metaDescription:
       '{name}：{summary}。免费矢量 PDF，A4 与 Letter，尺寸精确到毫米，无需注册，没有水印。',
     eyebrow: '免费模板 · 矢量 PDF',
-    titleRest: '（{pinyin}）{measure} — 免费 PDF',
-    titleRestNoMeasure: '（{pinyin}）— 免费 PDF',
+    titleRest: '（{pinyin}）{measure}：免费 PDF',
+    titleRestNoMeasure: '（{pinyin}）：免费 PDF',
     measureCell: '{cell}\u00a0mm',
     measureCount: '{count} 格',
     figureAlt: '{name} A4 练习纸预览：{summary}',
@@ -217,7 +217,7 @@ export const zhHans: SiteMessages = {
     },
   },
   about: {
-    metaTitle: '关于 Gézi — 免费开源的汉字练习纸 | Gézi',
+    metaTitle: '关于 Gézi：免费开源的汉字练习纸 | Gézi',
     metaDescription:
       'Gézi 在浏览器里生成尺寸精确的矢量 PDF 汉字练习纸，无需注册，没有广告，也不追踪用户。',
     title: '关于 Gézi',

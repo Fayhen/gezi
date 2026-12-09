@@ -25,7 +25,7 @@ export const ptBR: SiteMessages = {
     composition: 'Composição',
   },
   gallery: {
-    metaTitle: 'Modelos de papel quadriculado chinês — 田字格, 米字格, pinyin, PDF grátis | Gézi',
+    metaTitle: 'Modelos de papel quadriculado chinês: 田字格, 米字格, pinyin, PDF grátis | Gézi',
     metaDescription:
       'Quinze modelos grátis de papel para escrita chinesa: tian zi ge, mi zi ge, linhas de pinyin e papel de composição. PDF vetorial em A4 e Letter, sem cadastro.',
     title: 'Modelos de folha',
@@ -41,13 +41,13 @@ export const ptBR: SiteMessages = {
     download: 'Baixar {name} em PDF {paper}',
   },
   template: {
-    metaTitle: '{hanzi} {measure} ({pinyin}) — PDF grátis para imprimir | Gézi',
-    metaTitleNoMeasure: '{hanzi} ({pinyin}) — PDF grátis para imprimir | Gézi',
+    metaTitle: '{hanzi} {measure} ({pinyin}): PDF grátis para imprimir | Gézi',
+    metaTitleNoMeasure: '{hanzi} ({pinyin}): PDF grátis para imprimir | Gézi',
     metaDescription:
       '{name}: {summary}. PDF vetorial grátis em A4 e Letter, com medida exata ao milímetro, sem cadastro e sem marca d’água.',
     eyebrow: 'Modelo gratuito · PDF vetorial',
-    titleRest: '({pinyin}) {measure} — PDF grátis',
-    titleRestNoMeasure: '({pinyin}) — PDF grátis',
+    titleRest: '({pinyin}) {measure}: PDF grátis',
+    titleRestNoMeasure: '({pinyin}): PDF grátis',
     measureCell: '{cell}\u00a0mm',
     measureCount: '{count}',
     figureAlt: 'Prévia da folha {name} em A4: {summary}',
@@ -229,7 +229,7 @@ export const ptBR: SiteMessages = {
     },
   },
   about: {
-    metaTitle: 'Sobre o Gézi — papel para escrita chinesa grátis e de código aberto | Gézi',
+    metaTitle: 'Sobre o Gézi: papel para escrita chinesa grátis e de código aberto | Gézi',
     metaDescription:
       'O Gézi gera papel exato em PDF vetorial para escrever caracteres chineses, no navegador, sem cadastro, sem anúncios e sem rastreamento.',
     title: 'Sobre o Gézi',
