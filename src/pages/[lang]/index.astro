@@ -30,7 +30,7 @@ const application = webApplication({
   <div class="gz-app">
     <a class="gz-skip-link" href="#gz-panel">{messages.app.skipToPanel}</a>
     <AppHeader locale={locale} current="editor" />
-    <h1 class="gz-visually-hidden">{messages.meta.title}</h1>
+    <h1 class="gz-visually-hidden">{messages.meta.heading}</h1>
     <noscript><p class="gz-noscript">{messages.noscript}</p></noscript>
     <Editor client:load locale={locale} messages={messages} />
   </div>

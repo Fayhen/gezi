@@ -2,7 +2,8 @@ import type { Messages } from './en';
 
 export const ptBR: Messages = {
   meta: {
-    title: 'Gézi — papel grátis para escrita chinesa, PDF exato',
+    title: 'Papel grátis para escrita chinesa, PDF exato | Gézi',
+    heading: 'Gézi: papel grátis para escrita chinesa, PDF exato',
     description:
       'Gere 田字格, 米字格 e papel de composição para caracteres chineses. PDF vetorial exato, sem cadastro e sem marca d’água.',
   },
@@ -135,7 +136,7 @@ export const ptBR: Messages = {
     fields: 'Campos no topo da folha',
     fieldNames: { name: 'Nome', date: 'Data', class: 'Turma' },
     title: 'Título',
-    titlePlaceholder: 'Ex.: Lição 3 — números',
+    titlePlaceholder: 'Ex.: Lição 3: números',
     labels: 'Rótulos dos campos',
     labelOptions: { zh: '中文', ui: 'Português', both: 'Os dois' },
   },

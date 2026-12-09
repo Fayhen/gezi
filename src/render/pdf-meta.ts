@@ -25,7 +25,7 @@ export function pdfTitle(config: SheetConfig, summary: Summary): string {
   const { kind } = config.grid;
   const name = kind === 'none' ? GRID_NAMES.none : `${GRID_NAMES[kind]} ${summary.cell} mm`;
   const parts = summary.characters ? [name, titleCharacters(summary.characters)] : [name];
-  return [...parts, config.page.size].join(' — ');
+  return [...parts, config.page.size].join(' · ');
 }
 
 export function pdfFileName(config: SheetConfig, summary: Summary): string {
