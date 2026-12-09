@@ -1,5 +1,6 @@
 import fc from 'fast-check';
 
+import { MAX_GRID_LINE_CELLS } from '@/core/config/limits';
 import {
   GRID_KINDS,
   HEADER_FIELDS,
@@ -71,8 +72,8 @@ export const traceConfigArbitrary: fc.Arbitrary<TraceConfig> = fc.record({
   text: fc
     .array(fc.constantFrom(...TRACE_TEXT_CHARS), { maxLength: 60 })
     .map((chars) => chars.join('')),
-  rowsPerChar: fc.integer({ min: 1, max: 5 }),
-  traceCopies: fc.integer({ min: 0, max: 10 }),
+  rowsPerChar: fc.integer({ min: 1, max: MAX_GRID_LINE_CELLS }),
+  traceCopies: fc.integer({ min: 0, max: MAX_GRID_LINE_CELLS - 1 }),
   traceOpacity: mm(0.15, 0.4),
   pinyin: fc.constantFrom('auto' as const, 'off' as const),
   pinyinOverrides: fc.dictionary(fc.integer({ min: 0, max: 99 }).map(String), reading, {

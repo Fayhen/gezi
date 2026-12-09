@@ -122,6 +122,39 @@ describe('calligraphy layout (SPEC-07)', () => {
     expect(scene.pages).toHaveLength(2);
   });
 
+  it('reduces copies to the cells after the model, with a warning', () => {
+    const paper = applyOverrides(resolvePreset('tian-16'), { grid: { cols: 4 } });
+    const config = withTrace(paper, { text: '口', traceCopies: 12 });
+    const scene = layout(config);
+    expect(modelGlyphs(scene.pages[0]?.overlay)).toHaveLength(4);
+    expect(scene.warnings).toContainEqual({
+      code: 'trace-copies-reduced',
+      path: 'trace.traceCopies',
+      params: { max: 3 },
+    });
+    expect(config.trace.traceCopies).toBe(12);
+  });
+
+  it('says only the model fits on a single-column grid', () => {
+    const paper = applyOverrides(resolvePreset('tian-16'), { grid: { cols: 1 } });
+    const scene = layout(withTrace(paper, { text: '口', traceCopies: 3 }));
+    expect(modelGlyphs(scene.pages[0]?.overlay)).toHaveLength(1);
+    expect(scene.warnings).toContainEqual({
+      code: 'trace-no-room-for-copies',
+      path: 'trace.traceCopies',
+    });
+    expect(scene.warnings.map((warning) => warning.code)).not.toContain('trace-copies-reduced');
+  });
+
+  it('draws every copy that fits without a warning', () => {
+    const paper = applyOverrides(resolvePreset('tian-16'), { grid: { cols: 4 } });
+    for (const traceCopies of [0, 3]) {
+      const scene = layout(withTrace(paper, { text: '口', traceCopies }));
+      expect(modelGlyphs(scene.pages[0]?.overlay)).toHaveLength(4);
+      expect(scene.warnings.map((warning) => warning.code)).not.toContain('trace-copies-reduced');
+    }
+  });
+
   it('stops at 50 pages, with a warning', () => {
     const paper = applyOverrides(resolvePreset('tian-16'), { grid: { rows: 1 } });
     const scene = layout(withTrace(paper, { text: '字'.repeat(60) }));
