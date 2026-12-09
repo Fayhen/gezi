@@ -444,8 +444,8 @@ Na fase 2, a pessoa digita caracteres e recebe linhas prontas para treinar: o mo
 ```ts
 type TraceConfig = {
   text: string;                    // caracteres digitados, simplificados ou tradicionais
-  rowsPerChar: number;             // 1–5 linhas por caractere
-  traceCopies: number;             // cópias cinza depois do modelo, 0 = linha toda cinza
+  rowsPerChar: number;             // 1 até as linhas da página
+  traceCopies: number;             // cópias cinza depois do modelo, 0 até colunas − 1; 0 = linha toda cinza
   traceOpacity: number;            // 0,15–0,40 (padrão 0,25)
   pinyin: 'auto' | 'off';
   pinyinOverrides: Record<number, string>;  // índice do caractere → pinyin corrigido
@@ -462,6 +462,7 @@ type TraceConfig = {
 - **Pinyin automático:** `pinyin-pro` com marcas de tom, desenhado na faixa 四线三格 sobre o modelo. Palavras com mais de uma leitura (着, 行, 了) mostram a opção escolhida e deixam trocar com um clique.
 - **Fonte do pinyin:** precisa ter ǖ ǘ ǚ ǜ; teste automático verifica esses glifos.
 - **Paginação:** os caracteres preenchem as linhas em ordem; um caractere nunca é partido entre páginas.
+- **Limites de cópias e linhas:** saem da grade, não de um teto fixo. As cópias vão até `colunas − 1` (a primeira célula é do modelo) e as linhas por caractere até as linhas da página. Os controles acompanham a grade. O valor salvo não muda quando a grade encolhe: o layout reduz o que não cabe e avisa (`trace-copies-reduced`, `trace-rows-per-char-reduced`), e o valor volta a valer se a grade crescer. O schema só barra o que nenhuma grade comporta: 49 células, o lado maior do A4 com a célula mínima de 6 mm e margens zero.
 - **Listas prontas** (PODE): atalhos como "números 1–10" e "20 caracteres para começar", com a fonte de cada lista citada.
 
 ### Ordem dos traços (FASE 3)
@@ -815,7 +816,7 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | Trocar de modelo com o modo ligado | `trace` sobrevive: o modelo é o papel, o texto é o conteúdo. Só "Restaurar padrão" apaga. O "Desfazer" da troca continua valendo (M5) |
 | Texto do modo na URL | No fragmento (`#t=…`, junto com as correções de pinyin), nunca na query: o link compartilhado funciona e o texto não chega ao servidor. Máximo de 100 caracteres chineses, cerca de 900 caracteres na URL (M5) |
 | Entrega da fonte modelo | Fatias da LXGW WenKai cortadas no build pelos `unicode-range` da Noto Sans SC (101, por frequência) e fatias de 250 para o resto (63): woff2 na prévia, sfnt no worker. Medido: 10 caracteres baixam 170–410 KB na prévia e 300–720 KB no worker, contra 23 MB da fonte inteira (7,2 MB woff2 + 16 MB sfnt); no PDF, 3–7 KB (M5) |
-| Linhas de um caractere | Toda linha repete `[modelo] [cinza × traceCopies] [vazias]`, com pinyin sobre cada modelo. `traceCopies = 0` (ou ≥ colunas − 1): modelo preto e cinza até o fim da linha (M5) |
+| Linhas de um caractere | Toda linha repete `[modelo] [cinza × traceCopies] [vazias]`, com pinyin sobre cada modelo. `traceCopies = 0`: modelo preto e cinza até o fim da linha (M5). Acima de `colunas − 1`, o mesmo desenho com o aviso `trace-copies-reduced` (v1.1) |
 | Grades no modo caligrafia | Todas menos `none`; célula de 6 a 30 mm, com aviso `trace-small-cell` abaixo de 10 mm (M5) |
 | Pinyin automático e a faixa 四线三格 | O pinyin só é desenhado com `pinyin.enabled`. Ligar o pinyin automático liga a faixa; desligar a faixa depois gera o aviso `trace-pinyin-needs-band` (M5) |
 | Caracteres sem glifo na WenKai | Ignorados com aviso que os lista (`trace-missing-glyph`), como os não chineses. O build gera a tabela de cobertura e o layout a recebe por parâmetro, como os rótulos do cabeçalho (M5) |
@@ -823,6 +824,7 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | Leituras múltiplas (着, 行, 了) | Abaixo do texto, um controle segmentado por caractere polifônico com as leituras do `pinyin-pro`, já marcada a que o contexto escolheu. Só leituras do dicionário, sem pinyin digitado (M5) |
 | Correções de pinyin ao editar o texto | O índice de `pinyinOverrides` é a posição entre os caracteres chineses do texto, antes do `dedupe` (que mantém a 1ª ocorrência e a correção dela). Ao editar, compara prefixo e sufixo comuns: correções antes do trecho editado ficam, as depois acompanham o deslocamento, as de dentro somem (M5) |
 | Liberação do modo caligrafia | Opt-in em tempo de execução até a v1.1: a seção só aparece com `?labs=calligraphy` (salvo no `localStorage`; `?labs=off` desliga) ou num link que traga `#t=`. Todo o código do modo carrega por `import()` dinâmico. Um PR final remove a flag (M5) |
+| Limites de cópias e linhas por caractere | O design pede steppers de 1 a 5 linhas e 0 a 10 cópias. O teto passou a sair da grade (colunas − 1 e linhas da página), com aviso quando a grade encolhe abaixo do valor escolhido. Abre caminho para cópias diferentes por caractere numa versão futura (v1.1) |
 | Cópias em cinza e avisos do modo | O design pede opacidade; ficou o cinza sólido, sem transparência no PDF. Os avisos `trace-*` usam a redação do design, com os números (célula e modelo em mm, caracteres que cabem e que ficaram de fora) (M5) |
 | Orçamento da ilha com a interface do modo | 121 KB / 42 KB gzip. Seção, páginas calculadas e runtime num chunk só, `calligraphy-section` (M5) |
 
