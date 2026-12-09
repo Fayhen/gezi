@@ -299,6 +299,7 @@ export const ptBR: Messages = {
       other: '{count} caracteres sem desenho na fonte modelo ficaram de fora: {chars}',
     },
     'trace-rows-per-char-reduced': 'Só cabem {max} linhas por página; cada caractere usa {max}.',
+    'trace-copies-reduced': 'Só cabem {max} cópias por linha; cada linha usa {max}.',
     'trace-text-truncated': {
       one: 'A folha tem no máximo 50 páginas. Com {rows} por caractere, cabem {kept} dos {total} caracteres; o último ficou de fora.',
       other:

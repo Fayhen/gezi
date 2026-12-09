@@ -297,6 +297,7 @@ export const en = {
       other: '{count} characters have no shape in the model font and were left out: {chars}',
     },
     'trace-rows-per-char-reduced': 'Only {max} rows fit on a page, so each character uses {max}.',
+    'trace-copies-reduced': 'Only {max} copies fit in a row, so each row uses {max}.',
     'trace-text-truncated': {
       one: 'A sheet has at most 50 pages. With {rows} per character, {kept} of the {total} characters fit; the last one was left out.',
       other:

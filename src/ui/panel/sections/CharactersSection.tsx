@@ -8,6 +8,8 @@ import {
   MAX_TRACE_TEXT_LENGTH,
   type TraceConfig,
 } from '@/core/config/schema';
+import { maxTraceCopies } from '@/core/layout/trace';
+import type { WarningCode } from '@/core/scene/types';
 import { withText } from '@/core/trace/overrides';
 import { GRID_NAMES } from '@/i18n/grid-names';
 import { setTrace } from '@/ui/calligraphy/calligraphy-runtime';
@@ -22,8 +24,6 @@ import { Icon } from '@/ui/icons/Icon';
 import type { EditorState } from '@/ui/state/editor-state';
 import { warningsFor } from '@/ui/warning-text';
 
-const ROWS_MAX = 5;
-const COPIES_MAX = 10;
 const PERCENT = 100;
 const OPACITY_MIN = 0.15;
 const OPACITY_MAX = 0.4;
@@ -216,12 +216,9 @@ function RowSteppers({ trace, update }: TraceControlProps) {
   const i18n = useI18n();
   const { m } = i18n;
   const { state } = useEditor();
-  const rowsWarning = warningsFor(
-    i18n,
-    state.warnings.value,
-    state.config.value,
-    (item) => item.code === 'trace-rows-per-char-reduced',
-  );
+  const { cols, rows } = state.scene.value.summary;
+  const warningFor = (code: WarningCode) =>
+    warningsFor(i18n, state.warnings.value, state.config.value, (item) => item.code === code);
   return (
     <>
       <Stepper
@@ -233,8 +230,8 @@ function RowSteppers({ trace, update }: TraceControlProps) {
         path="trace.rowsPerChar"
         value={trace.rowsPerChar}
         min={1}
-        max={ROWS_MAX}
-        warning={rowsWarning}
+        max={Math.max(1, rows)}
+        warning={warningFor('trace-rows-per-char-reduced')}
         onValue={(rowsPerChar) => update({ ...trace, rowsPerChar })}
       />
       <Stepper
@@ -246,8 +243,9 @@ function RowSteppers({ trace, update }: TraceControlProps) {
         path="trace.traceCopies"
         value={trace.traceCopies}
         min={0}
-        max={COPIES_MAX}
+        max={maxTraceCopies(cols)}
         help={m.calligraphy.copiesHelp}
+        warning={warningFor('trace-copies-reduced')}
         onValue={(traceCopies) => update({ ...trace, traceCopies })}
       />
     </>

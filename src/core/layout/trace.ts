@@ -40,9 +40,17 @@ export function traceGray(opacity: number): HexColor {
   return `#${channel}${channel}${channel}`;
 }
 
+export function maxTraceCopies(cols: number): number {
+  return Math.max(0, cols - 1);
+}
+
+function fillsWholeRow(trace: TraceConfig): boolean {
+  return trace.traceCopies === 0;
+}
+
 function copiesPerRow(trace: TraceConfig, cols: number): number {
-  const room = Math.max(0, cols - 1);
-  return trace.traceCopies === 0 ? room : Math.min(trace.traceCopies, room);
+  const room = maxTraceCopies(cols);
+  return fillsWholeRow(trace) ? room : Math.min(trace.traceCopies, room);
 }
 
 function modelText(x: Mm, y: Mm, char: string, size: Mm, color: string): TextItem {
@@ -115,6 +123,12 @@ function paperWarnings(config: SheetConfig, trace: TraceConfig, grid: GridGeomet
   return warnings;
 }
 
+function copiesWarnings(trace: TraceConfig, grid: GridGeometry): Warning[] {
+  const max = maxTraceCopies(grid.cols);
+  if (fillsWholeRow(trace) || trace.traceCopies <= max) return [];
+  return [{ code: 'trace-copies-reduced', path: 'trace.traceCopies', params: { max } }];
+}
+
 function rowsPerCharacter(trace: TraceConfig, grid: GridGeometry, warnings: Warning[]): number {
   if (trace.rowsPerChar <= grid.rows) return trace.rowsPerChar;
   warnings.push({
@@ -169,7 +183,7 @@ export function traceOverlays(
   if (grid.rows === 0) return { overlays: [[]], characters: '', warnings: [] };
   const warnings = paperWarnings(config, trace, grid);
   const text = traceCharacters(trace, options);
-  warnings.push(...text.warnings);
+  warnings.push(...text.warnings, ...copiesWarnings(trace, grid));
   const rowsPerChar = rowsPerCharacter(trace, grid, warnings);
   const perPage = Math.floor(grid.rows / rowsPerChar);
   const characters = fitPages(text.characters, rowsPerChar, perPage, warnings);

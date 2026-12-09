@@ -1,6 +1,6 @@
 import { z } from 'zod/mini';
 
-import { MAX_PAGES, MAX_TRACE_CHARACTERS } from './limits';
+import { MAX_GRID_LINE_CELLS, MAX_PAGES, MAX_TRACE_CHARACTERS } from './limits';
 import type { HexColor } from './types';
 
 export { MAX_PAGES, MAX_TRACE_CHARACTERS };
@@ -59,8 +59,8 @@ function isOverrides(value: unknown): value is Record<string, string> {
 
 export const traceSchema = z.object({
   text: traceText,
-  rowsPerChar: z.int().check(z.gte(1), z.lte(5)),
-  traceCopies: z.int().check(z.gte(0), z.lte(10)),
+  rowsPerChar: z.int().check(z.gte(1), z.lte(MAX_GRID_LINE_CELLS)),
+  traceCopies: z.int().check(z.gte(0), z.lte(MAX_GRID_LINE_CELLS - 1)),
   traceOpacity: between(0.15, 0.4),
   pinyin: z.enum(TRACE_PINYIN_MODES),
   pinyinOverrides: z.custom<Record<string, string>>(isOverrides),

@@ -56,7 +56,7 @@ describe('calligraphy text in the URL fragment', () => {
   });
 
   it('falls back to the default, with a warning, for each bad trace field', () => {
-    const decoded = decodeTrace('#t=你好&rpc=9&to=0.3&po=1-hao&dd=x');
+    const decoded = decodeTrace('#t=你好&rpc=50&to=0.3&po=1-hao&dd=x');
     expect(decoded.trace).toEqual({ ...DEFAULT_TRACE, text: '你好', traceOpacity: 0.3 });
     expect(decoded.warnings.map((warning) => warning.path)).toEqual([
       'trace.rowsPerChar',

@@ -295,6 +295,7 @@ export const zhHans: Messages = {
       other: '范字字体里没有这 {count} 个字，已略去：{chars}',
     },
     'trace-rows-per-char-reduced': '每页只能放下 {max} 行，每个字改为 {max} 行。',
+    'trace-copies-reduced': '每行只能放下 {max} 个描红字，每行改为 {max} 个。',
     'trace-text-truncated': {
       one: '最多 50 页。每个字 {rows}，{total} 个字里放得下 {kept} 个；最后 1 个已略去。',
       other: '最多 50 页。每个字 {rows}，{total} 个字里放得下 {kept} 个；最后 {count} 个已略去。',
