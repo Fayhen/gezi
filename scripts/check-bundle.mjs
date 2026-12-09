@@ -28,12 +28,14 @@ const BUDGETS = [
   // Chunks do modo caligrafia, carregados por import() (issue #32). Medidos no M5 sem a seção:
   // runtime 5,8 KB (2,7 KB gzip); pinyin-pro 287,7 KB (141,3 KB gzip). Runtime subiu para 6,3 KB
   // (2,8 KB gzip) na revisão do #33. No PR 2, runtime e seção Caracteres viraram um chunk só,
-  // calligraphy-section (16,7 KB, 6,3 KB gzip).
+  // calligraphy-section (16,7 KB, 6,3 KB gzip). Subiu para 18,5 KB / 6,9 KB gzip na issue #42: limites
+  // dos steppers lidos da grade, aviso e rótulo de "ir ao máximo" (17,6 KB, 6,6 KB gzip; a main
+  // estava em 17,1 KB, 6,4 KB gzip).
   {
     name: 'Calligraphy mode',
     files: () => single(/^calligraphy-section\..*\.js$/),
-    raw: 17_500,
-    gzip: 6_600,
+    raw: 18_500,
+    gzip: 6_900,
   },
   {
     name: 'Pinyin readings',
