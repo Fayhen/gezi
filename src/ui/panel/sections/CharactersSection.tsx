@@ -214,23 +214,33 @@ function TextField({ trace, update }: TraceControlProps) {
 
 function RowSteppers({ trace, update }: TraceControlProps) {
   const i18n = useI18n();
-  const { m } = i18n;
+  const { m, t, plural } = i18n;
   const { state } = useEditor();
   const { cols, rows } = state.scene.value.summary;
-  const warningFor = (code: WarningCode) =>
-    warningsFor(i18n, state.warnings.value, state.config.value, (item) => item.code === code);
+  const rowsMax = Math.max(1, rows);
+  const copiesMax = maxTraceCopies(cols);
+  const warningFor = (...codes: WarningCode[]) =>
+    warningsFor(i18n, state.warnings.value, state.config.value, (item) =>
+      codes.includes(item.code),
+    );
+  const rowsAboveMax = trace.rowsPerChar > rowsMax;
+  const copiesAboveMax = copiesMax > 0 && trace.traceCopies > copiesMax;
   return (
     <>
       <Stepper
         id="gz-trace-rows"
         label={m.calligraphy.rowsPerChar}
         fieldLabel={m.calligraphy.rowsPerCharField}
-        decreaseLabel={m.calligraphy.fewerRows}
+        decreaseLabel={
+          rowsAboveMax
+            ? t(m.calligraphy.rowsToMax, { rows: plural(m.calligraphy.rows, rowsMax) })
+            : m.calligraphy.fewerRows
+        }
         increaseLabel={m.calligraphy.moreRows}
         path="trace.rowsPerChar"
         value={trace.rowsPerChar}
         min={1}
-        max={Math.max(1, rows)}
+        max={rowsMax}
         warning={warningFor('trace-rows-per-char-reduced')}
         onValue={(rowsPerChar) => update({ ...trace, rowsPerChar })}
       />
@@ -238,14 +248,18 @@ function RowSteppers({ trace, update }: TraceControlProps) {
         id="gz-trace-copies"
         label={m.calligraphy.copies}
         fieldLabel={m.calligraphy.copiesField}
-        decreaseLabel={m.calligraphy.fewerCopies}
+        decreaseLabel={
+          copiesAboveMax
+            ? t(m.calligraphy.copiesToMax, { copies: plural(m.calligraphy.copyCount, copiesMax) })
+            : m.calligraphy.fewerCopies
+        }
         increaseLabel={m.calligraphy.moreCopies}
         path="trace.traceCopies"
         value={trace.traceCopies}
         min={0}
-        max={maxTraceCopies(cols)}
+        max={copiesMax}
         help={m.calligraphy.copiesHelp}
-        warning={warningFor('trace-copies-reduced')}
+        warning={warningFor('trace-copies-reduced', 'trace-no-room-for-copies')}
         onValue={(traceCopies) => update({ ...trace, traceCopies })}
       />
     </>

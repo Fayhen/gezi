@@ -462,7 +462,7 @@ type TraceConfig = {
 - **Pinyin automático:** `pinyin-pro` com marcas de tom, desenhado na faixa 四线三格 sobre o modelo. Palavras com mais de uma leitura (着, 行, 了) mostram a opção escolhida e deixam trocar com um clique.
 - **Fonte do pinyin:** precisa ter ǖ ǘ ǚ ǜ; teste automático verifica esses glifos.
 - **Paginação:** os caracteres preenchem as linhas em ordem; um caractere nunca é partido entre páginas.
-- **Limites de cópias e linhas:** saem da grade, não de um teto fixo. As cópias vão até `colunas − 1` (a primeira célula é do modelo) e as linhas por caractere até as linhas da página. Os controles acompanham a grade. O valor salvo não muda quando a grade encolhe: o layout reduz o que não cabe e avisa (`trace-copies-reduced`, `trace-rows-per-char-reduced`), e o valor volta a valer se a grade crescer. O schema só barra o que nenhuma grade comporta: 49 células, o lado maior do A4 com a célula mínima de 6 mm e margens zero.
+- **Limites de cópias e linhas:** saem da grade, não de um teto fixo. As cópias vão até `colunas − 1` (a primeira célula é do modelo) e as linhas por caractere até as linhas da página. Os controles acompanham a grade. O valor salvo não muda quando a grade encolhe: o layout reduz o que não cabe e avisa (`trace-copies-reduced`, `trace-rows-per-char-reduced`; numa grade de uma coluna, `trace-no-room-for-copies`), e o valor volta a valer se a grade crescer. Acima do limite, o botão de diminuir leva direto ao máximo e diz isso no nome acessível. O schema só barra o que nenhuma grade comporta: 49 células, o lado maior do A4 com a célula mínima de 6 mm e margens zero.
 - **Listas prontas** (PODE): atalhos como "números 1–10" e "20 caracteres para começar", com a fonte de cada lista citada.
 
 ### Ordem dos traços (FASE 3)

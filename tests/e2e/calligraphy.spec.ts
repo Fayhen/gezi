@@ -205,6 +205,11 @@ test('copies above the row keep their value and warn, with the stepper capped by
     'true',
   );
   expect(new URL(page.url()).hash).toContain('tc=30');
+
+  await page.getByRole('button', { name: 'Use 10 copies, the most a row fits' }).click();
+  await expect(page.getByRole('textbox', { name: m.calligraphy.copiesField })).toHaveValue('10');
+  await expect(page.getByText('Only 10 copies fit in a row, so each row uses 10.')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: m.calligraphy.fewerCopies })).toBeVisible();
 });
 
 test('a re-render during an IME composition keeps the pinyin being typed', async ({ page }) => {

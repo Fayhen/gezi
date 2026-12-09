@@ -135,6 +135,17 @@ describe('calligraphy layout (SPEC-07)', () => {
     expect(config.trace.traceCopies).toBe(12);
   });
 
+  it('says only the model fits on a single-column grid', () => {
+    const paper = applyOverrides(resolvePreset('tian-16'), { grid: { cols: 1 } });
+    const scene = layout(withTrace(paper, { text: '口', traceCopies: 3 }));
+    expect(modelGlyphs(scene.pages[0]?.overlay)).toHaveLength(1);
+    expect(scene.warnings).toContainEqual({
+      code: 'trace-no-room-for-copies',
+      path: 'trace.traceCopies',
+    });
+    expect(scene.warnings.map((warning) => warning.code)).not.toContain('trace-copies-reduced');
+  });
+
   it('draws every copy that fits without a warning', () => {
     const paper = applyOverrides(resolvePreset('tian-16'), { grid: { cols: 4 } });
     for (const traceCopies of [0, 3]) {

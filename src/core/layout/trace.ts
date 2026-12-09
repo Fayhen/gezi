@@ -126,6 +126,7 @@ function paperWarnings(config: SheetConfig, trace: TraceConfig, grid: GridGeomet
 function copiesWarnings(trace: TraceConfig, grid: GridGeometry): Warning[] {
   const max = maxTraceCopies(grid.cols);
   if (fillsWholeRow(trace) || trace.traceCopies <= max) return [];
+  if (max === 0) return [{ code: 'trace-no-room-for-copies', path: 'trace.traceCopies' }];
   return [{ code: 'trace-copies-reduced', path: 'trace.traceCopies', params: { max } }];
 }
 

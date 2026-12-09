@@ -62,6 +62,7 @@ export type WarningCode =
   | 'trace-missing-glyph'
   | 'trace-rows-per-char-reduced'
   | 'trace-copies-reduced'
+  | 'trace-no-room-for-copies'
   | 'trace-text-truncated'
   | 'trace-small-cell'
   | 'trace-pinyin-needs-band'

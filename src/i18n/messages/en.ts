@@ -177,11 +177,13 @@ export const en = {
     rowsPerCharField: 'Rows per character',
     fewerRows: 'One row fewer',
     moreRows: 'One row more',
+    rowsToMax: 'Use {rows}, the most a page fits',
     copies: 'Gray copies',
     copiesField: 'Gray copies',
     copiesHelp: '0 = whole row',
     fewerCopies: 'One copy fewer',
     moreCopies: 'One copy more',
+    copiesToMax: 'Use {copies}, the most a row fits',
     intensity: 'Gray intensity',
     intensitySlider: 'Gray intensity, slider',
     autoPinyin: 'Automatic pinyin',
@@ -196,6 +198,7 @@ export const en = {
     pickGrid: 'Choose another grid',
     loadingModels: 'Loading the models…',
     rows: { one: '1 row', other: '{count} rows' },
+    copyCount: { one: '1 copy', other: '{count} copies' },
     characters: { one: '1 character', other: '{count} characters' },
     listSeparator: ', ',
     pagesComputed: 'calculated from the text',
@@ -298,6 +301,8 @@ export const en = {
     },
     'trace-rows-per-char-reduced': 'Only {max} rows fit on a page, so each character uses {max}.',
     'trace-copies-reduced': 'Only {max} copies fit in a row, so each row uses {max}.',
+    'trace-no-room-for-copies':
+      'This grid has a single column: only the model fits, with no copies.',
     'trace-text-truncated': {
       one: 'A sheet has at most 50 pages. With {rows} per character, {kept} of the {total} characters fit; the last one was left out.',
       other:
