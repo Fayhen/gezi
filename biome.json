@@ -10,6 +10,7 @@
     "includes": [
       "**",
       "!docs",
+      "!.claude",
       "!**/*.md",
       "!tests/golden/reference",
       "!tests/golden/scene",

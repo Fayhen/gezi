@@ -80,7 +80,7 @@ O mesmo `src/core` roda no navegador e no build. Por isso o PDF pronto de cada p
 | Imagens no build | `sharp` (Apache-2.0; binários da libvips sob LGPL-3.0), só em `devDependencies` | Converte o SVG do renderizador em PNG (imagens Open Graph e ícones do PWA) em `scripts/build-pdfs.ts`. Nada dele vai para o bundle nem para o site. O `@resvg/resvg-js` é MPL-2.0 e ficou de fora pela regra 5 |
 | Scripts em TypeScript | `tsx` (MIT) | Roda `scripts/*.ts` que importam `src/` sem passo de build (PDFs dos goldens; depois `build-pdfs.ts`) |
 | Runtime | Node 24 LTS + pnpm, fixados em `.tool-versions` (asdf) | Mesmo Node que a ação do Astro usa por padrão |
-| Revisão de UI | [Impeccable](https://collectivebrain.de/en/skills/impeccable/) no Claude Code, declarado em `.claude/settings.json` e fixado na tag `skill-v4.11.1` | Comandos de auditoria e polimento de interface antes de cada PR de UI |
+| Revisão de UI | [Impeccable](https://impeccable.style) (Apache-2.0), skill 4.13.7 versionada em `.claude/skills/impeccable/` e `.claude/agents/`, instalada por `npx impeccable install --providers=claude --scope=project` | Comandos de auditoria e polimento de interface antes de cada PR de UI. Fica no repositório, e não como plugin, porque o Claude Code guarda a instalação de plugins por diretório de configuração: com dois perfis, o plugin não carregava em um deles. A versão é a do commit. Os hooks do detector ficam em `.claude/settings.json`, e o motor nativo é baixado para `~/.impeccable/` na primeira execução. Atualizar em commit próprio, com `npx impeccable update --providers=claude --scope=project --no-hooks` |
 
 ### Regras de arquitetura (DEVE)
 
@@ -591,7 +591,7 @@ A linha cinza de cada caixa é a condição para fechar o marco. O editor (M3) s
 
 1. Crie o repositório vazio `gezi` no GitHub e clone no Ubuntu.
 2. Exporte este doc em Markdown para `docs/specs/gezi-specs.md` e faça o primeiro commit.
-3. Abra o projeto no Claude Code e aceite instalar o Impeccable: o marketplace e o plugin estão declarados em `.claude/settings.json`.
+3. Abra o projeto no Claude Code: o Impeccable vem versionado em `.claude/skills/impeccable/`, sem instalação.
 
 ### Ciclo de cada marco
 
