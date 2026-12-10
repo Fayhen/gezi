@@ -29,14 +29,19 @@ test('header Hanzi in the preview use Noto Sans SC, loaded only with a header', 
   page,
 }) => {
   const notoRequests: string[] = [];
+  const cssRequests: string[] = [];
   page.on('request', (request) => {
     if (request.url().includes('noto-sans-sc')) notoRequests.push(request.url());
+    if (request.url().includes('preview-cjk')) cssRequests.push(request.url());
   });
   await openEditor(page);
   await page.evaluate(() => document.fonts.ready);
   expect(notoRequests).toEqual([]);
+  expect(cssRequests).toEqual([]);
+  await expect(page.locator('link[href*="preview-cjk"]')).toHaveCount(0);
 
   await openEditor(page, 'en', '?v=1&hd=1&hl=zh');
+  await expect.poll(() => cssRequests.length).toBe(1);
   await expect
     .poll(() =>
       page.evaluate((text) => document.fonts.check('16px "Noto Sans SC"', text), HEADER_HANZI),

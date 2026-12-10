@@ -5,6 +5,7 @@ import { messagesFor } from '@/i18n';
 import { openEditor, pdfOf, sheet } from './editor';
 
 const m = messagesFor('en');
+const HEADER_HANZI = '姓名日期班级';
 
 test.use({ serviceWorkers: 'allow' });
 
@@ -69,6 +70,47 @@ test('calligraphy works offline after it was opened once', async ({ page, contex
   const pages = await pdfOf(await download);
   const texts = pages.flatMap((pdfPage) => pdfPage.texts.map((text) => text.text));
   expect(texts).toEqual(expect.arrayContaining(['你', '好', 'nǐ', 'hǎo']));
+});
+
+test('the header Hanzi keep Noto Sans SC offline after a visit with a header', async ({
+  page,
+  context,
+}) => {
+  const link = '?v=1&hd=1&hl=zh';
+  await openEditor(page, 'en', link);
+  await expect
+    .poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null))
+    .toBe(true);
+  await page.evaluate((text) => document.fonts.load('16px "Noto Sans SC"', text), HEADER_HANZI);
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const urls = await Promise.all(
+          (await caches.keys()).map(async (name) =>
+            (await (await caches.open(name)).keys()).map((request) => request.url),
+          ),
+        );
+        const cached = urls.flat();
+        return (
+          cached.some((url) => url.includes('preview-cjk')) &&
+          cached.some((url) => url.includes('noto-sans-sc'))
+        );
+      }),
+    )
+    .toBe(true);
+
+  await context.setOffline(true);
+  await openEditor(page, 'en', link);
+  await expect
+    .poll(() =>
+      page.evaluate(async (text) => {
+        await document.fonts.load('16px "Noto Sans SC"', text);
+        return [...document.fonts].some(
+          (face) => face.family.includes('Noto Sans SC') && face.status === 'loaded',
+        );
+      }, HEADER_HANZI),
+    )
+    .toBe(true);
 });
 
 test('the web app manifest names the app and its icons', async ({ request }) => {
