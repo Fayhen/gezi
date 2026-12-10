@@ -803,7 +803,7 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | Licença de ferramentas de teste | MPL-2.0 aceita só em `devDependencies` de teste fora do bundle (axe-core) |
 | Estilo do 四线三格 | O do design: 1ª e 4ª linhas tracejadas na cor da guia, 2ª e 3ª sólidas em `pinyinLine` (cor do contorno, 0,25 mm); vale também para a faixa do 拼音田字格 (issue #6) |
 | Métricas de uso | Nenhuma na v1 (M4) |
-| Fonte dos Hanzi do cabeçalho na prévia | Noto Sans SC na interface por `unicode-range` (só as fatias usadas), como no PDF, carregada só no editor (M4) |
+| Fonte dos Hanzi do cabeçalho na prévia | Noto Sans SC na interface por `unicode-range` (só as fatias usadas), como no PDF, carregada só no editor (M4). O CSS dos `@font-face` (120 KB) entra por `<link>` em tempo de execução só quando a folha tem cabeçalho, e o service worker o guarda só depois do uso (issue #34) |
 | Idioma dos rótulos do cabeçalho em `/zh/` | O controle some em `/zh/`; o valor continua na config e na URL. Em `both`, se o rótulo da interface for igual ao chinês, sai um só (M4) |
 | Medidas fixas do design fora dos tokens | Arquivo próprio `src/styles/tokens-app.css`, com cada valor e a tela de origem; `docs/design/` fica intocado (M4) |
 | Tamanho da ilha do editor (issue #12) | Medir o `zod/mini` no M4 e trocar o schema único só se a ilha cair pelo menos 30% |
