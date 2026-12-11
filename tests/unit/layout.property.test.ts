@@ -12,7 +12,7 @@ import { traceCharacters } from '@/core/trace/characters';
 
 import { sheetConfigArbitrary, traceConfigArbitrary } from '../support/arbitraries';
 import { pathPoints, strokeData, strokeIndex } from '../support/strokes';
-import { overlayPaths, overlayTexts } from '../support/trace';
+import { frameOutlines, overlayTexts, strokePaths } from '../support/trace';
 
 const TRACE_HAN = '你好世界着行了鹰一口的學習';
 
@@ -229,7 +229,7 @@ describe('layout properties', { timeout: PROPERTY_TIMEOUT_MS }, () => {
           };
           const grid = computeGrid(config);
           for (const page of layout(config, strokeSources).pages) {
-            const paths = overlayPaths(page.overlay);
+            const paths = [...strokePaths(page.overlay), ...frameOutlines(page.overlay)];
             expect(paths.filter((path) => frameSlotOf(path, grid) === undefined)).toEqual([]);
           }
         }),

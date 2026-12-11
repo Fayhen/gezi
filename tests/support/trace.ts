@@ -35,3 +35,29 @@ export function overlayPaths(overlay: readonly OverlayItem[] = []): PathItem[] {
 export function modelGlyphs(overlay: readonly OverlayItem[] = []): TextItem[] {
   return overlayTexts(overlay).filter((item) => item.font === 'model');
 }
+
+const PAPER_WHITE = '#FFFFFF';
+
+function subpaths(path: PathItem): number {
+  return path.d.split('M').length - 1;
+}
+
+// O overlay da ordem dos traços tem três tipos de caminho: a máscara branca sobre a faixa, o
+// contorno de cada quadro (anel com dois subcaminhos) e os traços.
+export function bandMasks(overlay: readonly OverlayItem[] = []): PathItem[] {
+  return overlayPaths(overlay).filter((path) => path.fill === PAPER_WHITE);
+}
+
+export function frameOutlines(overlay: readonly OverlayItem[] = []): PathItem[] {
+  return overlayPaths(overlay).filter((path) => path.fill !== PAPER_WHITE && subpaths(path) === 2);
+}
+
+export function strokePaths(overlay: readonly OverlayItem[] = []): PathItem[] {
+  return overlayPaths(overlay).filter((path) => path.fill !== PAPER_WHITE && subpaths(path) === 1);
+}
+
+export function strokeNumbers(overlay: readonly OverlayItem[] = []): string[] {
+  return overlayTexts(overlay)
+    .filter((item) => item.font === 'ui' && /^\d/.test(item.text))
+    .map((item) => item.text);
+}

@@ -3,13 +3,27 @@ import { describe, expect, it } from 'vitest';
 import { lineStyleColors } from '@/core/config/styles';
 import { layout } from '@/core/layout';
 import { computeGrid } from '@/core/layout/grid';
-import { STROKE_FRAME_GAP_RATIO, strokeSteps } from '@/core/layout/stroke-order';
+import {
+  STROKE_FRAME_GAP_RATIO,
+  STROKE_GLYPH_RATIO,
+  STROKE_NUMBER_GAP,
+  stepLabel,
+  strokeSteps,
+} from '@/core/layout/stroke-order';
 import { traceGray } from '@/core/layout/trace';
 import { applyOverrides, type PresetOverrides, resolvePreset } from '@/core/presets';
 import type { PathItem, Warning } from '@/core/scene/types';
 
 import { pathPoints, strokeData, strokeIndex } from '../support/strokes';
-import { modelGlyphs, overlayPaths, withTrace } from '../support/trace';
+import {
+  bandMasks,
+  frameOutlines,
+  modelGlyphs,
+  overlayTexts,
+  strokeNumbers,
+  strokePaths,
+  withTrace,
+} from '../support/trace';
 
 const OUTLINE = '#D23F31';
 const GRAY = traceGray(0.25);
@@ -25,6 +39,14 @@ function sources(text: string) {
 
 function codes(warnings: Warning[]): string[] {
   return warnings.map(({ code }) => code);
+}
+
+function xs(path: PathItem): number[] {
+  return pathPoints(path.d).map(([x]) => x);
+}
+
+function ys(path: PathItem): number[] {
+  return pathPoints(path.d).map(([, y]) => y);
 }
 
 // Cada traço fica dentro do quadrado do seu quadro na faixa: agrupa pela posição do quadrado.
@@ -43,36 +65,33 @@ function frames(paths: PathItem[], config = strokeSheet('')): PathItem[][] {
   return [...groups.values()];
 }
 
-function xs(path: PathItem): number[] {
-  return pathPoints(path.d).map(([x]) => x);
-}
-
-function ys(path: PathItem): number[] {
-  return pathPoints(path.d).map(([, y]) => y);
+function overlayOf(config: ReturnType<typeof strokeSheet>, text: string) {
+  return layout(config, sources(text)).pages[0]?.overlay;
 }
 
 describe('stroke order frames (SPEC-07, M6)', () => {
   it('draws one frame per stroke: 你好 on pinyin-tian-16 gives 7 + 6 frames', () => {
     const scene = layout(strokeSheet('你好'), sources('你好'));
-    const paths = overlayPaths(scene.pages[0]?.overlay);
-    expect(frames(paths).map((frame) => frame.length)).toEqual([
+    const overlay = scene.pages[0]?.overlay;
+    expect(frames(strokePaths(overlay)).map((frame) => frame.length)).toEqual([
       1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6,
     ]);
+    expect(frameOutlines(overlay)).toHaveLength(13);
     expect(scene.warnings).toEqual([]);
   });
 
   it('paints the previous strokes in the copy gray and the new one in the outline colour', () => {
-    const paths = overlayPaths(layout(strokeSheet('你'), sources('你')).pages[0]?.overlay);
-    for (const frame of frames(paths)) {
+    for (const frame of frames(strokePaths(overlayOf(strokeSheet('你'), '你')))) {
       expect(frame.slice(0, -1).every((path) => path.fill === GRAY)).toBe(true);
       expect(frame.at(-1)?.fill).toBe(OUTLINE);
     }
   });
 
-  it('follows the outline colour of the sheet style', () => {
+  it('follows the colours of the sheet style', () => {
     const config = strokeSheet('一', lineStyleColors('green'));
-    const paths = overlayPaths(layout(config, sources('一')).pages[0]?.overlay);
-    expect(paths.map((path) => path.fill)).toEqual([config.style.outline.color]);
+    const overlay = overlayOf(config, '一');
+    expect(strokePaths(overlay).map((path) => path.fill)).toEqual([config.style.outline.color]);
+    expect(frameOutlines(overlay).map((path) => path.fill)).toEqual([config.style.divider.color]);
   });
 
   it('places square frames in the pinyin band, from cell 1, side = band height', () => {
@@ -80,24 +99,70 @@ describe('stroke order frames (SPEC-07, M6)', () => {
     const grid = computeGrid(config);
     const side = config.pinyin.height;
     const top = grid.rowTops[0] ?? 0;
-    const paths = overlayPaths(layout(config, sources('你')).pages[0]?.overlay);
-    const all = frames(paths).flat();
-    expect(Math.min(...all.flatMap(xs))).toBeGreaterThanOrEqual(grid.colLefts[1] ?? 0);
-    expect(Math.min(...all.flatMap(ys))).toBeGreaterThanOrEqual(top);
-    expect(Math.max(...all.flatMap(ys))).toBeLessThanOrEqual(top + side);
-    const lastFrame = frames(paths).at(-1) ?? [];
+    const left = grid.colLefts[1] ?? 0;
     const pitch = side * (1 + STROKE_FRAME_GAP_RATIO);
-    expect(Math.max(...lastFrame.flatMap(xs))).toBeLessThanOrEqual(
-      (grid.colLefts[1] ?? 0) + 6 * pitch + side,
+    const outlines = frameOutlines(overlayOf(config, '你'));
+    outlines.forEach((outline, index) => {
+      expect(Math.min(...xs(outline))).toBeCloseTo(left + index * pitch, 3);
+      expect(Math.max(...xs(outline))).toBeCloseTo(left + index * pitch + side, 3);
+      expect(Math.min(...ys(outline))).toBeCloseTo(top, 3);
+      expect(Math.max(...ys(outline))).toBeCloseTo(top + side, 3);
+    });
+  });
+
+  it('draws the frame outline as a ring as wide as the divider', () => {
+    const config = strokeSheet('一');
+    const [ring] = frameOutlines(overlayOf(config, '一'));
+    const points = pathPoints(ring?.d ?? '');
+    const outer = points.slice(0, 4).map(([x]) => x);
+    const inner = points.slice(4).map(([x]) => x);
+    expect(Math.min(...inner) - Math.min(...outer)).toBeCloseTo(config.style.divider.width, 3);
+  });
+
+  it('draws the character in 90% of the frame', () => {
+    const config = strokeSheet('一');
+    const all = strokePaths(overlayOf(config, '一')).flatMap(xs);
+    expect(Math.max(...all) - Math.min(...all)).toBeLessThanOrEqual(
+      config.pinyin.height * STROKE_GLYPH_RATIO,
     );
   });
 
-  it('leaves copies and empty cells as they were', () => {
-    const plain = layout({
-      ...strokeSheet('你好'),
-      trace: { ...strokeSheet('你好').trace, strokeOrder: false },
-    });
-    const withStrokes = layout(strokeSheet('你好'), sources('你好'));
+  it('covers the band lines with paper white from cell 1 to the end of the row', () => {
+    const config = strokeSheet('你');
+    const grid = computeGrid(config);
+    const [mask] = bandMasks(overlayOf(config, '你'));
+    const top = grid.rowTops[0] ?? 0;
+    expect(Math.min(...xs(mask as PathItem))).toBeCloseTo(grid.colLefts[1] ?? 0, 3);
+    expect(Math.max(...xs(mask as PathItem))).toBeCloseTo(
+      (grid.colLefts.at(-1) ?? 0) + grid.cell,
+      3,
+    );
+    expect(Math.min(...ys(mask as PathItem))).toBeLessThan(top);
+    expect(Math.max(...ys(mask as PathItem))).toBeGreaterThan(top + config.pinyin.height);
+    expect(Math.max(...ys(mask as PathItem))).toBeLessThan(grid.cellTop(0));
+  });
+
+  it('numbers each frame above the band when the row gap leaves room', () => {
+    const config = strokeSheet('你');
+    const overlay = overlayOf(config, '你');
+    expect(strokeNumbers(overlay)).toEqual(['1', '2', '3', '4', '5', '6', '7']);
+    const top = computeGrid(config).rowTops[0] ?? 0;
+    const number = overlayTexts(overlay).find((item) => item.text === '1');
+    expect(number?.y).toBeCloseTo(top - STROKE_NUMBER_GAP, 3);
+    expect(number?.color).toBe(OUTLINE);
+  });
+
+  it('leaves the numbers out without room between the rows', () => {
+    const config = strokeSheet('你', { grid: { rowGap: 0 } });
+    expect(strokeNumbers(overlayOf(config, '你'))).toEqual([]);
+    expect(frameOutlines(overlayOf(config, '你'))).toHaveLength(7);
+  });
+
+  it('leaves copies, empty cells and the paper as they were', () => {
+    const on = strokeSheet('你好');
+    const off = { ...on, trace: { ...on.trace, strokeOrder: false } };
+    const withStrokes = layout(on, sources('你好'));
+    const plain = layout(off);
     expect(modelGlyphs(withStrokes.pages[0]?.overlay)).toEqual(
       modelGlyphs(plain.pages[0]?.overlay),
     );
@@ -106,26 +171,31 @@ describe('stroke order frames (SPEC-07, M6)', () => {
 
   it('draws nothing and warns without the pinyin band', () => {
     const scene = layout(strokeSheet('你', { pinyin: { enabled: false } }), sources('你'));
-    expect(overlayPaths(scene.pages[0]?.overlay)).toEqual([]);
+    expect(strokePaths(scene.pages[0]?.overlay)).toEqual([]);
     expect(codes(scene.warnings)).toContain('trace-stroke-order-needs-band');
   });
 
   it('draws nothing and warns in a one-column grid', () => {
-    const config = strokeSheet('你', { grid: { cols: 1 } });
-    const scene = layout(config, sources('你'));
-    expect(overlayPaths(scene.pages[0]?.overlay)).toEqual([]);
-    expect(codes(scene.warnings)).toContain('trace-stroke-order-no-room');
+    const scene = layout(strokeSheet('你', { grid: { cols: 1 } }), sources('你'));
+    expect(strokePaths(scene.pages[0]?.overlay)).toEqual([]);
+    expect(scene.warnings).toContainEqual({
+      code: 'trace-stroke-order-no-room',
+      path: 'trace.strokeOrder',
+      params: { cols: 1 },
+    });
   });
 
-  it('keeps the model of a character without stroke data and lists it', () => {
+  it('keeps the model of a character without stroke data, leaves its band free and lists it', () => {
     const scene = layout(strokeSheet('你好'), {
       trace: { strokes: strokeData('你'), strokeIndex: [[0x4f60, 0x4f60]] },
     });
-    expect(modelGlyphs(scene.pages[0]?.overlay).map((glyph) => glyph.text)).toContain('好');
-    expect(frames(overlayPaths(scene.pages[0]?.overlay))).toHaveLength(7);
+    const overlay = scene.pages[0]?.overlay;
+    expect(modelGlyphs(overlay).map((glyph) => glyph.text)).toContain('好');
+    expect(frameOutlines(overlay)).toHaveLength(7);
+    expect(bandMasks(overlay)).toHaveLength(1);
     expect(scene.warnings).toContainEqual({
       code: 'trace-missing-strokes',
-      path: 'trace.text',
+      path: 'trace.strokeOrder',
       params: { chars: '好', count: 1 },
     });
   });
@@ -136,50 +206,84 @@ describe('stroke order frames (SPEC-07, M6)', () => {
     });
     expect(scene.warnings).toContainEqual({
       code: 'trace-strokes-unavailable',
-      path: 'trace.text',
+      path: 'trace.strokeOrder',
       params: { chars: '好', count: 1 },
     });
   });
 
   it('draws nothing while the data is loading, without warnings', () => {
     const scene = layout(strokeSheet('你'), { trace: { strokeIndex: strokeIndex() } });
-    expect(overlayPaths(scene.pages[0]?.overlay)).toEqual([]);
+    expect(scene.pages[0]?.overlay?.filter((item) => item.t === 'path')).toEqual([]);
     expect(scene.warnings).toEqual([]);
   });
 
-  it('continues the sequence in the band of the next rows of the same character', () => {
+  it('continues the sequence and the numbering in the band of the next rows', () => {
     // 鹰 tem 18 traços; com 5 colunas de 16 mm cabem 8 quadros de 8 mm por linha.
     const config = strokeSheet('鹰', { grid: { cols: 5 } });
     const configRows = { ...config, trace: { ...config.trace, rowsPerChar: 3 } };
     const scene = layout(configRows, sources('鹰'));
-    expect(frames(overlayPaths(scene.pages[0]?.overlay), configRows)).toHaveLength(18);
+    const overlay = scene.pages[0]?.overlay;
+    expect(frames(strokePaths(overlay), configRows)).toHaveLength(18);
+    expect(strokeNumbers(overlay)).toEqual(Array.from({ length: 18 }, (_, i) => String(i + 1)));
+    expect(bandMasks(overlay)).toHaveLength(3);
     expect(scene.warnings).toEqual([]);
   });
 
-  it('samples in equal steps, ending on the whole character, when even the rows are short', () => {
+  it('keeps one stroke per frame first and doubles the last frames when the rows are short', () => {
+    // Com 2 linhas de 7 quadros, 鹰 (18 traços) mostra 10 quadros simples e 4 duplos.
     const config = strokeSheet('鹰', { grid: { cols: 5 } });
-    const scene = layout(config, sources('鹰'));
-    const drawn = frames(overlayPaths(scene.pages[0]?.overlay), config);
-    expect(drawn.map((frame) => frame.length)).toEqual([3, 6, 9, 12, 15, 18]);
-    expect(codes(scene.warnings)).toEqual(['trace-stroke-order-sampled']);
+    const twoRows = { ...config, trace: { ...config.trace, rowsPerChar: 2 } };
+    const scene = layout(twoRows, sources('鹰'));
+    expect(strokeNumbers(scene.pages[0]?.overlay)).toEqual([
+      ...Array.from({ length: 10 }, (_, i) => String(i + 1)),
+      '11–12',
+      '13–14',
+      '15–16',
+      '17–18',
+    ]);
+    expect(scene.warnings).toEqual([
+      {
+        code: 'trace-stroke-order-sampled',
+        path: 'trace.strokeOrder',
+        params: { char: '鹰', strokes: 18, frames: 14, count: 4, per: 2, rowsNeeded: 3 },
+      },
+    ]);
+  });
+
+  it('reports a range when every frame shows more than one new stroke', () => {
+    const scene = layout(strokeSheet('鹰', { grid: { cols: 5 } }), sources('鹰'));
+    expect(strokeNumbers(scene.pages[0]?.overlay)).toEqual([
+      '1–2',
+      '3–4',
+      '5–6',
+      '7–9',
+      '10–12',
+      '13–15',
+      '16–18',
+    ]);
+    expect(scene.warnings[0]?.params).toMatchObject({ frames: 7, count: 7, per: '2–3' });
   });
 });
 
 describe('strokeSteps', () => {
   it('gives one stroke per frame when they fit', () => {
-    expect(strokeSteps(3, 5)).toEqual([
-      { from: 0, to: 1 },
-      { from: 1, to: 2 },
-      { from: 2, to: 3 },
-    ]);
+    expect(strokeSteps(3, 5).map(stepLabel)).toEqual(['1', '2', '3']);
   });
 
-  it('never exceeds the capacity and always ends on the last stroke', () => {
+  it('doubles only the last frames, as in the design (22 strokes, 18 frames)', () => {
+    const labels = strokeSteps(22, 18).map(stepLabel);
+    expect(labels.slice(0, 14)).toEqual(Array.from({ length: 14 }, (_, i) => String(i + 1)));
+    expect(labels.slice(14)).toEqual(['15–16', '17–18', '19–20', '21–22']);
+  });
+
+  it('never exceeds the capacity and covers every stroke in order', () => {
     for (let strokes = 1; strokes <= 33; strokes++) {
       for (let capacity = 1; capacity <= 20; capacity++) {
         const steps = strokeSteps(strokes, capacity);
         expect(steps.length).toBeLessThanOrEqual(capacity);
+        expect(steps[0]?.from).toBe(0);
         expect(steps.at(-1)?.to).toBe(strokes);
+        expect(steps.every((step, i) => i === 0 || step.from === steps[i - 1]?.to)).toBe(true);
       }
     }
   });
