@@ -1,9 +1,10 @@
 ---
 import TextSections from '@/components/TextSections.astro';
-import { LOCALE_PATHS, LOCALES, type Locale } from '@/i18n';
+import { format, LOCALE_PATHS, LOCALES, type Locale } from '@/i18n';
 import { GITHUB_URL } from '@/i18n/brand';
 import { siteMessagesFor } from '@/i18n/site';
 import SitePage from '@/layouts/SitePage.astro';
+import { APP_VERSION, BUILD_COMMIT, RELEASES_URL } from '@/site/version';
 import { Icon } from '@/ui/icons/Icon';
 
 export function getStaticPaths() {
@@ -20,6 +21,13 @@ const a = siteMessagesFor(locale).about;
   <article class="gz-text-page">
     <h1 class="gz-page-title">{a.title}</h1>
     <TextSections sections={Object.values(a.sections)} />
+    <section>
+      <h2>{a.version.title}</h2>
+      <div class="gz-prose">
+        <p>{format(a.version.text, { version: APP_VERSION, commit: BUILD_COMMIT })}</p>
+        <p><a href={RELEASES_URL}>{a.version.changes}</a></p>
+      </div>
+    </section>
     <p>
       <a class="gz-see-all" href={GITHUB_URL}>
         {a.github}

@@ -13,6 +13,8 @@ export const en = {
     tagline:
       'A free, open-source generator of paper for writing Chinese. No sign-up, no ads, no watermark.',
     github: 'Code on GitHub',
+    version: 'Version {version}',
+    build: 'Build {id}',
   },
   breadcrumb: { label: 'Breadcrumb' },
   editor: {
@@ -250,6 +252,11 @@ export const en = {
       },
     },
     github: 'See the code on GitHub',
+    version: {
+      title: 'Version',
+      text: 'This is Gézi {version} (build {commit}).',
+      changes: 'See what changed in each version',
+    },
   },
   licenses: {
     metaTitle: 'Licenses and credits | Gézi',

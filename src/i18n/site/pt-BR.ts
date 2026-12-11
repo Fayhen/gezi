@@ -15,6 +15,8 @@ export const ptBR: SiteMessages = {
     tagline:
       'Gerador gratuito e de código aberto de papel para escrever chinês. Sem cadastro, sem anúncios, sem marca d’água.',
     github: 'Código no GitHub',
+    version: 'Versão {version}',
+    build: 'Build {id}',
   },
   breadcrumb: { label: 'Trilha' },
   editor: {
@@ -252,6 +254,11 @@ export const ptBR: SiteMessages = {
       },
     },
     github: 'Ver o código no GitHub',
+    version: {
+      title: 'Versão',
+      text: 'Esta é a versão {version} do Gézi (build {commit}).',
+      changes: 'Veja o que mudou em cada versão',
+    },
   },
   licenses: {
     metaTitle: 'Licenças e créditos | Gézi',
