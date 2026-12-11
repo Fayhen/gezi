@@ -88,3 +88,92 @@ describe('calligraphy sources (pinyin readings and model font coverage)', () => 
     stop();
   });
 });
+
+describe('stroke order data (M6)', () => {
+  const INDEX = [
+    [0x4f60, 0x4f60],
+    [0x597d, 0x597d],
+  ];
+  const NI = { strokes: ['M 0 0 L 1 1 Z'] };
+  const HAO = { strokes: ['M 0 0 L 2 2 Z', 'M 1 1 L 3 3 Z'] };
+
+  function strokeServer() {
+    return vi.fn(async (url: string) => {
+      if (url.endsWith('index.json')) return new Response(JSON.stringify(INDEX));
+      if (url.endsWith(`${encodeURIComponent('你')}.json`)) return new Response(JSON.stringify(NI));
+      if (url.endsWith(`${encodeURIComponent('好')}.json`))
+        return new Response(JSON.stringify(HAO));
+      if (url.endsWith('model-coverage.json')) return coverageResponse();
+      return new Response('', { status: 404 });
+    });
+  }
+
+  function strokeUrls(fetchMock: { mock: { calls: unknown[][] } }): string[] {
+    return fetchMock.mock.calls
+      .map(([url]) => String(url))
+      .filter((url) => url.includes('/strokes/'));
+  }
+
+  beforeEach(() => vi.resetModules());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('downloads nothing while stroke order is off', async () => {
+    const fetchMock = strokeServer();
+    vi.stubGlobal('fetch', fetchMock);
+    const { followTraceSources: follow } = await import('@/ui/calligraphy/trace-sources');
+    const state = createEditorState();
+    const stop = follow(state);
+    setTrace(state, { ...DEFAULT_TRACE, text: '你好', pinyin: 'off' });
+    await settle();
+    expect(strokeUrls(fetchMock)).toEqual([]);
+    expect(state.traceSources.value?.strokes).toBeUndefined();
+    stop();
+  });
+
+  it('fetches only the characters of the sheet, once each, from the site itself', async () => {
+    const fetchMock = strokeServer();
+    vi.stubGlobal('fetch', fetchMock);
+    const { followTraceSources: follow } = await import('@/ui/calligraphy/trace-sources');
+    const state = createEditorState();
+    const stop = follow(state);
+    setTrace(state, { ...DEFAULT_TRACE, text: '你好你齉A', pinyin: 'off', strokeOrder: true });
+    await settle();
+    const urls = strokeUrls(fetchMock);
+    expect(urls.map((url) => decodeURIComponent(url.split('/').at(-1) ?? ''))).toEqual([
+      'index.json',
+      '你.json',
+      '好.json',
+    ]);
+    expect(urls.every((url) => url.startsWith('/') && !url.startsWith('//'))).toBe(true);
+    expect(state.traceSources.value?.strokes).toEqual({ 你: NI.strokes, 好: HAO.strokes });
+    expect(state.traceSources.value?.strokeIndex).toEqual(INDEX);
+    expect(state.traceSources.value?.unavailableStrokes).toEqual([]);
+    stop();
+  });
+
+  it('marks a character that failed to load and tries again when the connection returns', async () => {
+    const network = { offline: true };
+    const server = strokeServer();
+    const fetchMock = vi.fn(async (url: string) => {
+      if (network.offline && url.includes(encodeURIComponent('好'))) throw new TypeError('offline');
+      return server(url);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const connection = new EventTarget();
+    vi.stubGlobal('addEventListener', connection.addEventListener.bind(connection));
+    vi.stubGlobal('removeEventListener', connection.removeEventListener.bind(connection));
+    const { followTraceSources: follow } = await import('@/ui/calligraphy/trace-sources');
+    const state = createEditorState();
+    const stop = follow(state);
+    setTrace(state, { ...DEFAULT_TRACE, text: '你好', pinyin: 'off', strokeOrder: true });
+    await settle();
+    expect(state.traceSources.value?.strokes).toEqual({ 你: NI.strokes });
+    expect(state.traceSources.value?.unavailableStrokes).toEqual(['好']);
+    network.offline = false;
+    connection.dispatchEvent(new Event('online'));
+    await settle();
+    expect(state.traceSources.value?.strokes).toEqual({ 你: NI.strokes, 好: HAO.strokes });
+    expect(state.traceSources.value?.unavailableStrokes).toEqual([]);
+    stop();
+  });
+});
