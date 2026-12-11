@@ -10,18 +10,27 @@ export type StrokeBox = { x: Mm; y: Mm; size: Mm };
 
 type Point = [x: number, y: number];
 
-const TOKEN = /[MLQCZ]|-?\d*\.?\d+(?:e-?\d+)?/gi;
+const TOKEN = /[A-Za-z]|-?\d*\.?\d+(?:e-?\d+)?/g;
 
 const ARITY: Record<string, number> = { M: 2, L: 2, Q: 4, C: 6, Z: 0 };
 
 type RawSegment = { op: string; values: number[] };
 
+// Os dados só usam comandos absolutos com um par de coordenadas por comando. Qualquer outra
+// coisa (relativos, pares repetidos) quer dizer que os dados mudaram: melhor falhar no teste que
+// percorre todos os arquivos do que desenhar um traço errado em silêncio.
 function tokenize(path: string): RawSegment[] {
   const segments: RawSegment[] = [];
   for (const token of path.match(TOKEN) ?? []) {
-    const op = token.toUpperCase();
-    if (op in ARITY) segments.push({ op, values: [] });
+    const isCommand = /[A-Za-z]/.test(token);
+    if (isCommand && !(token in ARITY)) throw new Error(`Unexpected path command: ${token}`);
+    if (isCommand) segments.push({ op: token, values: [] });
     else segments.at(-1)?.values.push(Number(token));
+  }
+  for (const segment of segments) {
+    if (segment.values.length !== ARITY[segment.op]) {
+      throw new Error(`Unexpected arguments for ${segment.op}: ${segment.values.join(' ')}`);
+    }
   }
   return segments;
 }
@@ -48,10 +57,6 @@ function toMm(box: StrokeBox) {
     );
 }
 
-function isValid({ op, values }: RawSegment): boolean {
-  return values.length === ARITY[op];
-}
-
 // Um traço do hanzi-writer-data (path SVG absoluto, só M L Q C Z) em milímetros, dentro da caixa,
 // como path SVG só com M, L, C e Z.
 export function strokeToMm(path: string, box: StrokeBox): string {
@@ -59,7 +64,7 @@ export function strokeToMm(path: string, box: StrokeBox): string {
   const segments: string[] = [];
   let current: Point = [0, 0];
   let start: Point = [0, 0];
-  for (const segment of tokenize(path).filter(isValid)) {
+  for (const segment of tokenize(path)) {
     const { op, values } = segment;
     if (op === 'Z') {
       segments.push('Z');

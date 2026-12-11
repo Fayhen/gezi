@@ -149,7 +149,8 @@ function fillPathOperators(d: string, pageHeight: number): PDFOperator[] {
     if (op === 'M') operators.push(moveTo(...(take(2) as [number, number])));
     else if (op === 'L') operators.push(lineTo(...(take(2) as [number, number])));
     else if (op === 'C') operators.push(appendBezierCurve(...(take(6) as Coordinates)));
-    else operators.push(closePath());
+    else if (op === 'Z') operators.push(closePath());
+    else throw new Error(`Unexpected fill path token: ${op}`);
   }
   return operators;
 }

@@ -1,8 +1,10 @@
+import { readdirSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
 import { STROKE_BOX, strokeToMm } from '@/core/trace/stroke-path';
 
-import { parsePath, pathPoints, strokesOf } from '../support/strokes';
+import { parsePath, pathPoints, STROKES, strokesOf } from '../support/strokes';
 
 describe('strokeToMm', () => {
   const box = { x: 20, y: 30, size: 10 };
@@ -41,4 +43,20 @@ describe('strokeToMm', () => {
     );
     expect([...ops].every((op) => 'MLCZ'.includes(op))).toBe(true);
   });
+
+  it('refuses relative commands and repeated coordinate pairs instead of dropping them', () => {
+    expect(() => strokeToMm('m 0 900 l 10 0 z', box)).toThrow(/command: m/);
+    expect(() => strokeToMm('M 0 900 L 10 900 20 900 Z', box)).toThrow(/arguments for L/);
+  });
+
+  // Lê os 9.574 arquivos: leva uns 3 s sozinho, mais com a suíte em paralelo.
+  it('converts every stroke of every character in the package', () => {
+    const chars = readdirSync(STROKES)
+      .filter((file) => file.endsWith('.json') && file !== 'index.json')
+      .map((file) => file.slice(0, -'.json'.length));
+    expect(chars.length).toBeGreaterThan(9000);
+    for (const char of chars) {
+      for (const stroke of strokesOf(char)) expect(() => strokeToMm(stroke, box)).not.toThrow();
+    }
+  }, 30_000);
 });

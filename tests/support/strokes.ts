@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import type { CodePointRange } from '@/core/trace/coverage';
 
-const STROKES = join(import.meta.dirname, '..', '..', 'public', 'data', 'strokes');
+export const STROKES = join(import.meta.dirname, '..', '..', 'public', 'data', 'strokes');
 
 export type StrokeFile = { strokes: string[]; medians: number[][][] };
 
