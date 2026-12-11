@@ -544,7 +544,7 @@ O site publica no GitHub Pages a cada push na `main`. Para competir na busca com
 
 ### Versões
 
-- SemVer, a partir da 1.1.0. A v1.0 (M0 a M4) e a v1.1 (M5) saíram antes de haver número; o `CHANGELOG.md` as resume na entrada 1.1.0.
+- SemVer, a partir da 1.1.0. A v1.0 (M0 a M4) e a v1.1 (M5) saíram antes de haver número; o `CHANGELOG.md` as resume na entrada 1.1.0. A tag `v1.1.0` foi criada depois, no merge do PR #39 (`06c6e9b`, entrega do modo caligrafia), e o que veio depois dele entra na próxima versão.
 - O contrato público é o link compartilhado e o PDF que ele gera. **Patch:** correção que não muda as escolhas nem o PDF de uma configuração existente. **Minor:** recurso novo. **Major:** o mesmo link passa a gerar outro PDF, ou uma migração de URL perde informação; deve ser raro, porque o `migrate()` (SPEC-02) existe para evitar isso.
 - A versão do app não tem relação com o `v` do schema da URL.
 - O release-please decide o número pelo tipo dos commits (`fix` → patch, `feat` → minor, `!` ou `BREAKING CHANGE` → major). O `package.json`, o `.release-please-manifest.json` e o `CHANGELOG.md` só mudam pelo PR de versão, nunca à mão.
