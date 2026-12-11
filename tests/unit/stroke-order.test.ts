@@ -331,3 +331,19 @@ describe('band mask', () => {
     );
   });
 });
+
+describe('more rows per character', () => {
+  // Com 3 colunas cabem 3 quadros por linha: 鹰 (18 traços) pediria 6 linhas por caractere.
+  it('is offered when the whole text still fits the page limit', () => {
+    const scene = layout(strokeSheet('鹰', { grid: { cols: 3 } }), sources('鹰'));
+    expect(scene.warnings[0]?.params?.rowsNeeded).toBe(6);
+  });
+
+  it('is not offered when it would push the text past the page limit', () => {
+    const text = '鹰'.repeat(60);
+    const scene = layout(strokeSheet(text, { grid: { cols: 3 } }), sources('鹰'));
+    const sampled = scene.warnings.find(({ code }) => code === 'trace-stroke-order-sampled');
+    expect(sampled?.params).toBeDefined();
+    expect(sampled?.params?.rowsNeeded).toBeUndefined();
+  });
+});

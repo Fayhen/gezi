@@ -221,7 +221,13 @@ export function traceOverlays(
     ? strokeOrderPlan(config, grid, traceGray(trace.traceOpacity), options)
     : undefined;
   if (strokeOrder) {
-    warnings.push(...strokeOrderWarnings(grid, strokeOrder, characters, rowsPerChar));
+    warnings.push(
+      ...strokeOrderWarnings(grid, strokeOrder, {
+        characters,
+        totalCharacters: text.characters.length,
+        rowsPerChar,
+      }),
+    );
   }
   const context: RowContext = { rowsPerChar, strokeOrder };
   const pageCount = Math.max(1, Math.ceil(characters.length / perPage));

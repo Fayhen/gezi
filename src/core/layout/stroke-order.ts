@@ -1,3 +1,4 @@
+import { MAX_PAGES } from '@/core/config/limits';
 import type { SheetConfig, TraceConfig } from '@/core/config/schema';
 import { roundMm } from '@/core/scene/round';
 import type { Mm, OverlayItem, PathItem, Warning } from '@/core/scene/types';
@@ -233,7 +234,19 @@ function hasStrokeData(char: string, sources: TraceSources): boolean {
   return strokeIndex === undefined || coversCodePoint(strokeIndex, char.codePointAt(0) ?? 0);
 }
 
-type SampledContext = { grid: GridGeometry; plan: StrokeOrderPlan; rowsPerChar: number };
+type SampledContext = {
+  grid: GridGeometry;
+  plan: StrokeOrderPlan;
+  rowsPerChar: number;
+  totalCharacters: number;
+};
+
+// A ação "Usar N linhas por caractere" só é oferecida se o texto inteiro ainda couber no limite
+// de páginas: senão o botão cortaria o texto (trace-text-truncated) como efeito colateral.
+function fitsWithRows(rows: number, context: SampledContext): boolean {
+  const perPage = Math.floor(context.grid.rows / rows);
+  return perPage > 0 && context.totalCharacters <= MAX_PAGES * perPage;
+}
 
 // Um aviso só, para o caractere com mais traços: é ele que decide quantas linhas resolvem.
 function sampledWarnings(characters: TraceCharacter[], context: SampledContext): Warning[] {
@@ -263,7 +276,7 @@ function sampledWarnings(characters: TraceCharacter[], context: SampledContext):
         frames,
         count: sizes.filter((size) => size > 1).length,
         per: smallest > 1 ? `${smallest}–${largest}` : largest,
-        ...(rowsNeeded <= context.grid.rows ? { rowsNeeded } : {}),
+        ...(fitsWithRows(rowsNeeded, context) ? { rowsNeeded } : {}),
       },
     },
   ];
@@ -295,11 +308,17 @@ function smallFrameWarning(plan: StrokeOrderPlan): Warning[] {
   ];
 }
 
+type WarningContext = {
+  // Os caracteres que cabem na folha e o total do texto, antes do corte do limite de páginas.
+  characters: TraceCharacter[];
+  totalCharacters: number;
+  rowsPerChar: number;
+};
+
 export function strokeOrderWarnings(
   grid: GridGeometry,
   plan: StrokeOrderPlan,
-  characters: TraceCharacter[],
-  rowsPerChar: number,
+  { characters, totalCharacters, rowsPerChar }: WarningContext,
 ): Warning[] {
   const placement = placementWarnings(grid, plan);
   if (placement) return placement;
@@ -315,6 +334,6 @@ export function strokeOrderWarnings(
       chars.filter((char) => unavailable.has(char)),
     ),
     ...smallFrameWarning(plan),
-    ...sampledWarnings(characters, { grid, plan, rowsPerChar }),
+    ...sampledWarnings(characters, { grid, plan, rowsPerChar, totalCharacters }),
   ];
 }
