@@ -471,9 +471,12 @@ type TraceConfig = {
 - Dados de `hanzi-writer-data`, empacotados no site em vez de buscados num CDN, para funcionar offline e não vazar o que a pessoa está estudando.
 - Os dados têm licença Arphic Public License, diferente do código. Ficam em `public/data/strokes/` com o `ARPHICPL.TXT` e o crédito na página de licenças.
 - Desenho: sequência de mini-quadros na faixa 四线三格 acima de cada linha de um caractere, cada um acrescentando um traço. Os traços anteriores ficam no cinza das cópias (`traceGray`) e o traço novo na cor do contorno do estilo, para funcionar nos quatro estilos sem cor nova. É o padrão observado em geradores existentes: faixa acima da fileira, à direita do modelo, quadros de cerca de meia célula.
-- Geometria: lado do quadro = altura da faixa; o primeiro começa na borda esquerda da célula 1 (a faixa da célula 0 fica com o pinyin, ligado ou não), com espaço de 0,1 × lado entre quadros, até o fim da linha. A caixa de 1024 unidades dos dados ocupa 0,85 × o quadro, centrada, como o modelo. As cópias e as células vazias não mudam.
-- Muitos traços: a sequência continua na faixa das outras linhas do mesmo caractere (`rowsPerChar` > 1). Se ainda não couber, é amostrada em passos iguais, sempre com o último quadro (o caractere completo), com o aviso `trace-stroke-order-sampled`.
-- Sem faixa de pinyin, nada é desenhado (aviso `trace-stroke-order-needs-band`); numa grade de uma coluna também não (aviso `trace-stroke-order-no-room`).
+- Geometria: lado do quadro = altura da faixa; o primeiro começa na borda esquerda da célula 1 (a faixa da célula 0 fica com o pinyin, ligado ou não), com espaço de 0,1 × lado entre quadros, até o fim da linha. A caixa de 1024 unidades dos dados ocupa 0,9 × o quadro, centrada (design do M6: o caractere fica legível em quadros de 8 mm). As cópias e as células vazias não mudam.
+- Quadro: contorno fino na cor e na espessura da divisória do estilo, sem cruz interna. Sob os quadros, da célula 1 ao fim da linha, as linhas do 四线三格 não aparecem: o overlay pinta o papel por cima, porque o papel é o mesmo em todas as páginas. Linhas sem caractere ficam com a faixa inteira.
+- Número do traço acima de cada quadro, fora da faixa: 2,2 mm, na cor do contorno do estilo, com a linha de base 0,8 mm acima da faixa. Só sai se o espaço acima da faixa comportar 3 mm (espaço entre linhas, ou a margem na 1ª linha); sem espaço, os quadros saem sem número e sem aviso.
+- Muitos traços: a sequência continua na faixa das outras linhas do mesmo caractere (`rowsPerChar` > 1), com a numeração seguindo. Se ainda não couber, os primeiros quadros continuam com um traço novo cada e só os últimos juntam um traço a mais, com o intervalo no número ("19–20"). Se nem dois por quadro bastarem, todos os quadros juntam traços, os maiores no fim. O aviso `trace-stroke-order-sampled` fala do caractere com mais traços e oferece as linhas por caractere que mostram um traço por quadro, quando a grade tem essas linhas.
+- Sem faixa de pinyin, nada é desenhado (aviso `trace-stroke-order-needs-band`, com a ação "Ligar a faixa de pinyin"); numa grade de uma coluna também não (aviso `trace-stroke-order-no-room`, com "Ajustar colunas"; o switch fica desabilitado enquanto desligado).
+- Painel: switch "Ordem dos traços" na seção Caracteres, depois de "Pinyin automático", com a ajuda "Um quadro por traço na faixa de pinyin" e uma amostra decorativa. Mostra um aviso por vez, nesta ordem: sem faixa, sem colunas, offline (erro, com "Tentar de novo"), sequência resumida, caracteres sem dados.
 - Caractere sem dados: o modelo sai igual, sem a sequência, com o aviso `trace-missing-strokes`, que lista os caracteres. O índice `public/data/strokes/index.json`, gerado no build, separa "sem dados" de "não baixou" (offline antes do primeiro uso: aviso `trace-strokes-unavailable`, e a próxima edição tenta de novo).
 - Os dados seguem a ordem dos traços continental e cobrem simplificados e boa parte dos tradicionais. A forma vem de uma Kaiti da Arphic e difere um pouco do modelo em LXGW WenKai.
 - `strokeOrder` vai no fragmento como `so=1`, só quando ligado. Links e JSON anteriores ao M6 não mudam: não há migração, e o `v` continua 1.
@@ -488,7 +491,7 @@ type TraceConfig = {
 - [ ] `public/data/strokes/` é cópia byte a byte do pacote, com o `ARPHICPL.TXT` inalterado; nenhum dado entra no bundle.
 - [ ] Caractere sem dados mantém o modelo e gera o aviso que o lista; sem faixa, nada é desenhado e há aviso.
 - [ ] A página de licenças credita os dados Arphic, linka o `ARPHICPL.TXT` servido e faz a ressalva do CC0, nas três línguas.
-- [ ] A ilha do editor fica dentro do orçamento (121 KB / 42 KB gzip) sem subir o limite.
+- [ ] A ilha do editor fica dentro do orçamento (121 KB / 42 KB gzip) sem subir o limite; o código da ordem dos traços vai no chunk do modo caligrafia, carregado sob demanda.
 - [ ] Links e JSON anteriores ao M6 abrem iguais; os goldens existentes não mudam.
 
 ### Critérios de aceitação
@@ -853,6 +856,9 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | Modo caligrafia: cópias em cinza com "linha toda" no campo quando 0 | O campo mostra 0, com a dica "0 = linha toda" |
 | Modo caligrafia: stepper com rótulo à esquerda e botões à direita | O stepper do painel (rótulo em cima), igual ao campo Páginas |
 | Modo caligrafia: fonte `lxgw-wenkai-subset.woff2` em `design/assets/fonts` | Fonte modelo fatiada no build (M5) |
+| Ordem dos traços: traços anteriores em #2B2B2B com a opacidade das cópias | Cinza sólido das cópias (`traceGray`), como no M5 |
+| Ordem dos traços: LXGW WenKai GB como fonte modelo para caracteres raros (齉), em `lxgw-wenkai-gb-qi.woff2` | Fora do M6. O corte mantém o nome reservado "LXGW WenKai GB" da OFL e ficou fora do repositório |
+| Ordem dos traços: amostra ao lado do switch com os traços de 你 | Amostra própria (dois traços), sem dados Arphic no código |
 
 ## Decisões tomadas
 
