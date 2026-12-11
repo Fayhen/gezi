@@ -6,8 +6,8 @@ import { openEditor, pdfOf, sheet } from './editor';
 
 const m = messagesFor('en');
 
-const NIHAO_LINK = `?labs=calligraphy&v=1&m=pinyin-tian-16#${new URLSearchParams({ t: '你好世界' })}`;
-const CALLIGRAPHY_ASSET = /calligraphy-|pinyin-readings|model-kai|fonts\/model/;
+const NIHAO_LINK = `?v=1&m=pinyin-tian-16#${new URLSearchParams({ t: '你好世界' })}`;
+const MODEL_ASSET = /pinyin-readings|model-kai|fonts\/model/;
 const MODEL_SLICE = /_astro\/model-[^/]+\.woff2$/;
 
 function recordRequests(page: Page): string[] {
@@ -21,12 +21,19 @@ async function modelGlyphsReady(page: Page): Promise<void> {
   await page.evaluate(() => document.fonts.ready);
 }
 
-test('without the opt-in, nothing of the calligraphy mode is downloaded', async ({ page }) => {
+test('the Characters section is there without any opt-in', async ({ page }) => {
+  await openEditor(page, 'en', '?v=1&m=pinyin-tian-16');
+  await expect(page.locator('#gz-heading-characters')).toBeVisible();
+});
+
+test('without characters, neither the model font nor pinyin-pro is downloaded', async ({
+  page,
+}) => {
   const urls = recordRequests(page);
   await openEditor(page, 'en', '?v=1&m=pinyin-tian-16');
-  await expect(sheet(page)).toBeVisible();
+  await expect(page.locator('#gz-heading-characters')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-  expect(urls.filter((url) => CALLIGRAPHY_ASSET.test(url))).toEqual([]);
+  expect(urls.filter((url) => MODEL_ASSET.test(url))).toEqual([]);
 });
 
 test('a calligraphy link draws models, gray copies and pinyin in the preview', async ({ page }) => {
@@ -67,11 +74,13 @@ test('the PDF carries the same characters and pinyin as the preview', async ({ p
   expect(texts).toEqual(expect.arrayContaining(['nǐ', 'hǎo', 'shì', 'jiè']));
 });
 
-test('?labs=off forgets the opt-in', async ({ page }) => {
-  await openEditor(page, 'en', '?labs=calligraphy');
-  expect(await page.evaluate(() => localStorage.getItem('gezi.labs'))).toBe('calligraphy');
-  await openEditor(page, 'en', '?labs=off');
-  expect(await page.evaluate(() => localStorage.getItem('gezi.labs'))).toBeNull();
+test('an old link with the ?labs=calligraphy opt-in opens the sheet it carries', async ({
+  page,
+}) => {
+  await openEditor(page, 'en', `?labs=calligraphy&${NIHAO_LINK.slice(1)}`);
+  await modelGlyphsReady(page);
+  expect(new URL(page.url()).searchParams.has('labs')).toBe(false);
+  expect(new URL(page.url()).hash).toBe(`#${new URLSearchParams({ t: '你好世界' })}`);
 });
 
 test('a link that changes only the text opens the new text', async ({ page }) => {
@@ -86,18 +95,15 @@ test('a link that changes only the text opens the new text', async ({ page }) =>
   await expect(sheet(page).getByText('你', { exact: true })).toHaveCount(0);
 });
 
-test('a visit without the opt-in keeps the stored text', async ({ page }) => {
+test('opening the same sheet without text brings the stored text back', async ({ page }) => {
   await openEditor(page, 'en', NIHAO_LINK);
   await modelGlyphsReady(page);
-  await page.evaluate(() => localStorage.removeItem('gezi.labs'));
   await openEditor(page, 'en', '?v=1&m=pinyin-tian-16');
-  await expect(sheet(page)).toBeVisible();
-  expect(new URL(page.url()).hash).toBe('');
-  await openEditor(page, 'en', '?labs=calligraphy&v=1&m=pinyin-tian-16');
   await modelGlyphsReady(page);
+  expect(new URL(page.url()).hash).toBe(`#${new URLSearchParams({ t: '你好世界' })}`);
 });
 
-const LABS = '?labs=calligraphy&v=1&m=pinyin-tian-16';
+const SHEET = '?v=1&m=pinyin-tian-16';
 
 async function openCharacters(page: Page): Promise<void> {
   const heading = page.locator('#gz-heading-characters');
@@ -106,7 +112,7 @@ async function openCharacters(page: Page): Promise<void> {
 }
 
 test('typing characters fills the preview and the PDF', async ({ page }) => {
-  await openEditor(page, 'en', LABS);
+  await openEditor(page, 'en', SHEET);
   await openCharacters(page);
   await page.getByRole('switch', { name: m.calligraphy.fill }).click();
   const text = page.getByRole('textbox', { name: m.calligraphy.text });
@@ -129,7 +135,7 @@ test('typing characters fills the preview and the PDF', async ({ page }) => {
 });
 
 test('a reading picked for 着 goes to the sheet, the PDF and the link', async ({ page }) => {
-  await openEditor(page, 'en', `${LABS}#${new URLSearchParams({ t: '睡着了' })}`);
+  await openEditor(page, 'en', `${SHEET}#${new URLSearchParams({ t: '睡着了' })}`);
   await openCharacters(page);
   const zhe = page.getByRole('radiogroup', { name: `Reading of 着` });
   await expect(zhe.getByRole('radio', { name: 'zháo' })).toBeChecked();
@@ -150,11 +156,7 @@ test('a reading picked for 着 goes to the sheet, the PDF and the link', async (
 });
 
 test('pinyin lines disable the section and point to the grid', async ({ page }) => {
-  await openEditor(
-    page,
-    'en',
-    `?labs=calligraphy&v=1&m=pinyin-lines#${new URLSearchParams({ t: '你好' })}`,
-  );
+  await openEditor(page, 'en', `?v=1&m=pinyin-lines#${new URLSearchParams({ t: '你好' })}`);
   await expect(page.locator('#gz-heading-characters')).toContainText(m.panel.summaries.unavailable);
   await openCharacters(page);
   await expect(page.getByRole('textbox', { name: m.calligraphy.text })).toBeDisabled();
@@ -165,11 +167,7 @@ test('pinyin lines disable the section and point to the grid', async ({ page }) 
 test('on pinyin lines, text from a link can still be turned off, but not back on', async ({
   page,
 }) => {
-  await openEditor(
-    page,
-    'en',
-    `?labs=calligraphy&v=1&m=pinyin-lines#${new URLSearchParams({ t: '你好' })}`,
-  );
+  await openEditor(page, 'en', `?v=1&m=pinyin-lines#${new URLSearchParams({ t: '你好' })}`);
   await openCharacters(page);
   const fill = page.getByRole('switch', { name: m.calligraphy.fill });
   await expect(fill).toBeChecked();
@@ -181,7 +179,7 @@ test('on pinyin lines, text from a link can still be turned off, but not back on
 
 test('with characters, the page count comes from the text', async ({ page }) => {
   const text = '一二三四五六七八九十'.repeat(2);
-  await openEditor(page, 'en', `${LABS}#${new URLSearchParams({ t: text })}`);
+  await openEditor(page, 'en', `${SHEET}#${new URLSearchParams({ t: text })}`);
   await expect(page.locator('#gz-heading-characters')).toBeVisible();
   const heading = page.locator('#gz-heading-page');
   if ((await heading.getAttribute('aria-expanded')) === 'false') await heading.click();
@@ -194,7 +192,7 @@ test('copies above the row keep their value and warn, with the stepper capped by
   page,
 }) => {
   const hash = `#${new URLSearchParams({ t: '你好', tc: '30' })}`;
-  await openEditor(page, 'en', `?labs=calligraphy&v=1&m=pinyin-tian-16${hash}`);
+  await openEditor(page, 'en', `?v=1&m=pinyin-tian-16${hash}`);
   await modelGlyphsReady(page);
   await openCharacters(page);
 
@@ -213,7 +211,7 @@ test('copies above the row keep their value and warn, with the stepper capped by
 });
 
 test('a re-render during an IME composition keeps the pinyin being typed', async ({ page }) => {
-  await openEditor(page, 'en', `${LABS}#${new URLSearchParams({ t: '你好' })}`);
+  await openEditor(page, 'en', `${SHEET}#${new URLSearchParams({ t: '你好' })}`);
   await openCharacters(page);
   const text = page.getByRole('textbox', { name: m.calligraphy.text });
   await text.click();
@@ -232,13 +230,14 @@ test('a re-render during an IME composition keeps the pinyin being typed', async
   await expect(page.locator('#gz-trace-count')).toContainText('3 / 100');
 });
 
-test('the Characters section appears only with its stylesheet', async ({ page }) => {
+test('the Characters controls appear only with their stylesheet', async ({ page }) => {
   await page.route(/calligraphy-section\.[^/]+\.css$/, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 800));
     await route.continue();
   });
-  await openEditor(page, 'en', LABS);
-  await expect(page.locator('#gz-heading-characters')).toBeVisible();
+  await openEditor(page, 'en', SHEET);
+  await openCharacters(page);
+  await expect(page.getByRole('switch', { name: m.calligraphy.fill })).toBeVisible();
   const styled = await page.evaluate(() =>
     [...document.styleSheets].some((sheet) => sheet.href?.includes('calligraphy-section')),
   );
@@ -247,13 +246,13 @@ test('the Characters section appears only with its stylesheet', async ({ page })
 
 test('without its stylesheet, the Characters section still appears', async ({ page }) => {
   await page.route(/calligraphy-section\.[^/]+\.css$/, (route) => route.abort());
-  await openEditor(page, 'en', LABS);
+  await openEditor(page, 'en', SHEET);
   await openCharacters(page);
   await expect(page.getByRole('switch', { name: m.calligraphy.fill })).toBeEnabled();
 });
 
 test('after Restore default, turning the mode back on starts with no text', async ({ page }) => {
-  await openEditor(page, 'en', `${LABS}#${new URLSearchParams({ t: '你好' })}`);
+  await openEditor(page, 'en', `${SHEET}#${new URLSearchParams({ t: '你好' })}`);
   await openCharacters(page);
   const fill = page.getByRole('switch', { name: m.calligraphy.fill });
   const text = page.getByRole('textbox', { name: m.calligraphy.text });

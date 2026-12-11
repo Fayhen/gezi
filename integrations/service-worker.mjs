@@ -17,11 +17,11 @@ const PRECACHE_PATTERNS = [
   /^(favicon\.svg|manifest\.webmanifest|icons\/[^/]+\.png)$/,
 ];
 
-// O modo caligrafia (runtime, pinyin-pro de 326 KB e o CSS da fonte modelo) e o CSS da fonte do
-// cabeçalho (120 KB) entram no cache só quando usados, pela estratégia de cache em tempo de execução;
-// quem nunca usa não baixa nada.
-const ON_DEMAND =
-  /^_astro\/(calligraphy-[^/]+|pinyin-[^/]+|model-kai\.[^/]+|preview-cjk\.[^/]+)\.(js|css)$/;
+// O pinyin-pro (326 KB), o CSS da fonte modelo e o CSS da fonte do cabeçalho (120 KB) entram no
+// cache só quando usados, pela estratégia de cache em tempo de execução; quem nunca usa não baixa
+// nada. O chunk do modo caligrafia (calligraphy-section) é pré-carregado: desde que o modo saiu do
+// opt-in ?labs=calligraphy, o editor o baixa em toda visita.
+const ON_DEMAND = /^_astro\/(pinyin-[^/]+|model-kai\.[^/]+|preview-cjk\.[^/]+)\.(js|css)$/;
 
 async function filesUnder(dir) {
   const entries = await readdir(dir, { withFileTypes: true });

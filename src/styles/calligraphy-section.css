@@ -210,7 +210,7 @@
 }
 
 /* Primeira carga da fonte modelo: a prévia mostra a grade e um aviso discreto sobre a folha. */
-.gz-editor[data-calligraphy] .gz-sheet-layout {
+.gz-editor .gz-sheet-layout {
   position: relative;
 }
 

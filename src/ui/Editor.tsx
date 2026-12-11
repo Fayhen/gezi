@@ -11,7 +11,6 @@ import {
   type Editor as EditorModel,
   I18nContext,
 } from './context';
-import { calligraphyEnabled, hasTraceFragment } from './labs';
 import { ControlPanel, type PanelSection } from './panel/ControlPanel';
 import { AdvancedSection } from './panel/sections/AdvancedSection';
 import { GridSection } from './panel/sections/GridSection';
@@ -24,6 +23,7 @@ import { PreviewViewport } from './preview/PreviewViewport';
 import { useHeaderFont } from './preview/use-header-font';
 import { createEditorState, openInitialSheet, sheetAddress } from './state/editor-state';
 import { browserStorage, defaultPreviewPrefs, editorStorage } from './state/storage';
+import { hasTraceFragment } from './trace-fragment';
 import { MOBILE_QUERY } from './use-media-query';
 
 type EditorProps = { locale: Locale; messages: Messages };
@@ -45,11 +45,11 @@ function useEditorModel(messages: Messages): EditorModel {
 type CalligraphyUi = typeof import('./calligraphy/calligraphy-section');
 
 // O modo caligrafia inteiro (runtime, seção Caracteres, páginas calculadas e o CSS deles) é um
-// chunk só, baixado com o opt-in.
-function useCalligraphy(state: EditorModel['state'], enabled: boolean): CalligraphyUi | undefined {
+// chunk só, fora da ilha, baixado depois da hidratação. A fonte modelo e o pinyin-pro só vêm
+// quando a folha tem caracteres.
+function useCalligraphy(state: EditorModel['state']): CalligraphyUi | undefined {
   const [ui, setUi] = useState<CalligraphyUi | undefined>(undefined);
   useEffect(() => {
-    if (!enabled) return;
     let stop: (() => void) | undefined;
     let cancelled = false;
     import('./calligraphy/calligraphy-section').then(
@@ -70,7 +70,7 @@ function useCalligraphy(state: EditorModel['state'], enabled: boolean): Calligra
       cancelled = true;
       stop?.();
     };
-  }, [state, enabled]);
+  }, [state]);
   return ui;
 }
 
@@ -102,17 +102,13 @@ function usePreviewPrefs({ storage, preview }: EditorModel) {
   }, [storage, preview]);
 }
 
-function useSheetSync({ state, storage }: EditorModel, onCalligraphy: (on: boolean) => void) {
+function useSheetSync({ state, storage }: EditorModel) {
   useEffect(() => {
-    const calligraphy = calligraphyEnabled(location.search, location.hash, browserStorage());
     openInitialSheet(state, location.search, storage.lastSheet(), location.hash);
-    onCalligraphy(calligraphy);
     const stopSync = effect(() => {
       const query = state.query.value;
       const fragment = state.fragment.value;
-      // Sem o opt-in o texto guardado continua guardado, só não vai para a URL.
-      const shown = calligraphy ? fragment : '';
-      history.replaceState(history.state, '', `${location.pathname}?${query}${hashFor(shown)}`);
+      history.replaceState(history.state, '', `${location.pathname}?${query}${hashFor(fragment)}`);
       storage.saveSheet(sheetAddress(query, fragment));
     });
     const stopReload = reloadOnNewText(state);
@@ -120,20 +116,19 @@ function useSheetSync({ state, storage }: EditorModel, onCalligraphy: (on: boole
       stopSync();
       stopReload();
     };
-  }, [state, storage, onCalligraphy]);
+  }, [state, storage]);
 }
 
 export default function Editor({ locale, messages }: EditorProps) {
   const i18n = useMemo(() => createI18n(locale, messages), [locale, messages]);
   const editor = useEditorModel(messages);
   const [drawerExpanded, setDrawerExpanded] = useState(false);
-  const [calligraphy, setCalligraphy] = useState(false);
   const fullscreen = useRef<HTMLDialogElement>(null);
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
   usePreviewPrefs(editor);
-  useSheetSync(editor, setCalligraphy);
+  useSheetSync(editor);
   useHeaderFont(editor.state);
-  const calligraphyUi = useCalligraphy(editor.state, calligraphy);
+  const calligraphyUi = useCalligraphy(editor.state);
 
   const { m, plural, num, t } = i18n;
   const config = editor.state.draft.value;
@@ -141,20 +136,15 @@ export default function Editor({ locale, messages }: EditorProps) {
   const orientation = m.page[page.orientation];
   const sections: PanelSection[] = [
     { id: 'model', title: m.panel.sections.model, content: <PresetSection /> },
-    ...(calligraphyUi
-      ? [
-          {
-            id: 'characters',
-            title: m.panel.sections.characters,
-            summary: calligraphyUi.charactersSummary(
-              config,
-              editor.state.scene.value.summary.characters,
-              i18n,
-            ),
-            content: <calligraphyUi.CharactersSection />,
-          },
-        ]
-      : []),
+    // A seção existe desde a primeira pintura, para o painel não pular quando o chunk chega.
+    {
+      id: 'characters',
+      title: m.panel.sections.characters,
+      summary: calligraphyUi
+        ? calligraphyUi.charactersSummary(config, editor.state.scene.value.summary.characters, i18n)
+        : config.trace === undefined && m.panel.summaries.off,
+      content: calligraphyUi && <calligraphyUi.CharactersSection />,
+    },
     { id: 'grid', title: m.panel.sections.grid, content: <GridSection /> },
     {
       id: 'lines',
@@ -208,11 +198,7 @@ export default function Editor({ locale, messages }: EditorProps) {
   return (
     <I18nContext.Provider value={i18n}>
       <EditorContext.Provider value={editor}>
-        <div
-          class="gz-editor"
-          data-drawer={drawerExpanded ? 'expanded' : 'collapsed'}
-          data-calligraphy={calligraphy ? '' : undefined}
-        >
+        <div class="gz-editor" data-drawer={drawerExpanded ? 'expanded' : 'collapsed'}>
           <ControlPanel
             sections={sections}
             initiallyOpen={OPEN_ON_DESKTOP}

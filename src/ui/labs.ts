@@ -1,21 +1,12 @@
 import type { KeyValueStore } from './state/storage';
 
 const LABS_KEY = 'gezi.labs';
-const CALLIGRAPHY = 'calligraphy';
 const OFF = 'off';
-const TRACE_FRAGMENT = /^#?(.*&)?t=/;
 
-export function hasTraceFragment(hash: string): boolean {
-  return TRACE_FRAGMENT.test(hash);
-}
-
-// Até a v1.1, o modo caligrafia só aparece por opt-in: ?labs=calligraphy (guardado; ?labs=off
-// desliga) ou um link que já traga o texto no fragmento. Sem armazenamento, vale só na visita.
-export function calligraphyEnabled(
-  search: string,
-  hash: string,
-  store: KeyValueStore | undefined,
-): boolean {
+// Opt-in em tempo de execução para um recurso em teste público: ?labs=<nome> liga e guarda no
+// localStorage; ?labs=off esquece. Sem armazenamento, vale só na visita. O modo caligrafia usou
+// este opt-in até ser liberado; o módulo fica, sem uso, para os próximos recursos.
+export function labEnabled(lab: string, search: string, store: KeyValueStore | undefined): boolean {
   const requested = new URLSearchParams(search).get('labs');
   if (requested === OFF) {
     try {
@@ -24,13 +15,9 @@ export function calligraphyEnabled(
     return false;
   }
   try {
-    if (requested === CALLIGRAPHY) store?.setItem(LABS_KEY, CALLIGRAPHY);
-    return (
-      requested === CALLIGRAPHY ||
-      store?.getItem(LABS_KEY) === CALLIGRAPHY ||
-      hasTraceFragment(hash)
-    );
+    if (requested === lab) store?.setItem(LABS_KEY, lab);
+    return requested === lab || store?.getItem(LABS_KEY) === lab;
   } catch {
-    return requested === CALLIGRAPHY || hasTraceFragment(hash);
+    return requested === lab;
   }
 }
