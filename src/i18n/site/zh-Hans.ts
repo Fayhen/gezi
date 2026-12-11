@@ -264,10 +264,10 @@ export const zhHans: SiteMessages = {
     fonts: {
       title: '字体',
       intro:
-        '这三款字体都由本站自己提供，不经过任何第三方，采用 SIL 开源字体许可证 1.1。Source Sans 3 和 Noto Sans SC 还会嵌入 PDF，只包含每张练习纸用到的字符。',
+        '这三款字体都由本站自己提供，不经过任何第三方，采用 SIL 开源字体许可证 1.1。这三款字体也会嵌入 PDF，只包含每张练习纸用到的字符。',
       sourceSans: 'Source Sans 3，Adobe 出品：界面和 PDF 的文字。',
       notoSansSc: 'Noto Sans SC，Google 与 Adobe 出品：练习纸页眉中的汉字。',
-      wenkai: '霞鹜文楷（LXGW WenKai），霞鹜出品：界面中的汉字。',
+      wenkai: '霞鹜文楷（LXGW WenKai），霞鹜出品：界面中的汉字和书法练习纸上的范字。',
     },
     strokes: {
       title: '笔顺数据',

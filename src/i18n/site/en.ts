@@ -276,10 +276,10 @@ export const en = {
     fonts: {
       title: 'Fonts',
       intro:
-        'All three fonts are served by the site itself, never by a third party, under the SIL Open Font License 1.1. Source Sans 3 and Noto Sans SC are also embedded in the PDFs, only with the characters each sheet uses.',
+        'All three fonts are served by the site itself, never by a third party, under the SIL Open Font License 1.1. All three are also embedded in the PDFs, only with the characters each sheet uses.',
       sourceSans: 'Source Sans 3, by Adobe: interface and PDF text.',
       notoSansSc: 'Noto Sans SC, by Google and Adobe: Hanzi in sheet headers.',
-      wenkai: 'LXGW WenKai, by LXGW: Hanzi in the interface.',
+      wenkai: 'LXGW WenKai, by LXGW: Hanzi in the interface and models in calligraphy sheets.',
     },
     strokes: {
       title: 'Stroke order data',
