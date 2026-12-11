@@ -10,12 +10,13 @@
   },
   "scripts": {
     "fonts": "tsx scripts/build-fonts.mjs",
-    "assets": "pnpm fonts && tsx scripts/build-pdfs.ts",
+    "strokes": "node scripts/build-strokes.mjs",
+    "assets": "pnpm fonts && pnpm strokes && tsx scripts/build-pdfs.ts",
     "dev": "pnpm assets && astro dev",
     "build": "pnpm assets && astro build",
     "preview": "astro preview",
     "stop": "astro dev stop",
-    "test": "pnpm fonts && vitest run",
+    "test": "pnpm fonts && pnpm strokes && vitest run",
     "test:e2e": "playwright test",
     "pdf:goldens": "pnpm fonts && tsx scripts/print-goldens.ts",
     "lint": "biome ci . && astro check",
@@ -33,6 +34,7 @@
     "@fontsource/source-sans-3": "^5.3.1",
     "@preact/signals": "^2.11.4",
     "astro": "^7.4.13",
+    "hanzi-writer-data": "2.0.1",
     "pinyin-pro": "^3.29.5",
     "preact": "^11.2.0",
     "zod": "^4.6.7"
