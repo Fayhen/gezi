@@ -7,7 +7,7 @@ const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const BLOCKING = new Set(['serious', 'critical']);
 const WITH_WARNINGS = '?v=1&m=composition-420-tian&mt=3&ruler=1&mb=3&hd=1&ht=Lesson';
 // Pinyin automático sem a faixa (aviso com ação), um caractere ignorado e as leituras de 好 e 着.
-const CALLIGRAPHY = `?labs=calligraphy&v=1&m=tian-16#${new URLSearchParams({ t: '你好A着' })}`;
+const CALLIGRAPHY = `?v=1&m=tian-16#${new URLSearchParams({ t: '你好A着' })}`;
 
 async function blockingViolations(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();

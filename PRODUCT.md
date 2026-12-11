@@ -16,7 +16,7 @@ The person at the screen and the person writing on the sheet are often not the s
 
 ## Product Purpose
 
-Gézi (格子) is a free, open-source generator of Chinese writing paper: 方格, 田字格, 米字格, 井字格, 回宫格, 米字回宫格 and 四线三格. The user sets paper size, cell size, guides and colours, sees the sheet update as they go, and downloads a vector PDF. A calligraphy mode fills the grid with model characters and pinyin to trace (behind an opt-in until v1.1).
+Gézi (格子) is a free, open-source generator of Chinese writing paper: 方格, 田字格, 米字格, 井字格, 回宫格, 米字回宫格 and 四线三格. The user sets paper size, cell size, guides and colours, sees the sheet update as they go, and downloads a vector PDF. A calligraphy mode fills the grid with model characters and pinyin to trace.
 
 Success: the default sheet downloads in one click from the home page, and a printed sheet measures what it claims (10 cells of 9 mm = 90 mm ± 0.5 mm at 100% scale).
 

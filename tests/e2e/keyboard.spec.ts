@@ -65,11 +65,7 @@ test('the whole flow works with the keyboard only', async ({ page }) => {
 });
 
 test('the calligraphy steppers and the reading picker work with the keyboard', async ({ page }) => {
-  await openEditor(
-    page,
-    'en',
-    `?labs=calligraphy&v=1&m=pinyin-tian-16#${new URLSearchParams({ t: '着' })}`,
-  );
+  await openEditor(page, 'en', `?v=1&m=pinyin-tian-16#${new URLSearchParams({ t: '着' })}`);
   await tabTo(page, '#gz-heading-characters');
   await page.keyboard.press('Enter');
 

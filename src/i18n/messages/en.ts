@@ -197,6 +197,7 @@ export const en = {
     turnOnBand: 'Turn on the pinyin band',
     pickGrid: 'Choose another grid',
     loadingModels: 'Loading the models…',
+    loadingSection: 'Loading the character controls…',
     rows: { one: '1 row', other: '{count} rows' },
     copyCount: { one: '1 copy', other: '{count} copies' },
     characters: { one: '1 character', other: '{count} characters' },

@@ -12,7 +12,7 @@ import {
   resolvePreset,
 } from '@/core/presets';
 import type { Scene, Warning } from '@/core/scene/types';
-import { hasTraceFragment } from '@/ui/labs';
+import { hasTraceFragment } from '@/ui/trace-fragment';
 
 export type CounterMode = 'every-100' | 'every-row';
 
@@ -243,6 +243,7 @@ function splitAddress(address: string): { query: string; fragment: string } {
 
 function linkedSheet(search: string): DecodedUrl | undefined {
   const query = new URLSearchParams(search);
+  // Links antigos ainda trazem o opt-in do modo caligrafia (?labs=calligraphy), que não é uma folha.
   query.delete('labs');
   return [...query.keys()].length > 0 ? decodeConfig(query) : undefined;
 }

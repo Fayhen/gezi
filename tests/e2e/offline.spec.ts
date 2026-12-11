@@ -29,7 +29,7 @@ test('the editor works offline after the first visit', async ({ page, context })
 });
 
 test('calligraphy works offline after it was opened once', async ({ page, context }) => {
-  const link = `?labs=calligraphy&v=1&m=pinyin-tian-16#${new URLSearchParams({ t: '你好' })}`;
+  const link = `?v=1&m=pinyin-tian-16#${new URLSearchParams({ t: '你好' })}`;
   await openEditor(page, 'en', link);
   await expect
     .poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null))
