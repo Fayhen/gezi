@@ -347,7 +347,7 @@ O editor é uma tela só: controles de um lado, a folha em proporção real do o
 
 - **Desktop (≥ 1024 px):** cabeçalho fino (nome, idioma, tema, link do GitHub); painel de controles de 360 px à esquerda; pré-visualização ocupando o resto; barra de ações fixa embaixo do preview com Baixar PDF, Imprimir, Copiar link e o resumo.
 - **Celular (< 1024 px):** preview no topo; controles numa gaveta inferior com abas; Baixar PDF fixo no rodapé.
-- **Réguas da prévia:** réguas em mm ou polegadas nas bordas da pré-visualização, com a faixa das margens destacada. Só na tela, nunca no PDF; são estado da interface e não entram na `SheetConfig` nem na URL. Não confundir com a régua de conferência (`ruler`), que é impressa.
+- **Réguas da prévia:** réguas em mm ou polegadas nas bordas da pré-visualização, com a faixa das margens destacada. Só na tela, nunca no PDF; são estado da interface e não entram na `SheetConfig` nem na URL. Não confundir com a régua de conferência (`ruler`), que é impressa. A densidade de marcas e números segue a escala da prévia (px por mm), para os números nunca se sobreporem; o tamanho do texto não muda. Começam desligadas no layout de gaveta (< 1024 px) e ligadas no desktop, até o usuário escolher.
 - **Resumo vivo:** uma linha sempre visível, por exemplo "A4 · 田字格 9 mm · 20 × 21 = 420 quadrados · 1 página".
 
 ### Grupos de controles, em ordem

@@ -23,7 +23,8 @@ import { PresetSection } from './panel/sections/PresetSection';
 import { PreviewViewport } from './preview/PreviewViewport';
 import { useHeaderFont } from './preview/use-header-font';
 import { createEditorState, openInitialSheet, sheetAddress } from './state/editor-state';
-import { browserStorage, editorStorage } from './state/storage';
+import { browserStorage, defaultPreviewPrefs, editorStorage } from './state/storage';
+import { MOBILE_QUERY } from './use-media-query';
 
 type EditorProps = { locale: Locale; messages: Messages };
 
@@ -97,7 +98,8 @@ function useSheetSync(
   onCalligraphy: (on: boolean) => void,
 ) {
   useEffect(() => {
-    preview.value = storage.previewPrefs();
+    const drawerLayout = matchMedia(MOBILE_QUERY).matches;
+    preview.value = storage.previewPrefs(defaultPreviewPrefs({ drawerLayout }));
     const calligraphy = calligraphyEnabled(location.search, location.hash, browserStorage());
     openInitialSheet(state, location.search, storage.lastSheet(), location.hash);
     onCalligraphy(calligraphy);
