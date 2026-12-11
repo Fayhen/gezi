@@ -1,6 +1,7 @@
 ---
 import { LOCALE_PATHS, LOCALES, type Locale } from '@/i18n';
-import { CC0_URL, LICENSE_URL, OFL_URL } from '@/i18n/brand';
+import { ARPHIC_LICENSE_PATH, CC0_URL, LICENSE_URL, OFL_URL } from '@/i18n/brand';
+import { BASE_PATH } from '@/i18n/routes';
 import { siteMessagesFor } from '@/i18n/site';
 import SitePage from '@/layouts/SitePage.astro';
 
@@ -33,6 +34,7 @@ const fonts = [l.fonts.sourceSans, l.fonts.notoSansSc, l.fonts.wenkai];
     <h2>{l.sheets.title}</h2>
     <div class="gz-prose">
       <p>{l.sheets.text} <a href={CC0_URL}>{l.licenseLink}</a></p>
+      <p>{l.sheets.strokesCaveat}</p>
     </div>
 
     <h2>{l.fonts.title}</h2>
@@ -42,6 +44,11 @@ const fonts = [l.fonts.sourceSans, l.fonts.notoSansSc, l.fonts.wenkai];
     <ul>
       {fonts.map((font) => <li>{font}</li>)}
     </ul>
+
+    <h2>{l.strokes.title}</h2>
+    <div class="gz-prose">
+      <p>{l.strokes.text} <a href={`${BASE_PATH}${ARPHIC_LICENSE_PATH}`}>{l.strokes.licenseLink}</a></p>
+    </div>
 
     <h2>{l.software.title}</h2>
     <div class="gz-prose">

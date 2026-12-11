@@ -4,13 +4,22 @@ import { describe, expect, it } from 'vitest';
 import type { SheetConfig } from '@/core/config/schema';
 import type { LayoutOptions } from '@/core/layout';
 import { applyOverrides, resolvePreset } from '@/core/presets';
-import type { Item, LineItem, Page, RectItem, StyleKey, TextItem } from '@/core/scene/types';
+import type {
+  Item,
+  LineItem,
+  Page,
+  PathItem,
+  RectItem,
+  StyleKey,
+  TextItem,
+} from '@/core/scene/types';
 import { openFont } from '@/render/font-file';
 import { lineCapFor } from '@/render/stroke';
 
 import { type ReadPath, type ReadText, readPdf } from '../support/pdf-reader';
 import { renderConfig } from '../support/render';
-import { contextReadings, NIHAO, nihaoSheet, withTrace } from '../support/trace';
+import { parsePath, strokeData, strokeIndex } from '../support/strokes';
+import { contextReadings, NIHAO, nihaoSheet, overlayPaths, withTrace } from '../support/trace';
 
 const TOLERANCE_MM = 0.01;
 const BUTT_CAP = 0;
@@ -42,6 +51,16 @@ const CASES: Record<string, Case> = {
       rowsPerChar: 3,
       traceCopies: 0,
     }),
+  },
+  'calligraphy "你好" with stroke order (M6)': {
+    config: withTrace(nihaoSheet(), { text: '你好', traceCopies: 1, strokeOrder: true }),
+    options: {
+      trace: {
+        readings: contextReadings('你好'),
+        strokes: strokeData('你好'),
+        strokeIndex: strokeIndex(),
+      },
+    },
   },
 };
 
@@ -178,13 +197,35 @@ describe.each(Object.entries(CASES))('PDF of %s', (_, { config, options }) => {
     });
   });
 
-  it('uses the native dash operator and no filled shapes', async () => {
-    const [page] = await readPdf((await rendered).bytes);
+  it('uses the native dash operator and fills only the stroke order', async () => {
+    const { scene, bytes } = await rendered;
+    const [page] = await readPdf(bytes);
     const operators = new Set(page?.operators);
     expect(operators.has('setDash')).toBe(true);
-    for (const filled of ['fill', 'eoFill', 'fillStroke', 'eoFillStroke']) {
+    for (const filled of ['eoFill', 'fillStroke', 'eoFillStroke']) {
       expect(operators.has(filled)).toBe(false);
     }
+    expect(page?.fills.length ?? 0).toBe(overlayPaths(scene.pages[0]?.overlay).length);
+  });
+
+  it('fills every stroke order path at the scene position and colour, within 0.01 mm', async () => {
+    const { scene, bytes } = await rendered;
+    const pages = await readPdf(bytes);
+    pages.forEach((page, pageIndex) => {
+      const expected: PathItem[] = overlayPaths(scene.pages[pageIndex]?.overlay);
+      expect(page.fills).toHaveLength(expected.length);
+      expected.forEach((path, index) => {
+        const fill = page.fills[index];
+        expect(fill?.color).toBe(path.fill.toUpperCase());
+        const segments = parsePath(path.d);
+        expect(fill?.segments.map(([op]) => op)).toEqual(segments.map(([op]) => op));
+        const actual = fill?.segments.flatMap(([, ...values]) => values) ?? [];
+        const wanted = segments.flatMap(([, ...values]) => values);
+        expect(
+          Math.max(...actual.map((value, at) => Math.abs(value - (wanted[at] ?? 0)))),
+        ).toBeLessThanOrEqual(TOLERANCE_MM);
+      });
+    });
   });
 
   it('holds only vectors and subset fonts, with no raster image', async () => {

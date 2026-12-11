@@ -197,7 +197,15 @@ export const ptBR: Messages = {
     readingOf: 'Leitura de {char}',
     readingOfAt: 'Leitura de {char}, {position}º caractere',
     turnOnBand: 'Ligar a faixa de pinyin',
+    bandOffPinyinAndStrokes:
+      'A faixa de pinyin está desligada, então o pinyin e a ordem dos traços não aparecem na folha.',
     pickGrid: 'Escolher outra grade',
+    strokeOrder: 'Ordem dos traços',
+    strokeOrderHelp: 'Um quadro por traço na faixa de pinyin',
+    retry: 'Tentar de novo',
+    useRows: 'Usar {rows} por caractere',
+    useBand: 'Usar faixa de {size} mm',
+    adjustColumns: 'Ajustar colunas',
     loadingModels: 'Carregando os modelos…',
     loadingSection: 'Carregando os controles de caracteres…',
     rows: { one: '1 linha', other: '{count} linhas' },
@@ -316,6 +324,23 @@ export const ptBR: Messages = {
       'A faixa de pinyin está desligada, então o pinyin não aparece na folha.',
     'trace-needs-cells':
       'A grade 四线三格 só tem linhas de pinyin, sem células para os caracteres.',
+    'trace-missing-strokes': {
+      one: 'Sem ordem dos traços para: {chars}. A faixa dessa linha fica livre.',
+      other: 'Sem ordem dos traços para: {chars}. A faixa dessas linhas fica livre.',
+    },
+    'trace-strokes-unavailable':
+      'Sem conexão: não foi possível baixar a ordem dos traços. A folha sai sem os quadros.',
+    'trace-stroke-order-needs-band':
+      'A ordem dos traços usa a faixa de pinyin, que está desligada.',
+    'trace-stroke-order-no-room':
+      'A ordem dos traços começa sobre a 2ª célula e precisa de 2 colunas ou mais. A grade está com {cols}.',
+    'trace-stroke-order-small-frame':
+      'Com a faixa de {band} mm, o caractere nos quadros fica com {glyph} mm. Para ler os traços com clareza, use uma faixa de {min} mm ou mais.',
+    'trace-stroke-order-sampled': {
+      one: '{char} tem {strokes} traços e a faixa tem {frames} quadros, então o último quadro mostra {per} traços novos.',
+      other:
+        '{char} tem {strokes} traços e a faixa tem {frames} quadros, então os {count} últimos quadros mostram {per} traços novos cada.',
+    },
     pdfMissingGlyphs: 'Alguns caracteres não têm fonte e ficaram fora do PDF: {chars}',
   },
   headerLabels: { name: 'Nome', date: 'Data', class: 'Turma' },

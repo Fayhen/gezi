@@ -267,3 +267,73 @@
   outline: var(--gz-focus-ring) solid var(--gz-focus);
   outline-offset: 1px;
 }
+
+.gz-action-message-error {
+  background: var(--gz-danger-bg);
+  color: var(--gz-danger);
+}
+
+/* A amostra entra entre o texto e o interruptor, como no design: o grid do Switch se desfaz
+   nesta linha para que os três fiquem lado a lado. */
+.gz-stroke-order-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gz-space-3);
+}
+
+.gz-stroke-order-row > .gz-switch-row {
+  display: contents;
+}
+
+.gz-stroke-order-row .gz-switch-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.gz-stroke-order-row .gz-switch {
+  order: 2;
+}
+
+.gz-stroke-sample {
+  order: 1;
+  flex: none;
+  width: var(--gz-target);
+  height: var(--gz-target);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1px solid var(--gz-border-control);
+  border-radius: var(--gz-radius-sm);
+  background: var(--gz-paper);
+}
+
+.gz-stroke-sample path {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.gz-stroke-sample-done {
+  stroke: var(--gz-brand-ink);
+  stroke-opacity: 0.25;
+}
+
+.gz-stroke-sample-new {
+  stroke: var(--gz-sheet-line);
+}
+
+.gz-stroke-note {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gz-space-2);
+  color: var(--gz-text-muted);
+  font-size: var(--gz-text-sm);
+  line-height: var(--gz-leading-sm);
+}
+
+.gz-stroke-note svg {
+  flex: none;
+  margin-top: 1px;
+}

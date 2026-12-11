@@ -2,10 +2,17 @@ import { MAX_PAGES } from '@/core/config/limits';
 import type { SheetConfig, TraceConfig } from '@/core/config/schema';
 import type { HexColor } from '@/core/config/types';
 import { roundMm } from '@/core/scene/round';
-import type { Mm, TextItem, Warning } from '@/core/scene/types';
+import type { Mm, OverlayItem, TextItem, Warning } from '@/core/scene/types';
 import { type TraceCharacter, type TraceSources, traceCharacters } from '@/core/trace/characters';
 
 import { type GridGeometry, isPinyinOnly } from './grid';
+import {
+  isStrokeOrderOn,
+  type StrokeOrderPlan,
+  strokeOrderPlan,
+  strokeOrderRow,
+  strokeOrderWarnings,
+} from './stroke-order';
 import { estimateTextWidth } from './text';
 
 export type TraceLayoutOptions = TraceSources;
@@ -26,9 +33,11 @@ export const MODEL_TEXT_COLOR: HexColor = '#000000';
 const BAND_SPACES = 3;
 const PINYIN_BASELINE_LINE = 2;
 
-export type TracedPages = { overlays: TextItem[][]; characters: string; warnings: Warning[] };
+export type TracedPages = { overlays: OverlayItem[][]; characters: string; warnings: Warning[] };
 
-type RowPlan = { row: number; character: TraceCharacter };
+type RowPlan = { row: number; offset: number; character: TraceCharacter };
+
+type RowContext = { rowsPerChar: number; strokeOrder: StrokeOrderPlan | undefined };
 
 function hexChannel(value: number): string {
   return Math.round(value).toString(16).padStart(2, '0').toUpperCase();
@@ -86,7 +95,25 @@ function pinyinText(grid: GridGeometry, row: number, pinyin: string): TextItem |
   };
 }
 
-function rowItems(trace: TraceConfig, grid: GridGeometry, { row, character }: RowPlan) {
+function strokeFrames(grid: GridGeometry, plan: RowPlan, context: RowContext): OverlayItem[] {
+  const top = grid.rowTops[plan.row];
+  if (!context.strokeOrder || top === undefined) return [];
+  return strokeOrderRow(
+    context.strokeOrder,
+    plan.character.char,
+    top,
+    plan.offset,
+    context.rowsPerChar,
+  );
+}
+
+function rowItems(
+  trace: TraceConfig,
+  grid: GridGeometry,
+  plan: RowPlan,
+  context: RowContext,
+): OverlayItem[] {
+  const { row, character } = plan;
   const size = grid.cell * MODEL_SIZE_RATIO;
   const baseline = grid.cellTop(row) + grid.cell / 2 + MODEL_EM_CENTER * size;
   const gray = traceGray(trace.traceOpacity);
@@ -101,7 +128,8 @@ function rowItems(trace: TraceConfig, grid: GridGeometry, { row, character }: Ro
     ),
   );
   const pinyin = character.pinyin ? pinyinText(grid, row, character.pinyin) : undefined;
-  return pinyin ? [...glyphs, pinyin] : glyphs;
+  const frames = strokeFrames(grid, plan, context);
+  return pinyin ? [...glyphs, pinyin, ...frames] : [...glyphs, ...frames];
 }
 
 function paperWarnings(config: SheetConfig, trace: TraceConfig, grid: GridGeometry): Warning[] {
@@ -161,6 +189,7 @@ function pageRows(characters: TraceCharacter[], rowsPerChar: number): RowPlan[] 
   return characters.flatMap((character, index) =>
     Array.from({ length: rowsPerChar }, (_, offset) => ({
       row: index * rowsPerChar + offset,
+      offset,
       character,
     })),
   );
@@ -188,10 +217,23 @@ export function traceOverlays(
   const rowsPerChar = rowsPerCharacter(trace, grid, warnings);
   const perPage = Math.floor(grid.rows / rowsPerChar);
   const characters = fitPages(text.characters, rowsPerChar, perPage, warnings);
+  const strokeOrder = isStrokeOrderOn(trace)
+    ? strokeOrderPlan(config, grid, traceGray(trace.traceOpacity), options)
+    : undefined;
+  if (strokeOrder) {
+    warnings.push(
+      ...strokeOrderWarnings(grid, strokeOrder, {
+        characters,
+        totalCharacters: text.characters.length,
+        rowsPerChar,
+      }),
+    );
+  }
+  const context: RowContext = { rowsPerChar, strokeOrder };
   const pageCount = Math.max(1, Math.ceil(characters.length / perPage));
   const overlays = Array.from({ length: pageCount }, (_, page) =>
     pageRows(characters.slice(page * perPage, (page + 1) * perPage), rowsPerChar).flatMap((plan) =>
-      rowItems(trace, grid, plan),
+      rowItems(trace, grid, plan, context),
     ),
   );
   return { overlays, characters: characters.map(({ char }) => char).join(''), warnings };

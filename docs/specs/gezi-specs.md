@@ -69,7 +69,7 @@ O mesmo `src/core` roda no navegador e no build. Por isso o PDF pronto de cada p
 | PDF | [`@cantoo/pdf-lib`](https://unpkg.com/@cantoo/pdf-lib@2.7.1/README.md) (MIT) + `@cantoo/fontkit` (MIT) | O pdf-lib original está parado; o fork da Cantoo é mantido. Fontkit embute só os glifos usados (essencial para fontes chinesas). O fork 2.x chama a API síncrona do fontkit 2; com o `@pdf-lib/fontkit` (1.x) o corte quebra, então vale o fontkit da própria Cantoo |
 | Pinyin (fase 2) | [`pinyin-pro`](https://unpkg.com/pinyin-pro@3.29.5/README.md) (MIT), 3.29.5 | Converte Hanzi em pinyin com tons e trata palavras com mais de uma leitura. Tem 326 KB (142 KB gzip): carrega só por `import()` quando o modo caligrafia é aberto e fica fora de `src/core` e do worker; as leituras chegam ao layout por parâmetro (M5) |
 | Fonte modelo (fase 2) | [LXGW WenKai](https://fontsource.org/fonts/lxgw-wenkai/about) (OFL 1.1) | Estilo 楷体 (kai), bom como modelo de escrita à mão; licença permite embutir |
-| Ordem dos traços (fase 3) | [`hanzi-writer-data`](https://hanziwriter.org/license.html) | Dados sob Arphic Public License, separada do código MIT: ficam isolados em `public/data/strokes/` |
+| Ordem dos traços (fase 3) | [`hanzi-writer-data`](https://hanziwriter.org/license.html) (Arphic Public License), 2.0.1 | 9.574 caracteres, um JSON por caractere (32 MB no total, 3,4 KB em média). Derivado do Make Me a Hanzi, a partir das fontes AR PL KaitiM. Copiado literalmente no build (`scripts/build-strokes.mjs`) para `public/data/strokes/`, com o `ARPHICPL.TXT`, e baixado um caractere por vez. Fica fora de `src/` e do bundle. Cópia literal porque a APL trata conversão de formato como modificação (aviso em cada arquivo e redistribuição sob a APL) |
 | Testes | Vitest, fast-check (MIT), Playwright, `axe-core` + `@axe-core/playwright` (MPL-2.0, só em dev), `pdfjs-dist` (Apache-2.0) | Unidade, propriedades, ponta a ponta, acessibilidade e leitura dos PDFs gerados |
 | Fonte da interface | Source Sans 3 via `@fontsource/source-sans-3` (OFL 1.1) | Cobre as vogais com tom do pinyin; servida pelo próprio site, sem Google Fonts. Também é a fonte de interface do PDF |
 | Hanzi da interface | LXGW WenKai via `@fontsource/lxgw-wenkai` (OFL 1.1), cortada no build | Só os Hanzi dos arquivos de mensagens (botões 方 田 米…, nomes das grades), em `--gz-font-kai`. A fonte modelo completa do SPEC-07 continua sob demanda |
@@ -451,7 +451,7 @@ type TraceConfig = {
   pinyin: 'auto' | 'off';
   pinyinOverrides: Record<number, string>;  // índice do caractere → pinyin corrigido
   dedupe: boolean;                 // ignora repetidos
-  strokeOrder: boolean;            // FASE 3
+  strokeOrder?: boolean;           // FASE 3; ausente = false (M6)
 };
 ```
 
@@ -470,7 +470,32 @@ type TraceConfig = {
 
 - Dados de `hanzi-writer-data`, empacotados no site em vez de buscados num CDN, para funcionar offline e não vazar o que a pessoa está estudando.
 - Os dados têm licença Arphic Public License, diferente do código. Ficam em `public/data/strokes/` com o `ARPHICPL.TXT` e o crédito na página de licenças.
-- Desenho: sequência de mini-quadros acima da linha, cada um acrescentando um traço, com o traço novo na cor de destaque.
+- Todo arquivo do repositório que embute contornos desses dados leva o `ARPHICPL.TXT` inalterado na mesma pasta (APL §1). Vale para os exports do Claude Design: as folhas de exemplo em `docs/design/assets/sheets/` têm o `ARPHICPL.TXT` ao lado, e cada export novo que traga traços precisa dele antes do commit. É uma das duas exceções à regra de não editar `docs/design/`; a outra é deixar de fora fontes com nome reservado pela OFL (como a `lxgw-wenkai-gb-qi.woff2` do M6).
+- Desenho: sequência de mini-quadros na faixa 四线三格 acima de cada linha de um caractere, cada um acrescentando um traço. Os traços anteriores ficam no cinza das cópias (`traceGray`) e o traço novo na cor do contorno do estilo, para funcionar nos quatro estilos sem cor nova. É o padrão observado em geradores existentes: faixa acima da fileira, à direita do modelo, quadros de cerca de meia célula.
+- Geometria: lado do quadro = altura da faixa; o primeiro começa na borda esquerda da célula 1 (a faixa da célula 0 fica com o pinyin, ligado ou não), com espaço de 0,1 × lado entre quadros, até o fim da linha. A caixa de 1024 unidades dos dados ocupa 0,9 × o quadro, centrada (design do M6: o caractere fica legível em quadros de 8 mm). As cópias e as células vazias não mudam.
+- Quadro: contorno fino na cor e na espessura da divisória do estilo, sem cruz interna. Sob os quadros, da célula 1 ao fim da linha, as linhas do 四线三格 não aparecem: o overlay pinta o papel por cima, porque o papel é o mesmo em todas as páginas. Linhas sem caractere ficam com a faixa inteira.
+- Número do traço acima de cada quadro, fora da faixa: 2,2 mm, na cor do contorno do estilo, com a linha de base 0,8 mm acima da faixa. Só sai se o espaço acima da faixa comportar 3 mm (espaço entre linhas, ou a margem na 1ª linha); sem espaço, os quadros saem sem número e sem aviso.
+- Muitos traços: a sequência continua na faixa das outras linhas do mesmo caractere (`rowsPerChar` > 1), com a numeração seguindo. Se ainda não couber, os primeiros quadros continuam com um traço novo cada e só os últimos juntam um traço a mais, com o intervalo no número ("19–20"). Se nem dois por quadro bastarem, todos os quadros juntam traços, os maiores no fim. O aviso `trace-stroke-order-sampled` fala do caractere com mais traços e oferece as linhas por caractere que mostram um traço por quadro, quando a grade tem essas linhas.
+- Faixa baixa: o quadro segue a altura da faixa, não a célula, então o `trace-small-cell` não fala dele. Com a faixa abaixo de 6 mm (caractere do quadro abaixo de 5,4 mm, cerca de 15 pt, onde os traços de caracteres longos se misturam), os quadros saem mesmo assim, com o aviso `trace-stroke-order-small-frame` e a ação "Usar faixa de 6 mm".
+- Sem faixa de pinyin, nada é desenhado (aviso `trace-stroke-order-needs-band`, com a ação "Ligar a faixa de pinyin"); numa grade de uma coluna também não (aviso `trace-stroke-order-no-room`, com "Ajustar colunas"; o switch fica desabilitado enquanto desligado).
+- Painel: switch "Ordem dos traços" na seção Caracteres, depois de "Pinyin automático", com a ajuda "Um quadro por traço na faixa de pinyin" e uma amostra decorativa. Mostra um aviso por vez, nesta ordem: sem faixa, sem colunas, offline (erro, com "Tentar de novo"), faixa baixa, sequência resumida, caracteres sem dados. Com o pinyin automático também ligado, a faixa desligada gera uma mensagem só, sob "Pinyin automático", que fala do pinyin e da ordem dos traços e descreve os dois switches.
+- Caractere sem dados: o modelo sai igual, sem a sequência, com o aviso `trace-missing-strokes`, que lista os caracteres. O índice `public/data/strokes/index.json`, gerado no build, separa "sem dados" de "não baixou" (offline antes do primeiro uso: aviso `trace-strokes-unavailable`, e a próxima edição tenta de novo).
+- Os dados seguem a ordem dos traços continental e cobrem simplificados e boa parte dos tradicionais. A forma vem de uma Kaiti da Arphic e difere um pouco do modelo em LXGW WenKai.
+- `strokeOrder` vai no fragmento como `so=1`, só quando ligado. Links e JSON anteriores ao M6 não mudam: não há migração, e o `v` continua 1.
+
+#### Critérios de aceitação da ordem dos traços (M6)
+
+- [ ] Com `strokeOrder`, cada modelo ganha um mini-quadro por traço na faixa, com as cores acima; "你好" em `pinyin-tian-16` dá 7 + 6 quadros (teste de unidade e golden de cena).
+- [ ] Os quadros ficam dentro da faixa e da linha e não se sobrepõem, para qualquer config válida (teste de propriedades).
+- [ ] O PDF desenha os traços como caminhos vetoriais preenchidos, sem imagem raster, batendo com a cena a ± 0,01 mm.
+- [ ] Funciona offline sem baixar o conjunto inteiro: só os JSON dos caracteres da folha são pedidos e, depois do primeiro uso, a folha abre e gera o PDF sem rede (Playwright).
+- [ ] Nada é buscado fora da origem do site; nenhuma URL de CDN no `dist/`.
+- [ ] `public/data/strokes/` é cópia byte a byte do pacote, com o `ARPHICPL.TXT` inalterado; nenhum dado entra no bundle.
+- [ ] Caractere sem dados mantém o modelo e gera o aviso que o lista; sem faixa, nada é desenhado e há aviso.
+- [ ] Com a faixa abaixo de 6 mm, os quadros saem com o aviso `trace-stroke-order-small-frame`, e a ação leva a faixa a 6 mm; célula pequena com a faixa padrão não gera esse aviso.
+- [ ] A página de licenças credita os dados Arphic, linka o `ARPHICPL.TXT` servido e faz a ressalva do CC0, nas três línguas.
+- [ ] A ilha do editor fica dentro do orçamento (121 KB / 42 KB gzip) sem subir o limite; o código da ordem dos traços vai no chunk do modo caligrafia, carregado sob demanda.
+- [ ] Links e JSON anteriores ao M6 abrem iguais; os goldens existentes não mudam.
 
 ### Critérios de aceitação
 
@@ -579,8 +604,8 @@ O site publica no GitHub Pages a cada push na `main`. Para competir na busca com
 ### Licenças
 
 - Código: MIT.
-- Folhas geradas: CC0. As folhas são de quem as gerou, inclusive para uso comercial em sala de aula ou apostilas.
-- Página `/<idioma>/licenses/` com os créditos de fontes (OFL) e, na fase 3, dos dados de traços (Arphic).
+- Folhas geradas: CC0. As folhas são de quem as gerou, inclusive para uso comercial em sala de aula ou apostilas. Ressalva (M6): os desenhos da ordem dos traços vêm dos dados Arphic e seguem a Arphic Public License, que não tem exceção para documentos.
+- Página `/<idioma>/licenses/` com os créditos de fontes (OFL) e, na fase 3, dos dados de traços (Arphic Technology, via Make Me a Hanzi e Hanzi Writer), com link para o `ARPHICPL.TXT` servido em `public/data/strokes/`.
 
 ### Critérios de aceitação
 
@@ -768,6 +793,45 @@ RESTRIÇÕES
 - Será implementado em Preact com CSS próprio, sem biblioteca de componentes.
 ```
 
+### Prompt da ordem dos traços (M6)
+
+Cole no mesmo projeto do Claude Design. O export acrescenta telas a `docs/design/` sem mudar as existentes.
+
+```text
+Acrescente ao modo caligrafia do Gézi a ordem dos traços, na direção A (Papelaria) já
+aprovada. Use só os tokens de tokens.css e os componentes de 10-componentes; peças novas
+entram na lista de componentes com todos os estados.
+
+O QUE É
+Na faixa 四线三格 acima de cada linha de um caractere, uma sequência de mini-quadros, um
+por traço. O lado do quadro é a altura da faixa (8 mm numa célula de 16 mm). O primeiro
+começa sobre a 2ª célula (a faixa da 1ª fica com o pinyin) e os quadros seguem até o fim
+da linha, com 0,8 mm entre eles. Em cada quadro, os traços anteriores ficam no cinza das
+cópias e o traço novo na cor do contorno da folha (vermelho no estilo Vermelho). Caracteres
+com muitos traços continuam na faixa da linha seguinte do mesmo caractere. A folha continua
+branca. Decida e mostre: o quadro tem contorno (guia tracejada, divisória fina ou nenhum)?
+Tem número do traço?
+
+ONDE FICA
+Na seção Caracteres, um switch "Ordem dos traços" logo depois de "Pinyin automático", com
+uma dica curta. No celular, a mesma aba Caracteres da gaveta.
+
+TELAS
+1. Editor desktop 1440 × 900, grade 拼音田字格 16 mm, texto "你好鹰" com 1 cópia, ordem
+   dos traços ligada: 你 (7 traços), 好 (6) e 鹰 (18).
+2. Celular 390 × 844, gaveta na aba Caracteres com o switch ligado.
+3. Tema escuro da tela 1 (a folha continua branca).
+4. Estados, ao lado do controle que os causou (nunca modal): caractere sem dados de traços
+   ("sem ordem dos traços para: 齉"); faixa de pinyin desligada; dados indisponíveis
+   offline; sequência resumida porque não coube; grade de uma coluna.
+
+RESTRIÇÕES
+- WCAG 2.2 AA: contraste, foco visível, alvos ≥ 44 px, rótulo em todo campo.
+- Textos em português do Brasil.
+- Sem cores novas: só o cinza das cópias e a cor do contorno da folha.
+- Será implementado em Preact com CSS próprio, sem biblioteca de componentes.
+```
+
 ### Divergências conhecidas do design
 
 O export do Claude Design em `docs/design/` é referência visual. Onde ele diverge do spec, vale o spec:
@@ -795,6 +859,9 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | Modo caligrafia: cópias em cinza com "linha toda" no campo quando 0 | O campo mostra 0, com a dica "0 = linha toda" |
 | Modo caligrafia: stepper com rótulo à esquerda e botões à direita | O stepper do painel (rótulo em cima), igual ao campo Páginas |
 | Modo caligrafia: fonte `lxgw-wenkai-subset.woff2` em `design/assets/fonts` | Fonte modelo fatiada no build (M5) |
+| Ordem dos traços: traços anteriores em #2B2B2B com a opacidade das cópias | Cinza sólido das cópias (`traceGray`), como no M5 |
+| Ordem dos traços: LXGW WenKai GB como fonte modelo para caracteres raros (齉), em `lxgw-wenkai-gb-qi.woff2` | Fora do M6. O corte mantém o nome reservado "LXGW WenKai GB" da OFL e ficou fora do repositório |
+| Ordem dos traços: amostra ao lado do switch com os traços de 你 | Amostra própria (dois traços), sem dados Arphic no código |
 
 ## Decisões tomadas
 
@@ -837,13 +904,17 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | Limites de cópias e linhas por caractere | O design pede steppers de 1 a 5 linhas e 0 a 10 cópias. O teto passou a sair da grade (colunas − 1 e linhas da página), com aviso quando a grade encolhe abaixo do valor escolhido. Abre caminho para cópias diferentes por caractere numa versão futura (v1.1) |
 | Cópias em cinza e avisos do modo | O design pede opacidade; ficou o cinza sólido, sem transparência no PDF. Os avisos `trace-*` usam a redação do design, com os números (célula e modelo em mm, caracteres que cabem e que ficaram de fora) (M5) |
 | Orçamento da ilha com a interface do modo | 121 KB / 42 KB gzip. Seção, páginas calculadas e runtime num chunk só, `calligraphy-section` (M5) |
+| Ordem dos traços com dados Arphic | Entra na v1.2 com `hanzi-writer-data` 2.0.1 copiado literalmente para `public/data/strokes/`, com o `ARPHICPL.TXT`, um JSON por caractere baixado sob demanda e guardado pelo service worker num cache próprio, `gezi-strokes-<versão do pacote>`, que os deploys não apagam: a ordem dos traços continua offline depois de uma atualização do site. Sem CDN (M6) |
+| Onde ficam os mini-quadros | Na faixa 四线三格, a partir da célula 1, com lado igual à altura da faixa; sem faixa, aviso. Uma faixa própria mudaria a geometria do papel; as células vazias somem com `traceCopies = 0` (M6) |
+| Cores da ordem dos traços | Traços anteriores no cinza das cópias; o novo na cor do contorno do estilo. Um acento fixo (#D23F31) poria vermelho nas folhas Verde e Azul (M6) |
+| Licença das folhas com ordem dos traços | CC0 com ressalva na página de licenças para os desenhos derivados dos dados Arphic; o PDF não muda (M6) |
+| Design da ordem dos traços | Rodada no Claude Design antes da UI (ver "Prompt da ordem dos traços"); núcleo, dados e PDF podem andar antes (M6) |
 
 ## Decisões em aberto
 
 | Decisão | Proposta atual | Precisa estar decidida antes de |
 | --- | --- | --- |
 | Domínio próprio | Começar em `<usuário>.github.io/gezi`. Num site de projeto, os buscadores só leem o `robots.txt` da raiz do domínio; até lá o sitemap vai pelo Search Console | Depois da v1.0 |
-| Ordem dos traços com dados Arphic | Entrar na v1.2, isolada e com crédito | M6 |
 | Listas prontas do modo caligrafia (SPEC-07, PODE) | Fora do M5. "Números 1–10" e "20 caracteres para começar", escolhidos a partir de uma fonte oficial citada | Depois do M5 |
 
 ## Fontes

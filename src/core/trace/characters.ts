@@ -11,6 +11,11 @@ export type TraceReadings = readonly (string | undefined)[];
 export type TraceSources = {
   readings?: TraceReadings | undefined;
   coverage?: readonly CodePointRange[] | undefined;
+  // Ordem dos traços (M6): os caminhos de cada caractere já baixados, o índice do que existe e os
+  // que falharam ao baixar (offline antes do primeiro uso).
+  strokes?: Readonly<Record<string, readonly string[]>> | undefined;
+  strokeIndex?: readonly CodePointRange[] | undefined;
+  unavailableStrokes?: readonly string[] | undefined;
 };
 
 export type TraceCharacters = { characters: TraceCharacter[]; warnings: Warning[] };

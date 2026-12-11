@@ -33,9 +33,15 @@ export type TextItem = {
 
 export type Item = LineItem | RectItem | TextItem;
 
+// Forma preenchida, só no overlay: um traço da ordem dos traços (M6). `d` é um path SVG absoluto
+// em mm, só com M, L, C e Z, para a prévia (na ilha do editor) só copiar o texto.
+export type PathItem = { t: 'path'; d: string; fill: string };
+
+export type OverlayItem = TextItem | PathItem;
+
 // items é o papel, igual em todas as páginas; overlay é o que muda de uma página para outra
 // (os caracteres do modo caligrafia).
-export type Page = { width: Mm; height: Mm; items: Item[]; overlay?: TextItem[] };
+export type Page = { width: Mm; height: Mm; items: Item[]; overlay?: OverlayItem[] };
 
 export type Summary = {
   cols: number;
@@ -66,7 +72,13 @@ export type WarningCode =
   | 'trace-text-truncated'
   | 'trace-small-cell'
   | 'trace-pinyin-needs-band'
-  | 'trace-needs-cells';
+  | 'trace-needs-cells'
+  | 'trace-missing-strokes'
+  | 'trace-strokes-unavailable'
+  | 'trace-stroke-order-needs-band'
+  | 'trace-stroke-order-no-room'
+  | 'trace-stroke-order-sampled'
+  | 'trace-stroke-order-small-frame';
 
 export type Warning = {
   code: WarningCode;

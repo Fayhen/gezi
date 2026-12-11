@@ -97,3 +97,25 @@ describe('calligraphy text limits', () => {
     ]);
   });
 });
+
+describe('stroke order in the URL fragment (M6)', () => {
+  it('writes so=1 only when stroke order is on', () => {
+    expect(encodeTrace({ ...DEFAULT_TRACE, text: '你', strokeOrder: true })).toBe(
+      't=%E4%BD%A0&so=1',
+    );
+    expect(encodeTrace({ ...DEFAULT_TRACE, text: '你' })).toBe('t=%E4%BD%A0');
+  });
+
+  it('opens a fragment from before M6 without the field and without warnings', () => {
+    const decoded = decodeTrace('#t=你好&tc=2');
+    expect(decoded).toEqual({
+      trace: { ...DEFAULT_TRACE, text: '你好', traceCopies: 2 },
+      warnings: [],
+    });
+    expect(decoded.trace).not.toHaveProperty('strokeOrder');
+  });
+
+  it('reads so=1 as stroke order on', () => {
+    expect(decodeTrace('#t=你&so=1').trace?.strokeOrder).toBe(true);
+  });
+});

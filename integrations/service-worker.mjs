@@ -5,6 +5,16 @@ import { fileURLToPath } from 'node:url';
 
 const CACHE_PREFIX = 'gezi-';
 const RUNTIME = fileURLToPath(new URL('./sw-runtime.js', import.meta.url));
+const STROKES_PACKAGE = fileURLToPath(
+  new URL('../node_modules/hanzi-writer-data/package.json', import.meta.url),
+);
+
+// Os dados de traços só mudam com a versão do pacote (cópia literal, M6): o cache deles leva a
+// versão no nome e sobrevive aos deploys, para a ordem dos traços continuar offline.
+async function strokesCacheName() {
+  const { version } = JSON.parse(await readFile(STROKES_PACKAGE, 'utf8'));
+  return `${CACHE_PREFIX}strokes-${version}`;
+}
 
 // O editor completo, para funcionar offline depois da primeira visita. Fontes de outros alfabetos,
 // fatias CJK, PDFs prontos e páginas de modelo entram no cache só quando usados.
@@ -54,6 +64,8 @@ export function serviceWorker({ base }) {
         const constants = {
           CACHE_NAME: `${CACHE_PREFIX}${hash.digest('hex').slice(0, 12)}`,
           CACHE_PREFIX,
+          STROKES_CACHE: await strokesCacheName(),
+          STROKES_PATH: `${base}data/strokes/`,
           PRECACHE: files.map((file) => urlFor(base, file)),
           FALLBACK: base,
         };

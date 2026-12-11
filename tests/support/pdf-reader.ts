@@ -4,6 +4,7 @@ const MM_PER_PT = 25.4 / 72;
 
 const DRAW_MOVE = 0;
 const DRAW_LINE = 1;
+const DRAW_CURVE = 2;
 const DRAW_CLOSE = 4;
 
 export type ReadStroke = { color: string; width: number; dash: number[]; cap: number };
@@ -12,6 +13,10 @@ export type ReadSegment = { t: 'line'; x1: number; y1: number; x2: number; y2: n
 export type ReadRect = { t: 'rect'; x: number; y: number; w: number; h: number };
 
 export type ReadPath = { stroke: ReadStroke; shapes: Array<ReadSegment | ReadRect> };
+
+// Caminho preenchido, em mm e com Y para baixo, no formato de PathSegment da cena.
+export type ReadFillSegment = [string, ...number[]];
+export type ReadFill = { color: string; segments: ReadFillSegment[] };
 
 export type ReadText = {
   text: string;
@@ -29,6 +34,7 @@ export type ReadPage = {
   width: number;
   height: number;
   paths: ReadPath[];
+  fills: ReadFill[];
   texts: ReadText[];
   glyphsByFont: Map<string, Set<string>>;
   operators: string[];
@@ -85,6 +91,31 @@ function shapesFrom(data: ArrayLike<number>, pageHeightPt: number): Array<ReadSe
   return shapes;
 }
 
+const FILL_ARITY: Record<number, [op: string, values: number]> = {
+  [DRAW_MOVE]: ['M', 2],
+  [DRAW_LINE]: ['L', 2],
+  [DRAW_CURVE]: ['C', 6],
+  [DRAW_CLOSE]: ['Z', 0],
+};
+
+function fillSegmentsFrom(data: ArrayLike<number>, pageHeightPt: number): ReadFillSegment[] {
+  const segments: ReadFillSegment[] = [];
+  let index = 0;
+  while (index < data.length) {
+    const code = data[index++] ?? -1;
+    const entry = FILL_ARITY[code];
+    if (!entry) throw new Error(`Unexpected fill operator ${code}`);
+    const [op, count] = entry;
+    const values = Array.from({ length: count }, (_, offset) => {
+      const value = data[index + offset] ?? 0;
+      return offset % 2 === 0 ? toMm(value) : toMm(pageHeightPt - value);
+    });
+    index += count;
+    segments.push([op, ...values]);
+  }
+  return segments;
+}
+
 type Glyph = { unicode: string; width: number } | number;
 
 type OperatorList = Awaited<
@@ -98,6 +129,7 @@ type PageReading = {
   state: State;
   stack: State[];
   paths: ReadPath[];
+  fills: ReadFill[];
   texts: ReadText[];
   glyphsByFont: Map<string, Set<string>>;
   text: ReadText | undefined;
@@ -112,6 +144,7 @@ function startReading(heightPt: number): PageReading {
     state: { color: '#000000', fill: '#000000', width: 1, dash: [], cap: 0 },
     stack: [],
     paths: [],
+    fills: [],
     texts: [],
     glyphsByFont: new Map(),
     text: undefined,
@@ -122,8 +155,12 @@ function startReading(heightPt: number): PageReading {
 }
 
 function addPath(reading: PageReading, args: Args): void {
-  const [, [data]] = args;
+  const [paint, [data]] = args;
   const { state } = reading;
+  if (paint === OPS.fill || paint === OPS.eoFill) {
+    reading.fills.push({ color: state.fill, segments: fillSegmentsFrom(data, reading.heightPt) });
+    return;
+  }
   reading.paths.push({
     stroke: {
       color: state.color,
@@ -214,6 +251,7 @@ async function readPage(document: PDFDocumentProxy, number: number): Promise<Rea
     width: toMm(widthPt),
     height: toMm(heightPt),
     paths: reading.paths,
+    fills: reading.fills,
     texts: reading.texts,
     glyphsByFont: reading.glyphsByFont,
     operators: list.fnArray.map((fn) => OP_NAMES[fn] ?? String(fn)),

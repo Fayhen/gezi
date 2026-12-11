@@ -1,8 +1,11 @@
 import { batch, computed, effect, signal } from '@preact/signals';
 
+import type { TraceConfig } from '@/core/config/schema';
 import type { CodePointRange } from '@/core/trace/coverage';
 import type { Polyphone, readingsOf } from '@/pinyin/pinyin-readings';
 import type { EditorState } from '@/ui/state/editor-state';
+
+import { type LoadedStrokes, loadStrokes } from './stroke-data';
 
 type ReadingsOf = typeof readingsOf;
 type TextReadings = { text: string; readings: ReturnType<ReadingsOf>['readings'] };
@@ -90,13 +93,66 @@ function followReadings(state: EditorState, read: { value: TextReadings | undefi
   });
 }
 
+type TextStrokes = LoadedStrokes & { text: string };
+
+// A ordem dos traços só baixa dados com o switch ligado. Sem rede, os caracteres que faltam ficam
+// como indisponíveis e voltam a ser pedidos na próxima edição ou quando a conexão voltar.
+const strokeAttempts = signal(0);
+
+// "Tentar de novo" no aviso de offline e a volta da conexão pedem os dados de novo.
+export function retryStrokes(): void {
+  strokeAttempts.value += 1;
+}
+
+function followStrokes(state: EditorState, drawn: { value: TextStrokes | undefined }) {
+  // Opcional: os testes de unidade rodam no Node, sem window.
+  globalThis.addEventListener?.('online', retryStrokes);
+  const text = computed(() => {
+    const trace = state.config.value.trace;
+    return trace?.strokeOrder ? trace.text : undefined;
+  });
+  const stop = effect(() => {
+    const current = text.value;
+    // Lido só para o efeito rodar de novo a cada nova tentativa.
+    strokeAttempts.value;
+    if (current === undefined) return;
+    let cancelled = false;
+    loadStrokes(current).then(
+      (result) => {
+        if (!cancelled) drawn.value = { ...result, text: current };
+      },
+      () => {
+        if (!cancelled) drawn.value = undefined;
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  });
+  return () => {
+    globalThis.removeEventListener?.('online', retryStrokes);
+    stop();
+  };
+}
+
+function strokeSources(trace: TraceConfig, drawn: TextStrokes | undefined) {
+  if (!trace.strokeOrder || !drawn) return {};
+  return {
+    strokes: drawn.strokes,
+    strokeIndex: drawn.index,
+    unavailableStrokes: drawn.text === trace.text ? drawn.unavailable : undefined,
+  };
+}
+
 // As leituras chegam depois do texto: só valem para o texto de onde vieram, senão o pinyin
 // sairia deslocado por um instante.
 export function followTraceSources(state: EditorState): () => void {
   const coverage = signal<CodePointRange[] | undefined>(undefined);
   const read = signal<TextReadings | undefined>(undefined);
+  const drawn = signal<TextStrokes | undefined>(undefined);
   const stopCoverage = followCoverage(state, coverage);
   const stopReadings = followReadings(state, read);
+  const stopStrokes = followStrokes(state, drawn);
   const stopSources = effect(() => {
     const trace = state.config.value.trace;
     if (!trace) {
@@ -104,11 +160,16 @@ export function followTraceSources(state: EditorState): () => void {
       return;
     }
     const readings = read.value?.text === trace.text ? read.value.readings : undefined;
-    state.traceSources.value = { readings, coverage: coverage.value };
+    state.traceSources.value = {
+      readings,
+      coverage: coverage.value,
+      ...strokeSources(trace, drawn.value),
+    };
   });
   return () => {
     stopCoverage();
     stopReadings();
+    stopStrokes();
     stopSources();
   };
 }

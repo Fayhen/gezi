@@ -68,16 +68,30 @@ const TRACE_TEXT_CHARS = [...'你好世界着行了鹰一口的學習 Aa1&#=+%?,
 
 const reading = fc.constantFrom('zháo', 'zhe', 'háng', 'xíng', 'le', 'liǎo', 'nǚ', 'lǜ');
 
-export const traceConfigArbitrary: fc.Arbitrary<TraceConfig> = fc.record({
-  text: fc
-    .array(fc.constantFrom(...TRACE_TEXT_CHARS), { maxLength: 60 })
-    .map((chars) => chars.join('')),
-  rowsPerChar: fc.integer({ min: 1, max: MAX_GRID_LINE_CELLS }),
-  traceCopies: fc.integer({ min: 0, max: MAX_GRID_LINE_CELLS - 1 }),
-  traceOpacity: mm(0.15, 0.4),
-  pinyin: fc.constantFrom('auto' as const, 'off' as const),
-  pinyinOverrides: fc.dictionary(fc.integer({ min: 0, max: 99 }).map(String), reading, {
-    maxKeys: 4,
-  }),
-  dedupe: fc.boolean(),
-});
+export const traceConfigArbitrary: fc.Arbitrary<TraceConfig> = fc.record(
+  {
+    text: fc
+      .array(fc.constantFrom(...TRACE_TEXT_CHARS), { maxLength: 60 })
+      .map((chars) => chars.join('')),
+    rowsPerChar: fc.integer({ min: 1, max: MAX_GRID_LINE_CELLS }),
+    traceCopies: fc.integer({ min: 0, max: MAX_GRID_LINE_CELLS - 1 }),
+    traceOpacity: mm(0.15, 0.4),
+    pinyin: fc.constantFrom('auto' as const, 'off' as const),
+    pinyinOverrides: fc.dictionary(fc.integer({ min: 0, max: 99 }).map(String), reading, {
+      maxKeys: 4,
+    }),
+    dedupe: fc.boolean(),
+    strokeOrder: fc.boolean(),
+  },
+  {
+    requiredKeys: [
+      'text',
+      'rowsPerChar',
+      'traceCopies',
+      'traceOpacity',
+      'pinyin',
+      'pinyinOverrides',
+      'dedupe',
+    ],
+  },
+);

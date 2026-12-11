@@ -2,6 +2,7 @@ import type { Stroke } from '@/core/config/types';
 import type {
   Item,
   LineItem,
+  OverlayItem,
   Page,
   RectItem,
   StyleKey,
@@ -66,19 +67,13 @@ function renderPath(group: PathGroup, stroke: Stroke, cap: LineCap): string {
   return `<path d="${group.commands.join('')}" fill="none" stroke="${stroke.color}" stroke-width="${stroke.width}" stroke-linecap="${cap}" stroke-linejoin="miter"${dashAttribute}/>`;
 }
 
-const SVG_ANCHOR: Record<TextItem['anchor'], string> = {
-  start: 'start',
-  middle: 'middle',
-  end: 'end',
-};
-
 const FONT_FAMILIES: Record<TextFont, string> = {
   ui: UI_FONT_FAMILY,
   kai: UI_FONT_FAMILY,
   model: MODEL_FONT_FAMILY,
 };
 
-function groupTexts(items: Item[]): TextItem[][] {
+function groupTexts(items: (Item | OverlayItem)[]): TextItem[][] {
   const groups = new Map<string, TextItem[]>();
   for (const item of items) {
     if (item.t !== 'text') continue;
@@ -94,7 +89,7 @@ function renderTextGroup(texts: TextItem[]): string {
   const spans = texts
     .map((text) => `<tspan x="${text.x}" y="${text.y}">${escapeText(text.text)}</tspan>`)
     .join('');
-  return `<text font-family="${FONT_FAMILIES[first.font]}" font-size="${first.size}" fill="${first.color}" text-anchor="${SVG_ANCHOR[first.anchor]}">${spans}</text>`;
+  return `<text font-family="${FONT_FAMILIES[first.font]}" font-size="${first.size}" fill="${first.color}" text-anchor="${first.anchor}">${spans}</text>`;
 }
 
 export function renderSvg(page: Page, styles: SvgStyles, { label }: SvgOptions): string {
@@ -102,10 +97,14 @@ export function renderSvg(page: Page, styles: SvgStyles, { label }: SvgOptions):
     const stroke = styles[group.style];
     return stroke ? [renderPath(group, stroke, lineCapFor(group.style, styles))] : [];
   });
-  const texts = [...groupTexts(page.items), ...groupTexts(page.overlay ?? [])].map(renderTextGroup);
+  const overlay = page.overlay ?? [];
+  const fills = overlay.map((item) =>
+    item.t === 'path' ? `<path fill="${item.fill}" d="${item.d}"/>` : '',
+  );
+  const texts = [...groupTexts(page.items), ...groupTexts(overlay)].map(renderTextGroup);
   const accessibility =
     label === undefined
       ? 'aria-hidden="true"'
       : `role="img" aria-label="${escapeAttribute(label)}"`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${page.width} ${page.height}" ${accessibility}>${paths.join('')}${texts.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${page.width} ${page.height}" ${accessibility}>${[...paths, ...fills, ...texts].join('')}</svg>`;
 }

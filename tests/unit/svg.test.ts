@@ -113,4 +113,31 @@ describe('renderSvg', () => {
     expect(rendered).toContain(`font-family="${MODEL_FONT_FAMILY}"`);
     expect(rendered.indexOf('<path')).toBeLessThan(rendered.indexOf('口'));
   });
+
+  it('fills each overlay path with its colour, before the text', () => {
+    const page: Page = {
+      width: 20,
+      height: 20,
+      items: [],
+      overlay: [
+        { t: 'path', d: 'M1 1L2 1C2 2 1 2 1 1Z', fill: '#BFBFBF' },
+        { t: 'path', d: 'M3 3L4 3Z', fill: '#D23F31' },
+        {
+          t: 'text',
+          x: 10,
+          y: 15,
+          text: '口',
+          size: 8,
+          color: '#000000',
+          anchor: 'middle',
+          font: 'model',
+        },
+      ],
+    };
+    const rendered = renderSvg(page, styles, {});
+    expect(rendered).toContain(
+      '<path fill="#BFBFBF" d="M1 1L2 1C2 2 1 2 1 1Z"/><path fill="#D23F31" d="M3 3L4 3Z"/>',
+    );
+    expect(rendered.indexOf('<path fill')).toBeLessThan(rendered.indexOf('口'));
+  });
 });

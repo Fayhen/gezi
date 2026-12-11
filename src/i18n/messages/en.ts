@@ -195,7 +195,15 @@ export const en = {
     readingOf: 'Reading of {char}',
     readingOfAt: 'Reading of {char}, character {position}',
     turnOnBand: 'Turn on the pinyin band',
+    bandOffPinyinAndStrokes:
+      'The pinyin band is off, so the pinyin and the stroke order do not show on the sheet.',
     pickGrid: 'Choose another grid',
+    strokeOrder: 'Stroke order',
+    strokeOrderHelp: 'One frame per stroke in the pinyin band',
+    retry: 'Try again',
+    useRows: 'Use {rows} per character',
+    useBand: 'Use a {size} mm band',
+    adjustColumns: 'Adjust columns',
     loadingModels: 'Loading the models…',
     loadingSection: 'Loading the character controls…',
     rows: { one: '1 row', other: '{count} rows' },
@@ -313,6 +321,22 @@ export const en = {
       'With {cell} mm cells, the model is {model} mm tall. For comfortable tracing, use {min} mm or more.',
     'trace-pinyin-needs-band': 'The pinyin band is off, so the pinyin does not show on the sheet.',
     'trace-needs-cells': 'The 四线三格 grid only has pinyin lines, no cells for the characters.',
+    'trace-missing-strokes': {
+      one: 'No stroke order for: {chars}. The band of that row stays empty.',
+      other: 'No stroke order for: {chars}. The bands of those rows stay empty.',
+    },
+    'trace-strokes-unavailable':
+      'Offline: the stroke order could not be downloaded. The sheet comes out without the frames.',
+    'trace-stroke-order-needs-band': 'The stroke order uses the pinyin band, which is off.',
+    'trace-stroke-order-no-room':
+      'The stroke order starts over the 2nd cell and needs 2 or more columns. The grid has {cols}.',
+    'trace-stroke-order-small-frame':
+      'With a {band} mm band, the character in the frames is {glyph} mm tall. To read the strokes clearly, use a band of {min} mm or more.',
+    'trace-stroke-order-sampled': {
+      one: '{char} has {strokes} strokes and the band has {frames} frames, so the last frame shows {per} new strokes.',
+      other:
+        '{char} has {strokes} strokes and the band has {frames} frames, so the last {count} frames show {per} new strokes each.',
+    },
     pdfMissingGlyphs: 'Some characters have no font and were left out of the PDF: {chars}',
   },
   headerLabels: { name: 'Name', date: 'Date', class: 'Class' },

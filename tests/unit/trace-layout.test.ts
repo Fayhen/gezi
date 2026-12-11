@@ -11,7 +11,14 @@ import {
 import { applyOverrides, resolvePreset } from '@/core/presets';
 import type { TextItem } from '@/core/scene/types';
 
-import { contextReadings, modelGlyphs, NIHAO, nihaoSheet, withTrace } from '../support/trace';
+import {
+  contextReadings,
+  modelGlyphs,
+  NIHAO,
+  nihaoSheet,
+  overlayTexts,
+  withTrace,
+} from '../support/trace';
 
 const GRAY_25 = '#BFBFBF';
 
@@ -37,7 +44,9 @@ describe('calligraphy layout (SPEC-07)', () => {
       ]);
     });
     expect(grid.cols).toBeGreaterThan(2);
-    const pinyin = overlay.filter((item) => item.font === 'ui').map((item) => item.text);
+    const pinyin = overlayTexts(overlay)
+      .filter((item) => item.font === 'ui')
+      .map((item) => item.text);
     expect(pinyin).toEqual(['nǐ', 'hǎo', 'shì', 'jiè']);
   });
 
@@ -57,7 +66,7 @@ describe('calligraphy layout (SPEC-07)', () => {
     const grid = computeGrid(config);
     const overlay = layout(config, { trace: { readings: contextReadings(NIHAO) } }).pages[0]
       ?.overlay;
-    const pinyin = overlay?.filter((item) => item.font === 'ui') ?? [];
+    const pinyin = overlayTexts(overlay).filter((item) => item.font === 'ui');
     const band = config.pinyin.height;
     pinyin.forEach((item, row) => {
       expect(item.x).toBeCloseTo((grid.colLefts[0] ?? 0) + grid.cell / 2, 3);
@@ -191,7 +200,7 @@ describe('calligraphy layout (SPEC-07)', () => {
       code: 'trace-pinyin-needs-band',
       path: 'pinyin.enabled',
     });
-    expect(scene.pages[0]?.overlay?.some((item) => item.font === 'ui')).toBe(false);
+    expect(overlayTexts(scene.pages[0]?.overlay).some((item) => item.font === 'ui')).toBe(false);
   });
 
   it('leaves the scene without trace unchanged', () => {

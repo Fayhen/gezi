@@ -272,14 +272,21 @@ export const ptBR: SiteMessages = {
     sheets: {
       title: 'Folhas',
       text: 'As folhas que você gera são liberadas em CC0 1.0: são suas, sem necessidade de crédito, inclusive para uso comercial em aulas e apostilas.',
+      strokesCaveat:
+        'Uma exceção: os desenhos da ordem dos traços vêm dos dados Arphic abaixo e continuam sob a Arphic Public License.',
     },
     fonts: {
       title: 'Fontes',
       intro:
-        'As três fontes são servidas pelo próprio site, nunca por terceiros, sob a SIL Open Font License 1.1. A Source Sans 3 e a Noto Sans SC também vão embutidas nos PDFs, só com os caracteres que cada folha usa.',
+        'As três fontes são servidas pelo próprio site, nunca por terceiros, sob a SIL Open Font License 1.1. As três também vão embutidas nos PDFs, só com os caracteres que cada folha usa.',
       sourceSans: 'Source Sans 3, da Adobe: textos da interface e do PDF.',
       notoSansSc: 'Noto Sans SC, do Google e da Adobe: Hanzi do cabeçalho das folhas.',
-      wenkai: 'LXGW WenKai, do LXGW: Hanzi da interface.',
+      wenkai: 'LXGW WenKai, do LXGW: Hanzi da interface e modelos das folhas de caligrafia.',
+    },
+    strokes: {
+      title: 'Dados da ordem dos traços',
+      text: 'A ordem dos traços vem do hanzi-writer-data, de David Chanin, derivado do projeto Make Me a Hanzi, que parte das fontes AR PL KaitiM da Arphic Technology. Os dados são liberados sob a Arphic Public License e servidos sem alteração pelo próprio site, com o arquivo da licença ao lado. Só os caracteres da sua folha são baixados. Não há garantia.',
+      licenseLink: 'Ler a Arphic Public License',
     },
     software: {
       title: 'Software',

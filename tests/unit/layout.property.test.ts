@@ -5,19 +5,29 @@ import { validateConfig } from '@/core/config/validate';
 import { layout } from '@/core/layout';
 import { COUNTER_SIZE } from '@/core/layout/counter';
 import { computeGrid } from '@/core/layout/grid';
+import { STROKE_FRAME_GAP_RATIO } from '@/core/layout/stroke-order';
 import { MODEL_TEXT_COLOR } from '@/core/layout/trace';
-import type { Item, Page } from '@/core/scene/types';
+import type { Item, OverlayItem, Page, PathItem } from '@/core/scene/types';
 import { traceCharacters } from '@/core/trace/characters';
 
 import { sheetConfigArbitrary, traceConfigArbitrary } from '../support/arbitraries';
+import { pathPoints, strokeData, strokeIndex } from '../support/strokes';
+import { bandMasks, frameOutlines, overlayTexts, strokePaths } from '../support/trace';
 
-const ROUNDING = 0.0005;
+const TRACE_HAN = '你好世界着行了鹰一口的學習';
+
+// Meio passo do roundMm (0,001 mm), mais a folga do ponto flutuante: um valor como 19,4625
+// arredonda para 19,463, e a diferença passa de 0,0005 por 1e-15.
+const ROUNDING = 0.0005 + 1e-9;
 const RUNS = 200;
 const PROPERTY_TIMEOUT_MS = 30_000;
 
 type Bounds = { left: number; top: number; right: number; bottom: number };
 
-function points(item: Item): [number, number][] {
+type Drawn = Item | OverlayItem;
+
+function points(item: Drawn): [number, number][] {
+  if (item.t === 'path') return pathPoints(item.d);
   if (item.t === 'line') {
     return [
       [item.x1, item.y1],
@@ -37,7 +47,7 @@ function isCounter(item: Item): boolean {
   return item.t === 'text' && item.anchor === 'end' && item.size === COUNTER_SIZE;
 }
 
-function firstItemOutside(items: Item[], bounds: Bounds): Item | undefined {
+function firstItemOutside(items: Drawn[], bounds: Bounds): Drawn | undefined {
   return items.find((item) => !points(item).every((point) => inside(point, bounds)));
 }
 
@@ -52,7 +62,7 @@ function inside([x, y]: [number, number], bounds: Bounds): boolean {
 
 // Os caracteres de uma página, um por grupo de rowsPerChar linhas com o mesmo modelo.
 function placedCharacters(page: Page, rowsPerChar: number): string[] {
-  const models = (page.overlay ?? [])
+  const models = overlayTexts(page.overlay)
     .filter((item) => item.font === 'model' && item.color === MODEL_TEXT_COLOR)
     .sort((a, b) => a.y - b.y);
   expect(models.length % rowsPerChar).toBe(0);
@@ -180,6 +190,67 @@ describe('layout properties', { timeout: PROPERTY_TIMEOUT_MS }, () => {
       { numRuns: RUNS },
     );
   });
+
+  const strokeSources = { trace: { strokes: strokeData(TRACE_HAN), strokeIndex: strokeIndex() } };
+
+  // Cada traço cabe inteiro num quadrado de quadro da faixa de alguma linha, então os quadros
+  // ficam na faixa, dentro da linha, e nunca se sobrepõem (há espaço entre eles).
+  function frameSlotOf(path: PathItem, grid: ReturnType<typeof computeGrid>): string | undefined {
+    const band = grid.band;
+    const left = grid.colLefts[1];
+    const right = (grid.colLefts.at(-1) ?? 0) + grid.cell;
+    if (!band || left === undefined) return undefined;
+    const pts = pathPoints(path.d);
+    const minX = Math.min(...pts.map(([x]) => x));
+    const maxX = Math.max(...pts.map(([x]) => x));
+    const minY = Math.min(...pts.map(([, y]) => y));
+    const maxY = Math.max(...pts.map(([, y]) => y));
+    const row = grid.rowTops.findIndex(
+      (top) => minY >= top - ROUNDING && maxY <= top + band.height + ROUNDING,
+    );
+    const pitch = band.height * (1 + STROKE_FRAME_GAP_RATIO);
+    const slot = Math.floor((minX - left + ROUNDING) / pitch);
+    const slotLeft = left + slot * pitch;
+    const fits =
+      row >= 0 &&
+      minX >= slotLeft - ROUNDING &&
+      maxX <= slotLeft + band.height + ROUNDING &&
+      maxX <= right + ROUNDING;
+    return fits ? `${row}|${slot}` : undefined;
+  }
+
+  // A máscara branca da faixa não pode cobrir nenhuma célula, nem a borda de cima nem a de baixo.
+  function overlapsCells(mask: PathItem, grid: ReturnType<typeof computeGrid>): boolean {
+    const ys = pathPoints(mask.d).map(([, y]) => y);
+    const top = Math.min(...ys);
+    const bottom = Math.max(...ys);
+    return Array.from({ length: grid.rows }, (_, row) => grid.cellTop(row)).some(
+      (cellTop) => top < cellTop + grid.cell - ROUNDING && bottom > cellTop + ROUNDING,
+    );
+  }
+
+  it(
+    'keeps stroke order frames in the pinyin band, inside the row, without overlaps',
+    () => {
+      fc.assert(
+        fc.property(tracedSheet, (sheet) => {
+          const config = {
+            ...sheet,
+            pinyin: { ...sheet.pinyin, enabled: true },
+            trace: { ...sheet.trace, strokeOrder: true },
+          };
+          const grid = computeGrid(config);
+          for (const page of layout(config, strokeSources).pages) {
+            const paths = [...strokePaths(page.overlay), ...frameOutlines(page.overlay)];
+            expect(paths.filter((path) => frameSlotOf(path, grid) === undefined)).toEqual([]);
+            expect(bandMasks(page.overlay).filter((mask) => overlapsCells(mask, grid))).toEqual([]);
+          }
+        }),
+        { numRuns: RUNS },
+      );
+    },
+    PROPERTY_TIMEOUT_MS,
+  );
 
   it('fills pages in order and never splits a character across pages', () => {
     fc.assert(
