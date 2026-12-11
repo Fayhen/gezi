@@ -15,6 +15,10 @@ const STROKE_LINK = `?v=1&m=pinyin-tian-16#${new URLSearchParams({ t: '你好你
 const NI_PATHS = (7 * 8) / 2;
 const HAO_PATHS = (6 * 7) / 2;
 const NIHAO_STROKE_PATHS = 2 * NI_PATHS + HAO_PATHS;
+// Além dos traços, cada quadro tem um contorno e cada linha com quadros, uma máscara branca.
+const NIHAO_FRAMES = 7 + 6 + 7;
+const NIHAO_ROWS = 3;
+const NIHAO_FILLS = NIHAO_STROKE_PATHS + NIHAO_FRAMES + NIHAO_ROWS;
 
 function strokeFiles(requests: string[]): string[] {
   return requests
@@ -55,7 +59,7 @@ test('stroke order fetches only the characters of the sheet, from the site itsel
 }) => {
   const requests = watchRequests(page);
   await openEditor(page, 'en', STROKE_LINK);
-  await expect(strokePaths(page)).toHaveCount(NIHAO_STROKE_PATHS);
+  await expect(strokePaths(page)).toHaveCount(NIHAO_FILLS);
 
   expect([...new Set(strokeFiles(requests))].sort()).toEqual(['index.json', '你.json', '好.json']);
   const origin = new URL(baseURL ?? '').origin;
@@ -64,7 +68,7 @@ test('stroke order fetches only the characters of the sheet, from the site itsel
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: m.actions.download }).click();
   const [first] = await pdfOf(await download);
-  expect(first?.fills).toHaveLength(NIHAO_STROKE_PATHS);
+  expect(first?.fills).toHaveLength(NIHAO_FILLS);
   expect(first?.operators.filter((name) => /Image/.test(name))).toEqual([]);
 });
 
@@ -79,7 +83,7 @@ test.describe('offline', () => {
     await expect
       .poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null))
       .toBe(true);
-    await expect(strokePaths(page)).toHaveCount(NIHAO_STROKE_PATHS);
+    await expect(strokePaths(page)).toHaveCount(NIHAO_FILLS);
     await expect.poll(() => cachedStrokeFiles(page)).toBeGreaterThanOrEqual(3);
     // O worker do PDF e as fatias da fonte só ficam no cache depois de um download online.
     const online = page.waitForEvent('download');
@@ -88,11 +92,11 @@ test.describe('offline', () => {
 
     await context.setOffline(true);
     await openEditor(page, 'en', STROKE_LINK);
-    await expect(strokePaths(page)).toHaveCount(NIHAO_STROKE_PATHS);
+    await expect(strokePaths(page)).toHaveCount(NIHAO_FILLS);
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: m.actions.download }).click();
     const [first] = await pdfOf(await download);
-    expect(first?.fills).toHaveLength(NIHAO_STROKE_PATHS);
+    expect(first?.fills).toHaveLength(NIHAO_FILLS);
   });
 });
 
@@ -102,8 +106,55 @@ test('a character without stroke data keeps its model and is listed in a warning
   const link = `?v=1&m=pinyin-tian-16#${new URLSearchParams({ t: '你齉', so: '1' })}`;
   await openEditor(page, 'en', link);
   await openCharacters(page);
-  await expect(page.getByText(/No stroke order data for 1 character/)).toBeVisible();
+  await expect(
+    page.getByText('No stroke order for: 齉. The band of that row stays empty.'),
+  ).toBeVisible();
   await expect(sheet(page).getByText('齉', { exact: true }).first()).toBeAttached();
+});
+
+function strokeSwitch(page: Page) {
+  return page.getByRole('switch', { name: m.calligraphy.strokeOrder });
+}
+
+test('the switch turns the stroke order frames on and off', async ({ page }) => {
+  const link = `?v=1&m=pinyin-tian-16#${new URLSearchParams({ t: '你' })}`;
+  await openEditor(page, 'en', link);
+  await openCharacters(page);
+  await expect(strokePaths(page)).toHaveCount(0);
+  await strokeSwitch(page).click();
+  await expect(strokeSwitch(page)).toHaveAttribute('aria-checked', 'true');
+  await expect(strokePaths(page)).toHaveCount(NI_PATHS + 7 + 1);
+  expect(page.url()).toContain('so=1');
+  await strokeSwitch(page).click();
+  await expect(strokePaths(page)).toHaveCount(0);
+});
+
+test('a long character offers more rows, and the action shows one stroke per frame', async ({
+  page,
+}) => {
+  const link = `?v=1&m=pinyin-tian-16#${new URLSearchParams({ t: '囊', so: '1' })}`;
+  await openEditor(page, 'en', link);
+  await openCharacters(page);
+  await expect(
+    page.getByText(
+      '囊 has 22 strokes and the band has 18 frames, so the last 4 frames show 2 new strokes each.',
+    ),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Use 2 rows per character' }).click();
+  await expect(page.locator('#gz-trace-rows')).toHaveValue('2');
+  await expect(page.locator('#gz-trace-strokes-message')).toHaveCount(0);
+});
+
+test('without the pinyin band the message turns the band on', async ({ page }) => {
+  const link = `?v=1&m=pinyin-tian-16&py=0#${new URLSearchParams({ t: '你', so: '1' })}`;
+  await openEditor(page, 'en', link);
+  await openCharacters(page);
+  await expect(page.getByText(m.warnings['trace-stroke-order-needs-band'])).toBeVisible();
+  await page
+    .locator('#gz-trace-strokes-message')
+    .getByRole('button', { name: m.calligraphy.turnOnBand })
+    .click();
+  await expect(strokePaths(page)).toHaveCount(NI_PATHS + 7 + 1);
 });
 
 for (const { locale, path } of LOCALE_CASES) {

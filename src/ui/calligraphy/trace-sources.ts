@@ -97,21 +97,24 @@ type TextStrokes = LoadedStrokes & { text: string };
 
 // A ordem dos traços só baixa dados com o switch ligado. Sem rede, os caracteres que faltam ficam
 // como indisponíveis e voltam a ser pedidos na próxima edição ou quando a conexão voltar.
+const strokeAttempts = signal(0);
+
+// "Tentar de novo" no aviso de offline e a volta da conexão pedem os dados de novo.
+export function retryStrokes(): void {
+  strokeAttempts.value += 1;
+}
+
 function followStrokes(state: EditorState, drawn: { value: TextStrokes | undefined }) {
-  const online = signal(0);
-  const retry = () => {
-    online.value += 1;
-  };
   // Opcional: os testes de unidade rodam no Node, sem window.
-  globalThis.addEventListener?.('online', retry);
+  globalThis.addEventListener?.('online', retryStrokes);
   const text = computed(() => {
     const trace = state.config.value.trace;
     return trace?.strokeOrder ? trace.text : undefined;
   });
   const stop = effect(() => {
     const current = text.value;
-    // Lido só para o efeito rodar de novo quando a conexão volta.
-    online.value;
+    // Lido só para o efeito rodar de novo a cada nova tentativa.
+    strokeAttempts.value;
     if (current === undefined) return;
     let cancelled = false;
     loadStrokes(current).then(
@@ -127,7 +130,7 @@ function followStrokes(state: EditorState, drawn: { value: TextStrokes | undefin
     };
   });
   return () => {
-    globalThis.removeEventListener?.('online', retry);
+    globalThis.removeEventListener?.('online', retryStrokes);
     stop();
   };
 }

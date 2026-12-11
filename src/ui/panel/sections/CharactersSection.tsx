@@ -9,12 +9,13 @@ import {
   type TraceConfig,
 } from '@/core/config/schema';
 import { maxTraceCopies } from '@/core/layout/trace';
-import type { WarningCode } from '@/core/scene/types';
+import type { Warning, WarningCode } from '@/core/scene/types';
 import { withText } from '@/core/trace/overrides';
 import { GRID_NAMES } from '@/i18n/grid-names';
 import { setTrace } from '@/ui/calligraphy/calligraphy-runtime';
 import { charactersUnavailable, textLimit } from '@/ui/calligraphy/characters-panel';
 import { ReadingPicker } from '@/ui/calligraphy/ReadingPicker';
+import { retryStrokes } from '@/ui/calligraphy/trace-sources';
 import { useEditor, useI18n } from '@/ui/context';
 import { describedBy, FieldMessage } from '@/ui/controls/FieldMessage';
 import { NumberField } from '@/ui/controls/NumberField';
@@ -22,19 +23,22 @@ import { Stepper } from '@/ui/controls/Stepper';
 import { Switch } from '@/ui/controls/Switch';
 import { Icon } from '@/ui/icons/Icon';
 import type { EditorState } from '@/ui/state/editor-state';
-import { warningsFor } from '@/ui/warning-text';
+import { warningsFor, warningText } from '@/ui/warning-text';
 
 const PERCENT = 100;
 const OPACITY_MIN = 0.15;
 const OPACITY_MAX = 0.4;
 const UNAVAILABLE_ID = 'gz-trace-unavailable';
 const BAND_MESSAGE_ID = 'gz-trace-pinyin-message';
+const STROKE_MESSAGE_ID = 'gz-trace-strokes-message';
 
 type TraceControlProps = { trace: TraceConfig; update: (trace: TraceConfig) => void };
 
+type MessageTone = 'info' | 'warn' | 'error';
+
 type ActionMessageProps = {
   id: string;
-  tone: 'info' | 'warn';
+  tone: MessageTone;
   text: string;
   action: string;
   onAction: () => void;
@@ -57,11 +61,35 @@ function InfoIcon() {
   );
 }
 
+function ErrorIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="8.25" />
+      <path d="M12 7.5v5.5M12 15.8v.2" />
+    </svg>
+  );
+}
+
+const TONE_ICONS = {
+  info: InfoIcon,
+  warn: () => <Icon name="warning" size={18} />,
+  error: ErrorIcon,
+} as const;
+
 function ActionMessage({ id, tone, text, action, onAction }: ActionMessageProps) {
+  const ToneIcon = TONE_ICONS[tone];
   return (
     <div id={id} class={`gz-action-message gz-action-message-${tone}`}>
       <p>
-        {tone === 'info' ? <InfoIcon /> : <Icon name="warning" size={18} />}
+        <ToneIcon />
         <span>{text}</span>
       </p>
       <button type="button" class="gz-link-button" onClick={onAction}>
@@ -78,13 +106,13 @@ function withBand(state: EditorState, trace: TraceConfig): void {
   });
 }
 
-// Leva à seção Grade: abre a aba no celular e o grupo no desktop, e foca o tipo marcado.
-function revealGrid(): void {
+// Leva à seção Grade: abre a aba no celular e o grupo no desktop, e foca o controle pedido.
+function revealGrid(focus = 'input[name="gz-grid-kind"]:checked'): void {
   document.getElementById('gz-tab-grid')?.click();
   const heading = document.getElementById('gz-heading-grid');
   if (heading?.getAttribute('aria-expanded') === 'false') heading.click();
   requestAnimationFrame(() => {
-    document.querySelector<HTMLInputElement>('input[name="gz-grid-kind"]:checked')?.focus();
+    document.querySelector<HTMLElement>(focus)?.focus();
   });
 }
 
@@ -342,6 +370,7 @@ function PinyinSwitches({ trace, update }: TraceControlProps) {
           onAction={() => state.edit({ pinyin: { enabled: true } })}
         />
       )}
+      <StrokeOrderControls trace={trace} update={update} />
       <Switch
         id="gz-trace-dedupe"
         label={m.calligraphy.dedupe}
@@ -349,6 +378,125 @@ function PinyinSwitches({ trace, update }: TraceControlProps) {
         checked={trace.dedupe}
         onChange={(dedupe) => update({ ...trace, dedupe })}
       />
+    </>
+  );
+}
+
+type StrokeMessage = {
+  tone: MessageTone;
+  code: WarningCode;
+  action?: { label: string; run: () => void } | undefined;
+};
+
+function strokeMessage(
+  warning: Warning,
+  state: EditorState,
+  i18n: ReturnType<typeof useI18n>,
+  update: (trace: TraceConfig) => void,
+  trace: TraceConfig,
+): StrokeMessage {
+  const { m, t, plural } = i18n;
+  const rowsNeeded = Number(warning.params?.rowsNeeded);
+  switch (warning.code) {
+    case 'trace-stroke-order-needs-band':
+      return {
+        tone: 'warn',
+        code: warning.code,
+        action: {
+          label: m.calligraphy.turnOnBand,
+          run: () => state.edit({ pinyin: { enabled: true } }),
+        },
+      };
+    case 'trace-strokes-unavailable':
+      return {
+        tone: 'error',
+        code: warning.code,
+        action: { label: m.calligraphy.retry, run: retryStrokes },
+      };
+    case 'trace-stroke-order-no-room':
+      return {
+        tone: 'info',
+        code: warning.code,
+        action: { label: m.calligraphy.adjustColumns, run: () => revealGrid('#gz-cols') },
+      };
+    case 'trace-stroke-order-sampled':
+      return {
+        tone: 'info',
+        code: warning.code,
+        action: Number.isFinite(rowsNeeded)
+          ? {
+              label: t(m.calligraphy.useRows, { rows: plural(m.calligraphy.rows, rowsNeeded) }),
+              run: () => update({ ...trace, rowsPerChar: rowsNeeded }),
+            }
+          : undefined,
+      };
+    default:
+      return { tone: 'info', code: warning.code };
+  }
+}
+
+// Uma mensagem por vez, a mais urgente primeiro: sem faixa ou sem colunas, os outros avisos não
+// se aplicam; offline vem antes de caracteres sem dados e da sequência resumida.
+const STROKE_WARNING_ORDER: readonly WarningCode[] = [
+  'trace-stroke-order-needs-band',
+  'trace-stroke-order-no-room',
+  'trace-strokes-unavailable',
+  'trace-stroke-order-sampled',
+  'trace-missing-strokes',
+];
+
+function StrokeSample() {
+  return (
+    <span class="gz-stroke-sample" aria-hidden="true">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <path class="gz-stroke-sample-done" d="M9 14.5h18" />
+        <path class="gz-stroke-sample-new" d="M18 8v21" />
+      </svg>
+    </span>
+  );
+}
+
+function StrokeOrderControls({ trace, update }: TraceControlProps) {
+  const i18n = useI18n();
+  const { m } = i18n;
+  const { state } = useEditor();
+  const warnings = state.warnings.value.filter((item) => item.path === 'trace.strokeOrder');
+  const first = STROKE_WARNING_ORDER.map((code) =>
+    warnings.find((item) => item.code === code),
+  ).find((item) => item !== undefined);
+  const noRoom = first?.code === 'trace-stroke-order-no-room';
+  const on = trace.strokeOrder === true;
+  const message = first && strokeMessage(first, state, i18n, update, trace);
+  const text = first && warningText(i18n, first, state.config.value);
+  return (
+    <>
+      <div class="gz-stroke-order-row">
+        <Switch
+          id="gz-trace-strokes"
+          label={m.calligraphy.strokeOrder}
+          help={m.calligraphy.strokeOrderHelp}
+          checked={on}
+          disabled={noRoom && !on}
+          describedById={message ? STROKE_MESSAGE_ID : undefined}
+          onChange={(strokeOrder) => update({ ...trace, strokeOrder })}
+        />
+        <StrokeSample />
+      </div>
+      {message?.action && text && (
+        <ActionMessage
+          id={STROKE_MESSAGE_ID}
+          tone={message.tone}
+          text={text}
+          action={message.action.label}
+          onAction={message.action.run}
+        />
+      )}
+      {message && !message.action && text && (
+        <p id={STROKE_MESSAGE_ID} class="gz-stroke-note">
+          <InfoIcon />
+          <span>{text}</span>
+        </p>
+      )}
     </>
   );
 }
@@ -369,7 +517,7 @@ function UnavailableMessage() {
       tone="info"
       text={text ?? ''}
       action={m.calligraphy.pickGrid}
-      onAction={revealGrid}
+      onAction={() => revealGrid()}
     />
   );
 }

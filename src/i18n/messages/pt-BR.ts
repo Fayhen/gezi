@@ -198,6 +198,11 @@ export const ptBR: Messages = {
     readingOfAt: 'Leitura de {char}, {position}º caractere',
     turnOnBand: 'Ligar a faixa de pinyin',
     pickGrid: 'Escolher outra grade',
+    strokeOrder: 'Ordem dos traços',
+    strokeOrderHelp: 'Um quadro por traço na faixa de pinyin',
+    retry: 'Tentar de novo',
+    useRows: 'Usar {rows} por caractere',
+    adjustColumns: 'Ajustar colunas',
     loadingModels: 'Carregando os modelos…',
     rows: { one: '1 linha', other: '{count} linhas' },
     copyCount: { one: '1 cópia', other: '{count} cópias' },
@@ -316,23 +321,19 @@ export const ptBR: Messages = {
     'trace-needs-cells':
       'A grade 四线三格 só tem linhas de pinyin, sem células para os caracteres.',
     'trace-missing-strokes': {
-      one: '1 caractere não tem dados de ordem dos traços; o modelo continua na folha: {chars}',
-      other:
-        '{count} caracteres não têm dados de ordem dos traços; os modelos continuam na folha: {chars}',
+      one: 'Sem ordem dos traços para: {chars}. A faixa dessa linha fica livre.',
+      other: 'Sem ordem dos traços para: {chars}. A faixa dessas linhas fica livre.',
     },
-    'trace-strokes-unavailable': {
-      one: 'Sem conexão, não deu para carregar a ordem dos traços de 1 caractere. Ela aparece quando a conexão voltar: {chars}',
-      other:
-        'Sem conexão, não deu para carregar a ordem dos traços de {count} caracteres. Ela aparece quando a conexão voltar: {chars}',
-    },
+    'trace-strokes-unavailable':
+      'Sem conexão: não foi possível baixar a ordem dos traços. A folha sai sem os quadros.',
     'trace-stroke-order-needs-band':
-      'A ordem dos traços fica na faixa de pinyin, que está desligada, então ela não aparece na folha.',
+      'A ordem dos traços usa a faixa de pinyin, que está desligada.',
     'trace-stroke-order-no-room':
-      'Com uma coluna só, não há espaço para a ordem dos traços ao lado do modelo.',
+      'A ordem dos traços começa sobre a 2ª célula e precisa de 2 colunas ou mais. A grade está com {cols}.',
     'trace-stroke-order-sampled': {
-      one: '1 caractere tem mais traços que quadros, então alguns quadros acrescentam mais de um traço: {chars}',
+      one: '{char} tem {strokes} traços e a faixa tem {frames} quadros, então o último quadro mostra {per} traços novos.',
       other:
-        '{count} caracteres têm mais traços que quadros, então alguns quadros acrescentam mais de um traço: {chars}',
+        '{char} tem {strokes} traços e a faixa tem {frames} quadros, então os {count} últimos quadros mostram {per} traços novos cada.',
     },
     pdfMissingGlyphs: 'Alguns caracteres não têm fonte e ficaram fora do PDF: {chars}',
   },

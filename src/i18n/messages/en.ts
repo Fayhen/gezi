@@ -196,6 +196,11 @@ export const en = {
     readingOfAt: 'Reading of {char}, character {position}',
     turnOnBand: 'Turn on the pinyin band',
     pickGrid: 'Choose another grid',
+    strokeOrder: 'Stroke order',
+    strokeOrderHelp: 'One frame per stroke in the pinyin band',
+    retry: 'Try again',
+    useRows: 'Use {rows} per character',
+    adjustColumns: 'Adjust columns',
     loadingModels: 'Loading the models…',
     rows: { one: '1 row', other: '{count} rows' },
     copyCount: { one: '1 copy', other: '{count} copies' },
@@ -313,22 +318,18 @@ export const en = {
     'trace-pinyin-needs-band': 'The pinyin band is off, so the pinyin does not show on the sheet.',
     'trace-needs-cells': 'The 四线三格 grid only has pinyin lines, no cells for the characters.',
     'trace-missing-strokes': {
-      one: 'No stroke order data for 1 character; its model is still drawn: {chars}',
-      other: 'No stroke order data for {count} characters; their models are still drawn: {chars}',
+      one: 'No stroke order for: {chars}. The band of that row stays empty.',
+      other: 'No stroke order for: {chars}. The bands of those rows stay empty.',
     },
-    'trace-strokes-unavailable': {
-      one: 'The stroke order of 1 character could not be loaded offline. It will load when you are back online: {chars}',
-      other:
-        'The stroke order of {count} characters could not be loaded offline. They will load when you are back online: {chars}',
-    },
-    'trace-stroke-order-needs-band':
-      'The stroke order goes in the pinyin band, which is off, so it does not show on the sheet.',
+    'trace-strokes-unavailable':
+      'Offline: the stroke order could not be downloaded. The sheet comes out without the frames.',
+    'trace-stroke-order-needs-band': 'The stroke order uses the pinyin band, which is off.',
     'trace-stroke-order-no-room':
-      'With one column there is no room for the stroke order beside the model.',
+      'The stroke order starts over the 2nd cell and needs 2 or more columns. The grid has {cols}.',
     'trace-stroke-order-sampled': {
-      one: '1 character has more strokes than frames, so some frames add more than one stroke: {chars}',
+      one: '{char} has {strokes} strokes and the band has {frames} frames, so the last frame shows {per} new strokes.',
       other:
-        '{count} characters have more strokes than frames, so some frames add more than one stroke: {chars}',
+        '{char} has {strokes} strokes and the band has {frames} frames, so the last {count} frames show {per} new strokes each.',
     },
     pdfMissingGlyphs: 'Some characters have no font and were left out of the PDF: {chars}',
   },
