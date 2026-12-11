@@ -197,6 +197,8 @@ export const ptBR: Messages = {
     readingOf: 'Leitura de {char}',
     readingOfAt: 'Leitura de {char}, {position}º caractere',
     turnOnBand: 'Ligar a faixa de pinyin',
+    bandOffPinyinAndStrokes:
+      'A faixa de pinyin está desligada, então o pinyin e a ordem dos traços não aparecem na folha.',
     pickGrid: 'Escolher outra grade',
     strokeOrder: 'Ordem dos traços',
     strokeOrderHelp: 'Um quadro por traço na faixa de pinyin',

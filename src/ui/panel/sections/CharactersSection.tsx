@@ -346,12 +346,16 @@ function PinyinSwitches({ trace, update }: TraceControlProps) {
   const { m, t } = i18n;
   const { state } = useEditor();
   const needsBand = state.warnings.value.some((item) => item.code === 'trace-pinyin-needs-band');
-  const bandWarning = warningsFor(
-    i18n,
-    state.warnings.value,
-    state.config.value,
-    (item) => item.code === 'trace-pinyin-needs-band',
-  );
+  // Com a ordem dos traços ligada, a faixa desligada vale para os dois: uma mensagem só, que
+  // diz isso, no lugar de duas iguais com a mesma ação.
+  const bandWarning = trace.strokeOrder
+    ? m.calligraphy.bandOffPinyinAndStrokes
+    : warningsFor(
+        i18n,
+        state.warnings.value,
+        state.config.value,
+        (item) => item.code === 'trace-pinyin-needs-band',
+      );
   return (
     <>
       <Switch
@@ -486,8 +490,12 @@ function StrokeOrderControls({ trace, update }: TraceControlProps) {
     warnings.find((item) => item.code === code),
   ).find((item) => item !== undefined);
   const noRoom = first?.code === 'trace-stroke-order-no-room';
-  const message = first && strokeMessage(first, state, i18n, update, trace);
-  const text = first && warningText(i18n, first, state.config.value);
+  const sharedBandMessage =
+    first?.code === 'trace-stroke-order-needs-band' && trace.pinyin === 'auto';
+  const shown = sharedBandMessage ? undefined : first;
+  const message = shown && strokeMessage(shown, state, i18n, update, trace);
+  const describedById = sharedBandMessage ? BAND_MESSAGE_ID : message && STROKE_MESSAGE_ID;
+  const text = shown && warningText(i18n, shown, state.config.value);
   return (
     <>
       <div class="gz-stroke-order-row">
@@ -497,7 +505,7 @@ function StrokeOrderControls({ trace, update }: TraceControlProps) {
           help={m.calligraphy.strokeOrderHelp}
           checked={on}
           disabled={noRoom && !on}
-          describedById={message ? STROKE_MESSAGE_ID : undefined}
+          describedById={describedById}
           onChange={(strokeOrder) => update({ ...trace, strokeOrder })}
         />
         <StrokeSample />

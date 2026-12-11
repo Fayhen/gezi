@@ -196,6 +196,7 @@ export const zhHans: Messages = {
     readingOf: '{char}的读音',
     readingOfAt: '第 {position} 个字{char}的读音',
     turnOnBand: '打开拼音格',
+    bandOffPinyinAndStrokes: '拼音格已关闭，纸上不会显示拼音和笔顺。',
     pickGrid: '选择其他格子',
     strokeOrder: '笔顺',
     strokeOrderHelp: '在拼音格里，每一笔一个小格',

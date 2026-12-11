@@ -145,8 +145,23 @@ test('a long character offers more rows, and the action shows one stroke per fra
   await expect(page.locator('#gz-trace-strokes-message')).toHaveCount(0);
 });
 
-test('without the pinyin band the message turns the band on', async ({ page }) => {
+test('without the pinyin band one message covers pinyin and stroke order', async ({ page }) => {
   const link = `?v=1&m=pinyin-tian-16&py=0#${new URLSearchParams({ t: '你', so: '1' })}`;
+  await openEditor(page, 'en', link);
+  await openCharacters(page);
+  await expect(page.getByText(m.calligraphy.bandOffPinyinAndStrokes)).toBeVisible();
+  await expect(page.getByRole('button', { name: m.calligraphy.turnOnBand })).toHaveCount(1);
+  await expect(strokeSwitch(page)).toHaveAccessibleDescription(
+    new RegExp(m.calligraphy.bandOffPinyinAndStrokes),
+  );
+  await page.getByRole('button', { name: m.calligraphy.turnOnBand }).click();
+  await expect(strokePaths(page)).toHaveCount(NI_PATHS + 7 + 1);
+});
+
+test('without the band and automatic pinyin, the stroke order message turns the band on', async ({
+  page,
+}) => {
+  const link = `?v=1&m=pinyin-tian-16&py=0#${new URLSearchParams({ t: '你', so: '1', tp: 'off' })}`;
   await openEditor(page, 'en', link);
   await openCharacters(page);
   await expect(page.getByText(m.warnings['trace-stroke-order-needs-band'])).toBeVisible();

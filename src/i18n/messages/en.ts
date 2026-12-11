@@ -195,6 +195,8 @@ export const en = {
     readingOf: 'Reading of {char}',
     readingOfAt: 'Reading of {char}, character {position}',
     turnOnBand: 'Turn on the pinyin band',
+    bandOffPinyinAndStrokes:
+      'The pinyin band is off, so the pinyin and the stroke order do not show on the sheet.',
     pickGrid: 'Choose another grid',
     strokeOrder: 'Stroke order',
     strokeOrderHelp: 'One frame per stroke in the pinyin band',
