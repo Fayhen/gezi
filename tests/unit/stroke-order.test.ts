@@ -308,18 +308,25 @@ describe('small frames', () => {
 });
 
 describe('band mask', () => {
-  it('stays off the row above and the cells when rowGap and gapToGrid are 0', () => {
-    const config = strokeSheet('你好', { grid: { rowGap: 0 }, pinyin: { gapToGrid: 0 } });
-    const grid = computeGrid(config);
-    const masks = bandMasks(overlayOf(config, '你好'));
-    expect(masks).toHaveLength(2);
-    masks.forEach((mask, row) => {
-      const top = Math.min(...ys(mask));
-      const bottom = Math.max(...ys(mask));
-      expect(bottom).toBeLessThanOrEqual(grid.cellTop(row) + 1e-6);
-      if (row > 0) expect(top).toBeGreaterThanOrEqual(grid.cellTop(row - 1) + grid.cell - 1e-6);
-    });
-  });
+  it.each([0, 0.2, 0.3, 1])(
+    'leaves the neighbouring borders whole with rowGap and gapToGrid at %s mm',
+    (gap) => {
+      const config = strokeSheet('你好', { grid: { rowGap: gap }, pinyin: { gapToGrid: gap } });
+      const grid = computeGrid(config);
+      const halfBorder = config.style.outline.width / 2;
+      const masks = bandMasks(overlayOf(config, '你好'));
+      expect(masks).toHaveLength(2);
+      masks.forEach((mask, row) => {
+        const top = Math.min(...ys(mask));
+        const bottom = Math.max(...ys(mask));
+        expect(bottom).toBeLessThanOrEqual(grid.cellTop(row) - halfBorder + 1e-6);
+        if (row > 0) {
+          const rowAboveBorder = grid.cellTop(row - 1) + grid.cell + halfBorder;
+          expect(top).toBeGreaterThanOrEqual(rowAboveBorder - 1e-6);
+        }
+      });
+    },
+  );
 
   it('still covers half the band line where there is room', () => {
     const config = strokeSheet('你');

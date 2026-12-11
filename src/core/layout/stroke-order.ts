@@ -69,15 +69,17 @@ function hasNumberRoom(grid: GridGeometry): boolean {
   return Math.min(between, firstTop) >= STROKE_NUMBER_ROOM - FLOOR_TOLERANCE;
 }
 
-function maskBleed(grid: GridGeometry, halfLine: Mm): MaskBleed {
+// Metade da borda vizinha ocupa o espaço entre a faixa e as células. Sem espaço, a máscara
+// recua para dentro da faixa: ali a linha da faixa coincide com a borda, e nada visível se perde.
+function maskBleed(grid: GridGeometry, halfLine: Mm, halfBorder: Mm): MaskBleed {
   const firstBandTop = grid.rowTops[0] ?? 0;
   const headerBottom = grid.header ? grid.header.y + grid.header.h : 0;
-  const clamp = (room: Mm) => Math.max(0, Math.min(halfLine, room));
+  const besideBorder = (room: Mm) => Math.min(halfLine, room - halfBorder);
   return {
     firstBandTop,
-    first: clamp(firstBandTop - headerBottom),
-    above: clamp(grid.rowGap),
-    below: clamp(grid.band?.gapToGrid ?? 0),
+    first: Math.max(0, Math.min(halfLine, firstBandTop - headerBottom)),
+    above: besideBorder(grid.rowGap),
+    below: besideBorder(grid.band?.gapToGrid ?? 0),
   };
 }
 
@@ -91,12 +93,12 @@ export function strokeOrderPlan(
   gray: string,
   sources: TraceSources,
 ): StrokeOrderPlan {
-  const { divider, guide, pinyinLine } = config.style;
+  const { divider, guide, outline, pinyinLine } = config.style;
   return {
     frames: rowFrames(grid),
     colors: { previous: gray, current: config.style.outline.color, outline: divider.color },
     outlineWidth: divider.width,
-    maskBleed: maskBleed(grid, Math.max(guide.width, pinyinLine.width) / 2),
+    maskBleed: maskBleed(grid, Math.max(guide.width, pinyinLine.width) / 2, outline.width / 2),
     numbered: hasNumberRoom(grid),
     sources,
   };
