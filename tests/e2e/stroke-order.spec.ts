@@ -32,10 +32,12 @@ function watchRequests(page: Page): string[] {
   return requests;
 }
 
+// Os traços ficam num cache próprio, com a versão dos dados no nome, que sobrevive aos deploys.
 function cachedStrokeFiles(page: Page): Promise<number> {
   return page.evaluate(async () => {
     let count = 0;
-    for (const name of await caches.keys()) {
+    const names = await caches.keys();
+    for (const name of names.filter((key) => /^gezi-strokes-\d/.test(key))) {
       const requests = await (await caches.open(name)).keys();
       count += requests.filter((request) => request.url.includes('/data/strokes/')).length;
     }

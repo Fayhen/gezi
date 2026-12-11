@@ -1,5 +1,5 @@
 // Service worker do Gézi (SPEC-09). integrations/service-worker.mjs acrescenta antes deste código
-// as constantes CACHE_NAME, CACHE_PREFIX, PRECACHE e FALLBACK.
+// as constantes CACHE_NAME, CACHE_PREFIX, STROKES_CACHE, STROKES_PATH, PRECACHE e FALLBACK.
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -17,7 +17,10 @@ self.addEventListener('activate', (event) => {
       .then((names) =>
         Promise.all(
           names
-            .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
+            .filter(
+              (name) =>
+                name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME && name !== STROKES_CACHE,
+            )
             .map((name) => caches.delete(name)),
         ),
       )
@@ -29,10 +32,14 @@ self.addEventListener('activate', (event) => {
 // GitHub Pages) faria os scripts de módulo, que levam Origin, nunca acharem o que foi pré-carregado.
 const MATCH = { ignoreVary: true };
 
+function cacheFor(request) {
+  return new URL(request.url).pathname.startsWith(STROKES_PATH) ? STROKES_CACHE : CACHE_NAME;
+}
+
 function remember(request, response) {
   if (response.ok && response.type === 'basic') {
     const copy = response.clone();
-    caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+    caches.open(cacheFor(request)).then((cache) => cache.put(request, copy));
   }
   return response;
 }
