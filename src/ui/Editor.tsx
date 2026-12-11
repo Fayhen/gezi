@@ -1,5 +1,5 @@
 import { effect } from '@preact/signals';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 
 import type { Locale, Messages } from '@/i18n';
 
@@ -23,7 +23,8 @@ import { PresetSection } from './panel/sections/PresetSection';
 import { PreviewViewport } from './preview/PreviewViewport';
 import { useHeaderFont } from './preview/use-header-font';
 import { createEditorState, openInitialSheet, sheetAddress } from './state/editor-state';
-import { browserStorage, editorStorage } from './state/storage';
+import { browserStorage, defaultPreviewPrefs, editorStorage } from './state/storage';
+import { MOBILE_QUERY } from './use-media-query';
 
 type EditorProps = { locale: Locale; messages: Messages };
 
@@ -92,12 +93,17 @@ function reloadOnNewText(state: EditorModel['state']): () => void {
   return () => removeEventListener('hashchange', onHashChange);
 }
 
-function useSheetSync(
-  { state, storage, preview }: EditorModel,
-  onCalligraphy: (on: boolean) => void,
-) {
+// Antes da primeira pintura: as réguas só aparecem depois de medir a prévia, e carregar a
+// preferência num useEffect as mostrava por um quadro no celular, redimensionando a folha.
+function usePreviewPrefs({ storage, preview }: EditorModel) {
+  useLayoutEffect(() => {
+    const drawerLayout = matchMedia(MOBILE_QUERY).matches;
+    preview.value = storage.previewPrefs(defaultPreviewPrefs({ drawerLayout }));
+  }, [storage, preview]);
+}
+
+function useSheetSync({ state, storage }: EditorModel, onCalligraphy: (on: boolean) => void) {
   useEffect(() => {
-    preview.value = storage.previewPrefs();
     const calligraphy = calligraphyEnabled(location.search, location.hash, browserStorage());
     openInitialSheet(state, location.search, storage.lastSheet(), location.hash);
     onCalligraphy(calligraphy);
@@ -114,7 +120,7 @@ function useSheetSync(
       stopSync();
       stopReload();
     };
-  }, [state, storage, preview, onCalligraphy]);
+  }, [state, storage, onCalligraphy]);
 }
 
 export default function Editor({ locale, messages }: EditorProps) {
@@ -124,6 +130,7 @@ export default function Editor({ locale, messages }: EditorProps) {
   const [calligraphy, setCalligraphy] = useState(false);
   const fullscreen = useRef<HTMLDialogElement>(null);
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
+  usePreviewPrefs(editor);
   useSheetSync(editor, setCalligraphy);
   useHeaderFont(editor.state);
   const calligraphyUi = useCalligraphy(editor.state, calligraphy);

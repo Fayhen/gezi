@@ -14,6 +14,11 @@ export const STORAGE_KEYS = {
 
 const DEFAULT_PREVIEW: PreviewPrefs = { rulers: true, unit: 'mm' };
 
+// No layout de gaveta a prévia é pequena e as réguas disputam espaço com a folha.
+export function defaultPreviewPrefs({ drawerLayout }: { drawerLayout: boolean }): PreviewPrefs {
+  return { ...DEFAULT_PREVIEW, rulers: !drawerLayout };
+}
+
 function isTemplate(value: unknown): value is SavedTemplate {
   const candidate = value as SavedTemplate;
   return typeof candidate?.name === 'string' && typeof candidate?.query === 'string';
@@ -26,7 +31,7 @@ export type EditorStorage = {
   forgetSheet: () => void;
   templates: () => SavedTemplate[];
   saveTemplates: (templates: SavedTemplate[]) => boolean;
-  previewPrefs: () => PreviewPrefs;
+  previewPrefs: (defaults?: PreviewPrefs) => PreviewPrefs;
   savePreviewPrefs: (prefs: PreviewPrefs) => void;
 };
 
@@ -76,11 +81,11 @@ export function editorStorage(store: KeyValueStore | undefined): EditorStorage {
       return Array.isArray(value) ? value.filter(isTemplate) : [];
     },
     saveTemplates: (templates) => write(STORAGE_KEYS.templates, JSON.stringify(templates)),
-    previewPrefs: () => {
+    previewPrefs: (defaults = DEFAULT_PREVIEW) => {
       const value = readJson(STORAGE_KEYS.preview) as Partial<PreviewPrefs> | undefined;
       return {
-        rulers: typeof value?.rulers === 'boolean' ? value.rulers : DEFAULT_PREVIEW.rulers,
-        unit: value?.unit === 'in' || value?.unit === 'mm' ? value.unit : DEFAULT_PREVIEW.unit,
+        rulers: typeof value?.rulers === 'boolean' ? value.rulers : defaults.rulers,
+        unit: value?.unit === 'in' || value?.unit === 'mm' ? value.unit : defaults.unit,
       };
     },
     savePreviewPrefs: (prefs) => {

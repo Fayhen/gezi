@@ -1142,6 +1142,7 @@ legend.gz-label {
   fill: var(--gz-ruler-text);
   font-size: var(--gz-ruler-text);
   font-family: var(--gz-font-ui);
+  font-variant-numeric: tabular-nums;
 }
 
 .gz-sheet {

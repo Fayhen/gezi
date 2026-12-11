@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { encodeConfig } from '@/core/config/url';
 import { resolvePreset } from '@/core/presets';
 import { createEditorState, openInitialSheet } from '@/ui/state/editor-state';
-import { editorStorage, type KeyValueStore } from '@/ui/state/storage';
+import { defaultPreviewPrefs, editorStorage, type KeyValueStore } from '@/ui/state/storage';
 
 describe('editor state', () => {
   it('starts on the reference sheet', () => {
@@ -194,6 +194,16 @@ describe('storage', () => {
     expect(storage.previewPrefs()).toEqual({ rulers: true, unit: 'mm' });
     storage.savePreviewPrefs({ rulers: false, unit: 'in' });
     expect(storage.previewPrefs()).toEqual({ rulers: false, unit: 'in' });
+  });
+
+  it('hides the preview rulers by default in the drawer layout, unless already saved', () => {
+    const drawer = defaultPreviewPrefs({ drawerLayout: true });
+    expect(drawer).toEqual({ rulers: false, unit: 'mm' });
+    expect(defaultPreviewPrefs({ drawerLayout: false })).toEqual({ rulers: true, unit: 'mm' });
+    const storage = editorStorage(memory());
+    expect(storage.previewPrefs(drawer)).toEqual({ rulers: false, unit: 'mm' });
+    storage.savePreviewPrefs({ rulers: true, unit: 'in' });
+    expect(storage.previewPrefs(drawer)).toEqual({ rulers: true, unit: 'in' });
   });
 
   it('survives a storage that throws or holds garbage', () => {
