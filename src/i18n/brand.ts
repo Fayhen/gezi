@@ -5,3 +5,5 @@ export const GITHUB_URL = 'https://github.com/Fayhen/gezi';
 export const LICENSE_URL = `${GITHUB_URL}/blob/main/LICENSE`;
 export const CC0_URL = 'https://creativecommons.org/publicdomain/zero/1.0/';
 export const OFL_URL = 'https://openfontlicense.org/';
+// Servido ao lado dos dados de traços, como a Arphic Public License (§1) exige.
+export const ARPHIC_LICENSE_PATH = '/data/strokes/ARPHICPL.TXT';

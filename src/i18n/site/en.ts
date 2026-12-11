@@ -270,6 +270,8 @@ export const en = {
     sheets: {
       title: 'Sheets',
       text: 'The sheets you generate are released under CC0 1.0: they belong to you, with no credit required, including for commercial use in classes and course books.',
+      strokesCaveat:
+        'One exception: the stroke order drawings come from the Arphic data below and stay under the Arphic Public License.',
     },
     fonts: {
       title: 'Fonts',
@@ -278,6 +280,11 @@ export const en = {
       sourceSans: 'Source Sans 3, by Adobe: interface and PDF text.',
       notoSansSc: 'Noto Sans SC, by Google and Adobe: Hanzi in sheet headers.',
       wenkai: 'LXGW WenKai, by LXGW: Hanzi in the interface.',
+    },
+    strokes: {
+      title: 'Stroke order data',
+      text: 'The stroke order comes from hanzi-writer-data, by David Chanin, derived from the Make Me a Hanzi project, which draws on the AR PL KaitiM fonts by Arphic Technology. The data is released under the Arphic Public License and served unchanged by the site itself, with the license file next to it. Only the characters on your sheet are downloaded. It comes with no warranty.',
+      licenseLink: 'Read the Arphic Public License',
     },
     software: {
       title: 'Software',
