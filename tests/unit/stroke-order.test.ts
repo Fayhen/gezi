@@ -306,3 +306,28 @@ describe('small frames', () => {
     expect(codes(smallCell.warnings)).not.toContain('trace-stroke-order-small-frame');
   });
 });
+
+describe('band mask', () => {
+  it('stays off the row above and the cells when rowGap and gapToGrid are 0', () => {
+    const config = strokeSheet('你好', { grid: { rowGap: 0 }, pinyin: { gapToGrid: 0 } });
+    const grid = computeGrid(config);
+    const masks = bandMasks(overlayOf(config, '你好'));
+    expect(masks).toHaveLength(2);
+    masks.forEach((mask, row) => {
+      const top = Math.min(...ys(mask));
+      const bottom = Math.max(...ys(mask));
+      expect(bottom).toBeLessThanOrEqual(grid.cellTop(row) + 1e-6);
+      if (row > 0) expect(top).toBeGreaterThanOrEqual(grid.cellTop(row - 1) + grid.cell - 1e-6);
+    });
+  });
+
+  it('still covers half the band line where there is room', () => {
+    const config = strokeSheet('你');
+    const top = computeGrid(config).rowTops[0] ?? 0;
+    const [mask] = bandMasks(overlayOf(config, '你'));
+    expect(Math.min(...ys(mask as PathItem))).toBeCloseTo(
+      top - Math.max(config.style.guide.width, config.style.pinyinLine.width) / 2,
+      3,
+    );
+  });
+});

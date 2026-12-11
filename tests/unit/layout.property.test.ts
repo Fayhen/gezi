@@ -12,7 +12,7 @@ import { traceCharacters } from '@/core/trace/characters';
 
 import { sheetConfigArbitrary, traceConfigArbitrary } from '../support/arbitraries';
 import { pathPoints, strokeData, strokeIndex } from '../support/strokes';
-import { frameOutlines, overlayTexts, strokePaths } from '../support/trace';
+import { bandMasks, frameOutlines, overlayTexts, strokePaths } from '../support/trace';
 
 const TRACE_HAN = '你好世界着行了鹰一口的學習';
 
@@ -217,6 +217,16 @@ describe('layout properties', { timeout: PROPERTY_TIMEOUT_MS }, () => {
     return fits ? `${row}|${slot}` : undefined;
   }
 
+  // A máscara branca da faixa não pode cobrir nenhuma célula, nem a borda de cima nem a de baixo.
+  function overlapsCells(mask: PathItem, grid: ReturnType<typeof computeGrid>): boolean {
+    const ys = pathPoints(mask.d).map(([, y]) => y);
+    const top = Math.min(...ys);
+    const bottom = Math.max(...ys);
+    return Array.from({ length: grid.rows }, (_, row) => grid.cellTop(row)).some(
+      (cellTop) => top < cellTop + grid.cell - ROUNDING && bottom > cellTop + ROUNDING,
+    );
+  }
+
   it(
     'keeps stroke order frames in the pinyin band, inside the row, without overlaps',
     () => {
@@ -231,6 +241,7 @@ describe('layout properties', { timeout: PROPERTY_TIMEOUT_MS }, () => {
           for (const page of layout(config, strokeSources).pages) {
             const paths = [...strokePaths(page.overlay), ...frameOutlines(page.overlay)];
             expect(paths.filter((path) => frameSlotOf(path, grid) === undefined)).toEqual([]);
+            expect(bandMasks(page.overlay).filter((mask) => overlapsCells(mask, grid))).toEqual([]);
           }
         }),
         { numRuns: RUNS },

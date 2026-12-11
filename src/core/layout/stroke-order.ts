@@ -33,11 +33,15 @@ export type StrokeFrames = {
 
 type Colors = { previous: string; current: string; outline: string };
 
+// Quanto a máscara pode passar da faixa para cobrir meia espessura das linhas dela, sem invadir
+// a borda da linha de cima (rowGap 0) nem a das células (gapToGrid 0) nem o cabeçalho.
+type MaskBleed = { firstBandTop: Mm; first: Mm; above: Mm; below: Mm };
+
 export type StrokeOrderPlan = {
   frames: StrokeFrames | undefined;
   colors: Colors;
   outlineWidth: Mm;
-  maskBleed: Mm;
+  maskBleed: MaskBleed;
   numbered: boolean;
   sources: TraceSources;
 };
@@ -64,6 +68,18 @@ function hasNumberRoom(grid: GridGeometry): boolean {
   return Math.min(between, firstTop) >= STROKE_NUMBER_ROOM - FLOOR_TOLERANCE;
 }
 
+function maskBleed(grid: GridGeometry, halfLine: Mm): MaskBleed {
+  const firstBandTop = grid.rowTops[0] ?? 0;
+  const headerBottom = grid.header ? grid.header.y + grid.header.h : 0;
+  const clamp = (room: Mm) => Math.max(0, Math.min(halfLine, room));
+  return {
+    firstBandTop,
+    first: clamp(firstBandTop - headerBottom),
+    above: clamp(grid.rowGap),
+    below: clamp(grid.band?.gapToGrid ?? 0),
+  };
+}
+
 export function isStrokeOrderOn(trace: TraceConfig): boolean {
   return trace.strokeOrder === true;
 }
@@ -79,7 +95,7 @@ export function strokeOrderPlan(
     frames: rowFrames(grid),
     colors: { previous: gray, current: config.style.outline.color, outline: divider.color },
     outlineWidth: divider.width,
-    maskBleed: Math.max(guide.width, pinyinLine.width) / 2,
+    maskBleed: maskBleed(grid, Math.max(guide.width, pinyinLine.width) / 2),
     numbered: hasNumberRoom(grid),
     sources,
   };
@@ -164,8 +180,10 @@ function frameItems(
 // no overlay.
 function bandMask(plan: StrokeOrderPlan & { frames: StrokeFrames }, bandTop: Mm): PathItem {
   const { left, right, side } = plan.frames;
-  const top = bandTop - plan.maskBleed;
-  const height = side + 2 * plan.maskBleed;
+  const bleed = plan.maskBleed;
+  const isFirstRow = bandTop <= bleed.firstBandTop + FLOOR_TOLERANCE;
+  const top = bandTop - (isFirstRow ? bleed.first : bleed.above);
+  const height = bandTop + side + bleed.below - top;
   const [x1, y1, x2, y2] = [left, top, right, top + height].map(roundMm);
   return { t: 'path', d: `M${x1} ${y1}L${x2} ${y1}L${x2} ${y2}L${x1} ${y2}Z`, fill: PAPER_WHITE };
 }
