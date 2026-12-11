@@ -33,12 +33,13 @@ const BUDGETS = [
   // estava em 17,1 KB, 6,4 KB gzip). Subiu para 22,5 KB / 8,4 KB gzip no M6: layout dos quadros
   // da ordem dos traços, conversão dos paths do hanzi-writer-data para mm e o carregador por
   // caractere (21,4 KB, 8,0 KB gzip; a main estava em 17,3 KB). Os dados ficam fora, em
-  // public/data/strokes/.
+  // public/data/strokes/. Subiu para 26,5 KB / 9,6 KB gzip com o design do M6: contorno, número e
+  // máscara dos quadros, o switch com a amostra e os cinco avisos com ação (25,1 KB, 9,1 KB gzip).
   {
     name: 'Calligraphy mode',
     files: () => single(/^calligraphy-section\..*\.js$/),
-    raw: 22_500,
-    gzip: 8_400,
+    raw: 26_500,
+    gzip: 9_600,
   },
   {
     name: 'Pinyin readings',
