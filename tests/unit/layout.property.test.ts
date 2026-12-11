@@ -16,7 +16,9 @@ import { bandMasks, frameOutlines, overlayTexts, strokePaths } from '../support/
 
 const TRACE_HAN = '你好世界着行了鹰一口的學習';
 
-const ROUNDING = 0.0005;
+// Meio passo do roundMm (0,001 mm), mais a folga do ponto flutuante: um valor como 19,4625
+// arredonda para 19,463, e a diferença passa de 0,0005 por 1e-15.
+const ROUNDING = 0.0005 + 1e-9;
 const RUNS = 200;
 const PROPERTY_TIMEOUT_MS = 30_000;
 
