@@ -3,6 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 
 import { serviceWorker } from './integrations/service-worker.mjs';
+import { buildInfoDefines } from './scripts/build-info.mjs';
 import { workerStubs } from './scripts/worker-stubs.mjs';
 import { BASE, SITE } from './site.config.mjs';
 
@@ -21,6 +22,7 @@ export default defineConfig({
     serviceWorker({ base: `${BASE}/` }),
   ],
   vite: {
+    define: buildInfoDefines(),
     // GEZI_SOURCEMAP=1: só para medir o bundle (scripts/measure-island.mjs).
     build: { sourcemap: process.env.GEZI_SOURCEMAP === '1' },
     worker: { format: 'es', plugins: () => [workerStubs()] },

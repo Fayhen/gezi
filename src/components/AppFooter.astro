@@ -1,8 +1,9 @@
 ---
-import type { Locale } from '@/i18n';
+import { format, type Locale } from '@/i18n';
 import { BRAND_HANZI, BRAND_MARK, BRAND_NAME, GITHUB_URL } from '@/i18n/brand';
 import { localePath } from '@/i18n/routes';
 import { siteMessagesFor } from '@/i18n/site';
+import { APP_VERSION, BUILD_ID, CURRENT_RELEASE_URL } from '@/site/version';
 
 type Props = { locale: Locale };
 
@@ -34,6 +35,15 @@ const links = [
             </li>
           ))
         }
+        <li>
+          <a
+            class="gz-footer-version"
+            href={CURRENT_RELEASE_URL}
+            title={format(s.footer.build, { id: BUILD_ID })}
+          >
+            {format(s.footer.version, { version: APP_VERSION })}
+          </a>
+        </li>
       </ul>
     </nav>
   </div>

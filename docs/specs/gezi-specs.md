@@ -79,6 +79,7 @@ O mesmo `src/core` roda no navegador e no build. Por isso o PDF pronto de cada p
 | Sitemap | `@astrojs/sitemap` (MIT) | `sitemap.xml` com `hreflang` entre os três idiomas (SPEC-09) |
 | Imagens no build | `sharp` (Apache-2.0; binários da libvips sob LGPL-3.0), só em `devDependencies` | Converte o SVG do renderizador em PNG (imagens Open Graph e ícones do PWA) em `scripts/build-pdfs.ts`. Nada dele vai para o bundle nem para o site. O `@resvg/resvg-js` é MPL-2.0 e ficou de fora pela regra 5 |
 | Scripts em TypeScript | `tsx` (MIT) | Roda `scripts/*.ts` que importam `src/` sem passo de build (PDFs dos goldens; depois `build-pdfs.ts`) |
+| Versões e notas | [`release-please-action`](https://github.com/googleapis/release-please-action) (Apache-2.0), em `.github/workflows/release.yml` | Lê os Conventional Commits da `main`, mantém aberto um PR de versão com o `CHANGELOG.md` e, no merge dele, cria a tag `vX.Y.Z` e a Release no GitHub. Roda só na CI, fora do `package.json` (issue #51) |
 | Runtime | Node 24 LTS + pnpm, fixados em `.tool-versions` (asdf) | Mesmo Node que a ação do Astro usa por padrão |
 | Revisão de UI | [Impeccable](https://impeccable.style) (Apache-2.0), skill 4.13.7 versionada em `.claude/skills/impeccable/` e `.claude/agents/`, instalada por `npx impeccable install --providers=claude --scope=project` | Comandos de auditoria e polimento de interface antes de cada PR de UI. Fica no repositório, e não como plugin, porque o Claude Code guarda a instalação de plugins por diretório de configuração: com dois perfis, o plugin não carregava em um deles. A versão é a do commit. Os hooks do detector ficam em `.claude/settings.json`, e o motor nativo é baixado para `~/.impeccable/` na primeira execução. Atualizar em commit próprio, com `npx impeccable update --providers=claude --scope=project --no-hooks` |
 
@@ -540,6 +541,15 @@ O site publica no GitHub Pages a cada push na `main`. Para competir na busca com
 - `site` e `base` no `astro.config.mjs`: `https://<usuário>.github.io` e `/gezi` até existir domínio próprio.
 - A CI roda lint e testes antes do build; falhou, não publica.
 - `scripts/build-pdfs.ts` roda antes do `astro build` e gera, para cada preset × formato × estilo, o PDF em `dist/pdf/{preset}/{estilo}/`, com o mesmo nome de arquivo do editor, e uma imagem de compartilhamento por preset (Vermelho, A4, PNG 1200 × 630 via `sharp`, sem texto) em `dist/og/`.
+
+### Versões
+
+- SemVer, a partir da 1.1.0. A v1.0 (M0 a M4) e a v1.1 (M5) saíram antes de haver número; o `CHANGELOG.md` as resume na entrada 1.1.0. A tag `v1.1.0` foi criada depois, no merge do PR #39 (`06c6e9b`, entrega do modo caligrafia), e o que veio depois dele entra na próxima versão.
+- O contrato público é o link compartilhado e o PDF que ele gera. **Patch:** correção que não muda as escolhas nem o PDF de uma configuração existente. **Minor:** recurso novo. **Major:** o mesmo link passa a gerar outro PDF, ou uma migração de URL perde informação; deve ser raro, porque o `migrate()` (SPEC-02) existe para evitar isso.
+- A versão do app não tem relação com o `v` do schema da URL.
+- O release-please decide o número pelo tipo dos commits (`fix` → patch, `feat` → minor, `!` ou `BREAKING CHANGE` → major). O `package.json`, o `.release-please-manifest.json` e o `CHANGELOG.md` só mudam pelo PR de versão, nunca à mão.
+- Cada deploy mostra a versão do `package.json`, então o que entra na `main` entre duas versões aparece com o número da última. O build id (`1.1.0+abc1234`, com o commit curto) identifica o deploy exato.
+- Onde aparece: no rodapé, "Versão 1.1.0" com link para as notas da versão e o build id no `title`; na página Sobre, uma seção "Versão" com o build e um link para todas as Releases. O editor não mostra a versão.
 
 ### Páginas por modelo
 

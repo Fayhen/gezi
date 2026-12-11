@@ -14,6 +14,8 @@ export const zhHans: SiteMessages = {
     label: '网站',
     tagline: '免费、开源的汉字练习纸生成器。无需注册，没有广告，没有水印。',
     github: 'GitHub 上的代码',
+    version: '版本 {version}',
+    build: '构建 {id}',
   },
   breadcrumb: { label: '面包屑导航' },
   editor: {
@@ -240,6 +242,11 @@ export const zhHans: SiteMessages = {
       },
     },
     github: '在 GitHub 上查看代码',
+    version: {
+      title: '版本',
+      text: '当前版本：Gézi {version}（构建 {commit}）。',
+      changes: '查看各版本的更新内容',
+    },
   },
   licenses: {
     metaTitle: '许可与致谢 | Gézi',

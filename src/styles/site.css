@@ -773,6 +773,11 @@
   background: var(--gz-sunken);
 }
 
+.gz-footer-links .gz-footer-version {
+  color: var(--gz-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Os componentes das páginas mudam display; o atributo hidden precisa vencer todos eles. */
 .gz-page [hidden] {
   display: none;
