@@ -8,6 +8,8 @@ import { setTrace, startCalligraphy } from '@/ui/calligraphy/calligraphy-runtime
 import { createEditorState, openInitialSheet, sheetAddress } from '@/ui/state/editor-state';
 import { loadStylesheet } from '@/ui/stylesheet';
 
+import { overlayTexts } from '../support/trace';
+
 vi.mock('@/ui/stylesheet', () => ({ loadStylesheet: vi.fn(() => Promise.resolve()) }));
 
 const NIHAO = { ...DEFAULT_TRACE, text: '你好世界' };
@@ -97,7 +99,9 @@ describe('editor state with calligraphy', () => {
     state.edit({ pinyin: { enabled: true } });
     setTrace(state, NIHAO);
     const pinyinOf = () =>
-      state.scene.value.pages[0]?.overlay?.filter((item) => item.font === 'ui').map((i) => i.text);
+      overlayTexts(state.scene.value.pages[0]?.overlay)
+        .filter((item) => item.font === 'ui')
+        .map((i) => i.text);
     expect(pinyinOf()).toEqual([]);
     state.traceSources.value = { readings: ['nǐ', 'hǎo', 'shì', 'jiè'] };
     expect(pinyinOf()).toEqual(['nǐ', 'hǎo', 'shì', 'jiè']);

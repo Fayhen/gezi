@@ -33,9 +33,20 @@ export type TextItem = {
 
 export type Item = LineItem | RectItem | TextItem;
 
+export type PathSegment =
+  | [op: 'M', x: Mm, y: Mm]
+  | [op: 'L', x: Mm, y: Mm]
+  | [op: 'C', x1: Mm, y1: Mm, x2: Mm, y2: Mm, x: Mm, y: Mm]
+  | [op: 'Z'];
+
+// Forma preenchida, só no overlay: um traço da ordem dos traços (M6).
+export type PathItem = { t: 'path'; d: PathSegment[]; fill: string };
+
+export type OverlayItem = TextItem | PathItem;
+
 // items é o papel, igual em todas as páginas; overlay é o que muda de uma página para outra
 // (os caracteres do modo caligrafia).
-export type Page = { width: Mm; height: Mm; items: Item[]; overlay?: TextItem[] };
+export type Page = { width: Mm; height: Mm; items: Item[]; overlay?: OverlayItem[] };
 
 export type Summary = {
   cols: number;

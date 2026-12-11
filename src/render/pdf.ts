@@ -1,8 +1,11 @@
 import fontkit from '@cantoo/fontkit';
 import {
+  appendBezierCurve,
   beginText,
+  closePath,
   drawObject,
   endText,
+  fill,
   LineCapStyle,
   LineJoinStyle,
   lineTo,
@@ -26,7 +29,18 @@ import {
   stroke,
 } from '@cantoo/pdf-lib';
 
-import type { Item, LineItem, Page, RectItem, Scene, StyleKey, TextItem } from '@/core/scene/types';
+import type {
+  Item,
+  LineItem,
+  OverlayItem,
+  Page,
+  PathItem,
+  PathSegment,
+  RectItem,
+  Scene,
+  StyleKey,
+  TextItem,
+} from '@/core/scene/types';
 
 import { openFont } from './font-file';
 import { type EmbeddableFont, type FontRole, fontRoleOf } from './fonts';
@@ -73,10 +87,15 @@ function rgb(hex: string): [number, number, number] {
   return [channel(1), channel(3), channel(5)];
 }
 
-function groupStrokes(items: Item[]): StrokeGroup[] {
+type DrawnItem = Item | OverlayItem;
+
+function isStrokedItem(item: DrawnItem): item is StrokedItem {
+  return item.t === 'line' || item.t === 'rect';
+}
+
+function groupStrokes(items: DrawnItem[]): StrokeGroup[] {
   const groups = new Map<string, StrokeGroup>();
-  for (const item of items) {
-    if (item.t === 'text') continue;
+  for (const item of items.filter(isStrokedItem)) {
     const dash = item.t === 'line' ? item.dash : undefined;
     const key = `${item.style}|${dash?.join(' ') ?? ''}`;
     const group = groups.get(key) ?? { style: item.style, dash, items: [] };
@@ -112,6 +131,38 @@ function strokeOperators(group: StrokeGroup, styles: RenderStyles, pageHeight: n
     ...group.items.flatMap((item) => pathOperators(item, pageHeight)),
     stroke(),
     popGraphicsState(),
+  ];
+}
+
+function segmentOperator(segment: PathSegment, pageHeight: number): PDFOperator {
+  const x = (value: number) => mmToPt(value);
+  const y = (value: number) => mmToPt(pageHeight - value);
+  switch (segment[0]) {
+    case 'M':
+      return moveTo(x(segment[1]), y(segment[2]));
+    case 'L':
+      return lineTo(x(segment[1]), y(segment[2]));
+    case 'C':
+      return appendBezierCurve(
+        x(segment[1]),
+        y(segment[2]),
+        x(segment[3]),
+        y(segment[4]),
+        x(segment[5]),
+        y(segment[6]),
+      );
+    default:
+      return closePath();
+  }
+}
+
+// Cada traço é preenchido sozinho: juntar traços que se cruzam num caminho só poderia abrir
+// buracos pela regra de preenchimento.
+function fillOperators(item: PathItem, pageHeight: number): PDFOperator[] {
+  return [
+    setFillingRgbColor(...rgb(item.fill)),
+    ...item.d.map((segment) => segmentOperator(segment, pageHeight)),
+    fill(),
   ];
 }
 
@@ -211,13 +262,16 @@ type SheetRenderer = {
 
 type SheetRef = ReturnType<PDFDocument['context']['register']>;
 
-type FormContent = { width: number; height: number; items: Item[] };
+type FormContent = { width: number; height: number; items: DrawnItem[] };
 
 async function sheetForm(page: FormContent, { document, styles, stack, missing }: SheetRenderer) {
   const fontNames = new Map<PDFFont, string>();
   const operators: PDFOperator[] = groupStrokes(page.items).flatMap((group) =>
     strokeOperators(group, styles, page.height),
   );
+  for (const item of page.items) {
+    if (item.t === 'path') operators.push(...fillOperators(item, page.height));
+  }
   const texts = page.items.filter((item): item is TextItem => item.t === 'text');
   for (const item of texts) {
     operators.push(...(await textOperators(item, stack, fontNames, page.height, missing)));

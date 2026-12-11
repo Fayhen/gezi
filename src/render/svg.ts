@@ -2,7 +2,9 @@ import type { Stroke } from '@/core/config/types';
 import type {
   Item,
   LineItem,
+  OverlayItem,
   Page,
+  PathItem,
   RectItem,
   StyleKey,
   TextFont,
@@ -78,7 +80,20 @@ const FONT_FAMILIES: Record<TextFont, string> = {
   model: MODEL_FONT_FAMILY,
 };
 
-function groupTexts(items: Item[]): TextItem[][] {
+function pathData(item: PathItem): string {
+  return item.d.map(([op, ...values]) => `${op}${values.join(' ')}`).join('');
+}
+
+function renderFills(items: OverlayItem[]): string[] {
+  const groups = new Map<string, string[]>();
+  for (const item of items) {
+    if (item.t !== 'path') continue;
+    groups.set(item.fill, [...(groups.get(item.fill) ?? []), `<path d="${pathData(item)}"/>`]);
+  }
+  return [...groups].map(([color, paths]) => `<g fill="${color}">${paths.join('')}</g>`);
+}
+
+function groupTexts(items: (Item | OverlayItem)[]): TextItem[][] {
   const groups = new Map<string, TextItem[]>();
   for (const item of items) {
     if (item.t !== 'text') continue;
@@ -102,10 +117,11 @@ export function renderSvg(page: Page, styles: SvgStyles, { label }: SvgOptions):
     const stroke = styles[group.style];
     return stroke ? [renderPath(group, stroke, lineCapFor(group.style, styles))] : [];
   });
+  const fills = renderFills(page.overlay ?? []);
   const texts = [...groupTexts(page.items), ...groupTexts(page.overlay ?? [])].map(renderTextGroup);
   const accessibility =
     label === undefined
       ? 'aria-hidden="true"'
       : `role="img" aria-label="${escapeAttribute(label)}"`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${page.width} ${page.height}" ${accessibility}>${paths.join('')}${texts.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${page.width} ${page.height}" ${accessibility}>${paths.join('')}${fills.join('')}${texts.join('')}</svg>`;
 }
