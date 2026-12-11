@@ -71,13 +71,14 @@ function hasNumberRoom(grid: GridGeometry): boolean {
 
 // Metade da borda vizinha ocupa o espaço entre a faixa e as células. Sem espaço, a máscara
 // recua para dentro da faixa: ali a linha da faixa coincide com a borda, e nada visível se perde.
+// O fundo do cabeçalho é vazio (os campos ficam 4 mm acima), então a 1ª linha estende a máscara
+// por cima dele como as outras. Sem cabeçalho, só até o topo da área.
 function maskBleed(grid: GridGeometry, halfLine: Mm, halfBorder: Mm): MaskBleed {
   const firstBandTop = grid.rowTops[0] ?? 0;
-  const headerBottom = grid.header ? grid.header.y + grid.header.h : 0;
   const besideBorder = (room: Mm) => Math.min(halfLine, room - halfBorder);
   return {
     firstBandTop,
-    first: Math.max(0, Math.min(halfLine, firstBandTop - headerBottom)),
+    first: grid.header ? halfLine : Math.max(0, Math.min(halfLine, firstBandTop)),
     above: besideBorder(grid.rowGap),
     below: besideBorder(grid.band?.gapToGrid ?? 0),
   };

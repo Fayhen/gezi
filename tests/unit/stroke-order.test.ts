@@ -328,6 +328,16 @@ describe('band mask', () => {
     },
   );
 
+  it('covers half the band line above the first row when the grid touches the header', () => {
+    const config = strokeSheet('你', { header: { enabled: true }, grid: { vAlign: 'top' } });
+    const grid = computeGrid(config);
+    const headerBottom = (grid.header?.y ?? 0) + (grid.header?.h ?? 0);
+    expect(grid.rowTops[0]).toBeCloseTo(headerBottom, 6);
+    const [mask] = bandMasks(overlayOf(config, '你'));
+    const halfLine = Math.max(config.style.guide.width, config.style.pinyinLine.width) / 2;
+    expect(Math.min(...ys(mask as PathItem))).toBeCloseTo(headerBottom - halfLine, 3);
+  });
+
   it('still covers half the band line where there is room', () => {
     const config = strokeSheet('你');
     const top = computeGrid(config).rowTops[0] ?? 0;
