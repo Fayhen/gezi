@@ -308,6 +308,20 @@ export const zhHans: Messages = {
       '格子为 {cell} mm 时，范字只有 {model} mm。描红建议用 {min} mm 或更大的格子。',
     'trace-pinyin-needs-band': '拼音格已关闭，纸上不会显示拼音。',
     'trace-needs-cells': '四线三格只有拼音线，没有放字的格子。',
+    'trace-missing-strokes': {
+      one: '这 1 个字没有笔顺数据，范字照常显示：{chars}',
+      other: '这 {count} 个字没有笔顺数据，范字照常显示：{chars}',
+    },
+    'trace-strokes-unavailable': {
+      one: '离线时无法加载这 1 个字的笔顺，联网后会自动显示：{chars}',
+      other: '离线时无法加载这 {count} 个字的笔顺，联网后会自动显示：{chars}',
+    },
+    'trace-stroke-order-needs-band': '笔顺画在拼音格里。拼音格已关闭，纸上不会显示笔顺。',
+    'trace-stroke-order-no-room': '只有一列时，范字旁边没有地方画笔顺。',
+    'trace-stroke-order-sampled': {
+      one: '这 1 个字的笔画比小格多，有的小格一次加不止一笔：{chars}',
+      other: '这 {count} 个字的笔画比小格多，有的小格一次加不止一笔：{chars}',
+    },
     pdfMissingGlyphs: '有些字符没有可用字体，未放入 PDF：{chars}',
   },
   headerLabels: { name: '姓名', date: '日期', class: '班级' },

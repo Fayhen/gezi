@@ -312,6 +312,24 @@ export const en = {
       'With {cell} mm cells, the model is {model} mm tall. For comfortable tracing, use {min} mm or more.',
     'trace-pinyin-needs-band': 'The pinyin band is off, so the pinyin does not show on the sheet.',
     'trace-needs-cells': 'The 四线三格 grid only has pinyin lines, no cells for the characters.',
+    'trace-missing-strokes': {
+      one: 'No stroke order data for 1 character; its model is still drawn: {chars}',
+      other: 'No stroke order data for {count} characters; their models are still drawn: {chars}',
+    },
+    'trace-strokes-unavailable': {
+      one: 'The stroke order of 1 character could not be loaded offline. It will load when you are back online: {chars}',
+      other:
+        'The stroke order of {count} characters could not be loaded offline. They will load when you are back online: {chars}',
+    },
+    'trace-stroke-order-needs-band':
+      'The stroke order goes in the pinyin band, which is off, so it does not show on the sheet.',
+    'trace-stroke-order-no-room':
+      'With one column there is no room for the stroke order beside the model.',
+    'trace-stroke-order-sampled': {
+      one: '1 character has more strokes than frames, so some frames add more than one stroke: {chars}',
+      other:
+        '{count} characters have more strokes than frames, so some frames add more than one stroke: {chars}',
+    },
     pdfMissingGlyphs: 'Some characters have no font and were left out of the PDF: {chars}',
   },
   headerLabels: { name: 'Name', date: 'Date', class: 'Class' },

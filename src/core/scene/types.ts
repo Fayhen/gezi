@@ -77,7 +77,12 @@ export type WarningCode =
   | 'trace-text-truncated'
   | 'trace-small-cell'
   | 'trace-pinyin-needs-band'
-  | 'trace-needs-cells';
+  | 'trace-needs-cells'
+  | 'trace-missing-strokes'
+  | 'trace-strokes-unavailable'
+  | 'trace-stroke-order-needs-band'
+  | 'trace-stroke-order-no-room'
+  | 'trace-stroke-order-sampled';
 
 export type Warning = {
   code: WarningCode;

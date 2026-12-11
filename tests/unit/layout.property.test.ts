@@ -5,12 +5,16 @@ import { validateConfig } from '@/core/config/validate';
 import { layout } from '@/core/layout';
 import { COUNTER_SIZE } from '@/core/layout/counter';
 import { computeGrid } from '@/core/layout/grid';
+import { STROKE_FRAME_GAP_RATIO } from '@/core/layout/stroke-order';
 import { MODEL_TEXT_COLOR } from '@/core/layout/trace';
 import type { Item, OverlayItem, Page, PathItem } from '@/core/scene/types';
 import { traceCharacters } from '@/core/trace/characters';
 
 import { sheetConfigArbitrary, traceConfigArbitrary } from '../support/arbitraries';
-import { overlayTexts } from '../support/trace';
+import { strokeData, strokeIndex } from '../support/strokes';
+import { overlayPaths, overlayTexts } from '../support/trace';
+
+const TRACE_HAN = '你好世界着行了鹰一口的學習';
 
 const ROUNDING = 0.0005;
 const RUNS = 200;
@@ -193,6 +197,56 @@ describe('layout properties', { timeout: PROPERTY_TIMEOUT_MS }, () => {
       { numRuns: RUNS },
     );
   });
+
+  const strokeSources = { trace: { strokes: strokeData(TRACE_HAN), strokeIndex: strokeIndex() } };
+
+  // Cada traço cabe inteiro num quadrado de quadro da faixa de alguma linha, então os quadros
+  // ficam na faixa, dentro da linha, e nunca se sobrepõem (há espaço entre eles).
+  function frameSlotOf(path: PathItem, grid: ReturnType<typeof computeGrid>): string | undefined {
+    const band = grid.band;
+    const left = grid.colLefts[1];
+    const right = (grid.colLefts.at(-1) ?? 0) + grid.cell;
+    if (!band || left === undefined) return undefined;
+    const pts = pathPoints(path);
+    const minX = Math.min(...pts.map(([x]) => x));
+    const maxX = Math.max(...pts.map(([x]) => x));
+    const minY = Math.min(...pts.map(([, y]) => y));
+    const maxY = Math.max(...pts.map(([, y]) => y));
+    const row = grid.rowTops.findIndex(
+      (top) => minY >= top - ROUNDING && maxY <= top + band.height + ROUNDING,
+    );
+    const pitch = band.height * (1 + STROKE_FRAME_GAP_RATIO);
+    const slot = Math.floor((minX - left + ROUNDING) / pitch);
+    const slotLeft = left + slot * pitch;
+    const fits =
+      row >= 0 &&
+      minX >= slotLeft - ROUNDING &&
+      maxX <= slotLeft + band.height + ROUNDING &&
+      maxX <= right + ROUNDING;
+    return fits ? `${row}|${slot}` : undefined;
+  }
+
+  it(
+    'keeps stroke order frames in the pinyin band, inside the row, without overlaps',
+    () => {
+      fc.assert(
+        fc.property(tracedSheet, (sheet) => {
+          const config = {
+            ...sheet,
+            pinyin: { ...sheet.pinyin, enabled: true },
+            trace: { ...sheet.trace, strokeOrder: true },
+          };
+          const grid = computeGrid(config);
+          for (const page of layout(config, strokeSources).pages) {
+            const paths = overlayPaths(page.overlay);
+            expect(paths.filter((path) => frameSlotOf(path, grid) === undefined)).toEqual([]);
+          }
+        }),
+        { numRuns: RUNS },
+      );
+    },
+    PROPERTY_TIMEOUT_MS,
+  );
 
   it('fills pages in order and never splits a character across pages', () => {
     fc.assert(

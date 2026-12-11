@@ -315,6 +315,25 @@ export const ptBR: Messages = {
       'A faixa de pinyin está desligada, então o pinyin não aparece na folha.',
     'trace-needs-cells':
       'A grade 四线三格 só tem linhas de pinyin, sem células para os caracteres.',
+    'trace-missing-strokes': {
+      one: '1 caractere não tem dados de ordem dos traços; o modelo continua na folha: {chars}',
+      other:
+        '{count} caracteres não têm dados de ordem dos traços; os modelos continuam na folha: {chars}',
+    },
+    'trace-strokes-unavailable': {
+      one: 'Sem conexão, não deu para carregar a ordem dos traços de 1 caractere. Ela aparece quando a conexão voltar: {chars}',
+      other:
+        'Sem conexão, não deu para carregar a ordem dos traços de {count} caracteres. Ela aparece quando a conexão voltar: {chars}',
+    },
+    'trace-stroke-order-needs-band':
+      'A ordem dos traços fica na faixa de pinyin, que está desligada, então ela não aparece na folha.',
+    'trace-stroke-order-no-room':
+      'Com uma coluna só, não há espaço para a ordem dos traços ao lado do modelo.',
+    'trace-stroke-order-sampled': {
+      one: '1 caractere tem mais traços que quadros, então alguns quadros acrescentam mais de um traço: {chars}',
+      other:
+        '{count} caracteres têm mais traços que quadros, então alguns quadros acrescentam mais de um traço: {chars}',
+    },
     pdfMissingGlyphs: 'Alguns caracteres não têm fonte e ficaram fora do PDF: {chars}',
   },
   headerLabels: { name: 'Nome', date: 'Data', class: 'Turma' },
