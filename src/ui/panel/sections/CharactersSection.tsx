@@ -449,8 +449,8 @@ function StrokeSample() {
   return (
     <span class="gz-stroke-sample" aria-hidden="true">
       <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-        <path class="gz-stroke-sample-done" d="M9 14.5h18" />
-        <path class="gz-stroke-sample-new" d="M18 8v21" />
+        <path class="gz-stroke-sample-done" d="M10 12h16M7 20h22" />
+        <path class="gz-stroke-sample-new" d="M18 12v17" />
       </svg>
     </span>
   );
@@ -460,12 +460,21 @@ function StrokeOrderControls({ trace, update }: TraceControlProps) {
   const i18n = useI18n();
   const { m } = i18n;
   const { state } = useEditor();
-  const warnings = state.warnings.value.filter((item) => item.path === 'trace.strokeOrder');
+  const on = trace.strokeOrder === true;
+  const { cols } = state.scene.value.summary;
+  // Desligado, o layout não avisa: a grade de uma coluna explica aqui por que o switch está
+  // desabilitado (design, tela 19).
+  const noRoomWhileOff: Warning[] =
+    !on && cols < 2
+      ? [{ code: 'trace-stroke-order-no-room', path: 'trace.strokeOrder', params: { cols } }]
+      : [];
+  const warnings = [...state.warnings.value, ...noRoomWhileOff].filter(
+    (item) => item.path === 'trace.strokeOrder',
+  );
   const first = STROKE_WARNING_ORDER.map((code) =>
     warnings.find((item) => item.code === code),
   ).find((item) => item !== undefined);
   const noRoom = first?.code === 'trace-stroke-order-no-room';
-  const on = trace.strokeOrder === true;
   const message = first && strokeMessage(first, state, i18n, update, trace);
   const text = first && warningText(i18n, first, state.config.value);
   return (

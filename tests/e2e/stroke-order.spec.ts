@@ -157,6 +157,19 @@ test('without the pinyin band the message turns the band on', async ({ page }) =
   await expect(strokePaths(page)).toHaveCount(NI_PATHS + 7 + 1);
 });
 
+test('a one-column grid disables the switch and says why', async ({ page }) => {
+  const link = `?v=1&m=pinyin-tian-16&cols=1#${new URLSearchParams({ t: '你' })}`;
+  await openEditor(page, 'en', link);
+  await openCharacters(page);
+  await expect(strokeSwitch(page)).toBeDisabled();
+  await expect(
+    page.getByText(
+      'The stroke order starts over the 2nd cell and needs 2 or more columns. The grid has 1.',
+    ),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: m.calligraphy.adjustColumns })).toBeVisible();
+});
+
 for (const { locale, path } of LOCALE_CASES) {
   test(`the licenses page credits the Arphic data and serves its license (${locale})`, async ({
     page,
