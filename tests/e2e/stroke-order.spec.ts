@@ -100,6 +100,18 @@ test.describe('offline', () => {
   });
 });
 
+test('offline on first use shows the error, and "Try again" loads the frames', async ({ page }) => {
+  await page.route('**/data/strokes/**', (route) => route.abort('internetdisconnected'));
+  await openEditor(page, 'en', STROKE_LINK);
+  await openCharacters(page);
+  await expect(page.getByText(m.warnings['trace-strokes-unavailable'])).toBeVisible();
+  await expect(strokePaths(page)).toHaveCount(0);
+  await page.unroute('**/data/strokes/**');
+  await page.getByRole('button', { name: m.calligraphy.retry }).click();
+  await expect(strokePaths(page)).toHaveCount(NIHAO_FILLS);
+  await expect(page.locator('#gz-trace-strokes-message')).toHaveCount(0);
+});
+
 test('a character without stroke data keeps its model and is listed in a warning', async ({
   page,
 }) => {

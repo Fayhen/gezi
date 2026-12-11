@@ -6,14 +6,14 @@ import { hanCharacters } from '@/core/trace/han';
 const STROKES_DIR = 'data/strokes/';
 
 export type LoadedStrokes = {
-  index: CodePointRange[];
+  index: CodePointRange[] | undefined;
   strokes: Record<string, readonly string[]>;
   unavailable: string[];
 };
 
 type StrokeFile = { strokes: string[] };
 
-const loaded = new Map<string, readonly string[]>();
+const loaded = new Map<string, Promise<readonly string[]>>();
 let indexTable: Promise<CodePointRange[]> | undefined;
 
 function strokesUrl(file: string): string {
@@ -36,19 +36,25 @@ function loadIndex(): Promise<CodePointRange[]> {
   return indexTable;
 }
 
-async function loadCharacter(char: string): Promise<readonly string[]> {
+// Guarda o pedido, não só o resultado: digitar rápido reaproveita o que ainda está baixando.
+function loadCharacter(char: string): Promise<readonly string[]> {
   const known = loaded.get(char);
   if (known) return known;
-  const { strokes } = await fetchJson<StrokeFile>(`${encodeURIComponent(char)}.json`);
-  loaded.set(char, strokes);
-  return strokes;
+  const loading = fetchJson<StrokeFile>(`${encodeURIComponent(char)}.json`).then(
+    ({ strokes }) => strokes,
+  );
+  loaded.set(char, loading);
+  loading.catch(() => loaded.delete(char));
+  return loading;
 }
 
+// Sem o índice (offline no primeiro uso), todos os caracteres da folha contam como
+// indisponíveis: o painel mostra o erro com "Tentar de novo" em vez de não mostrar nada.
 export async function loadStrokes(text: string): Promise<LoadedStrokes> {
-  const index = await loadIndex();
-  const chars = [...new Set(hanCharacters(text))].filter((char) =>
-    coversCodePoint(index, char.codePointAt(0) ?? 0),
-  );
+  const distinct = [...new Set(hanCharacters(text))];
+  const index = await loadIndex().catch(() => undefined);
+  if (!index) return { index, strokes: {}, unavailable: distinct };
+  const chars = distinct.filter((char) => coversCodePoint(index, char.codePointAt(0) ?? 0));
   const results = await Promise.allSettled(chars.map(loadCharacter));
   const strokes: Record<string, readonly string[]> = {};
   const unavailable: string[] = [];

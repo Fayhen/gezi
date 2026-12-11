@@ -151,6 +151,42 @@ describe('stroke order data (M6)', () => {
     stop();
   });
 
+  it('marks every character as unavailable when the index fails, and retries on demand', async () => {
+    const network = { offline: true };
+    const server = strokeServer();
+    const fetchMock = vi.fn(async (url: string) => {
+      if (network.offline && url.includes('/strokes/')) throw new TypeError('offline');
+      return server(url);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const { followTraceSources: follow, retryStrokes } = await import(
+      '@/ui/calligraphy/trace-sources'
+    );
+    const state = createEditorState();
+    const stop = follow(state);
+    setTrace(state, { ...DEFAULT_TRACE, text: '你好你', pinyin: 'off', strokeOrder: true });
+    await settle();
+    expect(state.traceSources.value?.unavailableStrokes).toEqual(['你', '好']);
+    expect(state.traceSources.value?.strokes).toEqual({});
+    network.offline = false;
+    retryStrokes();
+    await settle();
+    expect(state.traceSources.value?.strokes).toEqual({ 你: NI.strokes, 好: HAO.strokes });
+    expect(state.traceSources.value?.unavailableStrokes).toEqual([]);
+    stop();
+  });
+
+  it('reuses a character request that is still in progress', async () => {
+    const fetchMock = strokeServer();
+    vi.stubGlobal('fetch', fetchMock);
+    const { loadStrokes } = await import('@/ui/calligraphy/stroke-data');
+    await Promise.all([loadStrokes('你'), loadStrokes('你好')]);
+    const files = strokeUrls(fetchMock).map((url) =>
+      decodeURIComponent(url.split('/').at(-1) ?? ''),
+    );
+    expect(files.filter((file) => file === '你.json')).toHaveLength(1);
+  });
+
   it('marks a character that failed to load and tries again when the connection returns', async () => {
     const network = { offline: true };
     const server = strokeServer();
