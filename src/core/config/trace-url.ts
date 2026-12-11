@@ -44,6 +44,7 @@ export const TRACE_FIELDS: readonly Field[] = [
   field('tp', 'pinyin', textCodec),
   field('po', 'pinyinOverrides', overridesCodec),
   field('dd', 'dedupe', booleanCodec),
+  field('so', 'strokeOrder', booleanCodec),
 ];
 
 export function encodeTrace(trace: TraceConfig | undefined): string {

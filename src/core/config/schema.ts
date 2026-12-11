@@ -65,6 +65,8 @@ export const traceSchema = z.object({
   pinyin: z.enum(TRACE_PINYIN_MODES),
   pinyinOverrides: z.custom<Record<string, string>>(isOverrides),
   dedupe: z.boolean(),
+  // Opcional desde o M6: links e JSON anteriores continuam válidos sem migração (ausente = desligado).
+  strokeOrder: z.optional(z.boolean()),
 });
 
 export const PAGE_SIZES = ['A4', 'Letter', 'A5', 'B5'] as const;
