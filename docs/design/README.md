@@ -11,14 +11,14 @@ Exportado do canvas "Gézi (格子) — interface". Esta pasta é **referência*
 | `icons/icon-*.svg` | As 7 grades: 24 × 24, traço 1,5, `currentColor`, decorativas (`aria-hidden`). |
 | `assets/sheets/*.svg` | Folhas usadas nas telas (prévia, miniaturas, cartões da galeria). |
 | `assets/fonts/` | Subconjunto da LXGW WenKai usado nas telas, com a licença OFL. |
-| `reference/sheetgen.py`, `reference/calisheet.py` | Geradores em Python das folhas de exemplo (grades e modo caligrafia). Servem para conferir números, não para usar no app. |
+| `reference/sheetgen.py`, `calisheet.py`, `strokesheet.py` | Geradores em Python das folhas de exemplo (grades, modo caligrafia e ordem dos traços). Servem para conferir números, não para usar no app. |
 
 ## Telas
 
 | Arquivo | Tela | Largura × altura |
 |---|---|---|
 | 01-editor | Editor desktop, réguas em mm | 1440 × 900 |
-| 02-painel-completo | Painel com todas as seções abertas, incluindo Caracteres | 360 × 3540 |
+| 02-painel-completo | Painel com todas as seções abertas, incluindo Caracteres | 360 × 3620 |
 | 03-editor-escuro | Tema escuro, réguas em polegadas (a folha continua branca) | 1440 × 900 |
 | 04-celular-editor | Celular: prévia, gaveta com abas, Baixar PDF fixo | 390 × 844 |
 | 05-celular-gaveta | Celular: gaveta aberta na aba Página | 390 × 844 |
@@ -30,6 +30,10 @@ Exportado do canvas "Gézi (格子) — interface". Esta pasta é **referência*
 | 13-caligrafia-celular | Modo caligrafia: celular, aba Caracteres, 4 leituras | 390 × 844 |
 | 14-caligrafia-escuro | Modo caligrafia: tema escuro | 1440 × 900 |
 | 15-caligrafia-estados | Fonte carregando, ignorados, célula < 10 mm, pinyin sem faixa, limite de 50 páginas, seção desabilitada, páginas calculadas | 1440 × 1720 |
+| 16-tracos-editor | Ordem dos traços: 你好鹰, 拼音田字格 16 mm | 1440 × 900 |
+| 17-tracos-celular | Ordem dos traços: celular, aba Caracteres | 390 × 844 |
+| 18-tracos-escuro | Ordem dos traços: tema escuro | 1440 × 900 |
+| 19-tracos-estados | Decisões do quadro e estados (sem dados, faixa desligada, offline, resumida, uma coluna) | 1440 × 1500 |
 
 As telas desktop usam `100vh`. Para que fiquem iguais ao canvas, abra com a janela em 1440 × 900.
 
@@ -53,6 +57,32 @@ Seção "Caracteres", logo depois de Modelo (no celular, uma aba com o mesmo con
 - **Geometria do exemplo:** 田字格 16 mm, faixa de 9 mm, 1 mm entre a faixa e as células e 3,5 mm entre as linhas. Isso dá 11 × 9 = 99 quadrados por A4, com 17 mm nas laterais e 17,5 mm no topo e na base.
 - **Regras:** limite de 50 páginas (o texto excedente é cortado, com aviso). Com 四线三格 a seção fica desabilitada e explica o porquê. Com o modo ligado, o campo Páginas mostra o total calculado e não pode ser editado. Células menores que 10 mm geram um aviso.
 - **Novos componentes** (em 10-componentes, com todos os estados): caixa de caracteres, stepper, deslizante com %, seletor de leitura, indicador de carregamento e mensagem com ação.
+
+## Ordem dos traços
+
+Fica no switch "Ordem dos traços" da seção Caracteres, logo depois de "Pinyin automático". Ao lado do switch há uma amostra decorativa (`aria-hidden`), um quadro de papel com o 3º traço de 好 em destaque. Ela entrou como componente novo em 10-componentes.
+
+**Geometria.** A faixa tem metade da altura da célula (8 mm numa célula de 16 mm). Os quadros são quadrados com o lado igual à altura da faixa. O primeiro começa sobre a 2ª célula e há 0,8 mm entre eles. Numa linha de 11 × 16 mm cabem 18 quadros, porque 18 × 8 + 17 × 0,8 = 157,6 mm cabem nos 160 mm disponíveis. Sobre a 1ª célula, a faixa continua com as quatro linhas e o pinyin. Sob os quadros, as linhas do 四线三格 não são desenhadas.
+
+**Desenho do quadro.**
+- O contorno é uma divisória fina: 0,25 mm na cor do contorno, sem cruz interna.
+- O caractere ocupa 90 % do quadro.
+- Os traços anteriores ficam na tinta #2B2B2B com a opacidade das cópias. O traço novo fica na cor do contorno (#D23F31 no estilo Vermelho).
+- O número do traço fica acima do quadro, no espaço entre as linhas, com 2,2 mm de altura, na cor do contorno e a linha de base 0,8 mm acima da faixa.
+
+**Quando não cabe.**
+- Se houver mais de uma linha por caractere, a sequência continua na faixa da linha seguinte do mesmo caractere, e a numeração segue (19, 20…).
+- Se não couber em todas as linhas do caractere, os últimos quadros recebem 2 traços novos cada, com rótulo "19–20". O painel avisa e oferece "Usar 2 linhas por caractere".
+
+**Quando o switch não funciona.**
+- Sem dados para um caractere: a faixa dele fica livre.
+- Faixa de pinyin desligada: aviso com a ação "Ligar a faixa".
+- Offline: erro com "Tentar de novo", e a folha sai sem os quadros.
+- Grade de 1 coluna: o switch fica desabilitado e explica o motivo.
+
+**Dados.** Os traços vêm do pacote npm `hanzi-writer-data`, derivado do Make Me a Hanzi, com um JSON por caractere (cerca de 9.500 caracteres). O campo `strokes` traz os contornos num quadro de 1024 unidades, que se desenha com `matrix(s 0 0 -s x y+900s)`. A licença é a **Arphic Public License**, que exige distribuir o aviso e a licença junto. Os contornos são kai da Arphic, então diferem um pouco da LXGW WenKai do modelo. Ficam em quadros separados, e a diferença quase não aparece a 8 mm. 齉 não está nos dados, e é o exemplo do estado "sem dados".
+
+**Fonte do modelo.** A LXGW WenKai não tem caracteres raros como 齉. A LXGW WenKai GB tem. As telas usam um recorte da GB só para 齉, que está em `assets/fonts`. A LXGW WenKai GB declara "LXGW" como nome reservado (OFL com Reserved Font Name). Por isso, os subconjuntos servidos na web precisam de outro nome de família, por exemplo "Gezi Kai".
 
 ## Geometria do PDF de referência (estado inicial)
 
