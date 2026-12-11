@@ -77,7 +77,8 @@ export type WarningCode =
   | 'trace-strokes-unavailable'
   | 'trace-stroke-order-needs-band'
   | 'trace-stroke-order-no-room'
-  | 'trace-stroke-order-sampled';
+  | 'trace-stroke-order-sampled'
+  | 'trace-stroke-order-small-frame';
 
 export type Warning = {
   code: WarningCode;

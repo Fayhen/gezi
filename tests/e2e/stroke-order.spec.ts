@@ -170,6 +170,20 @@ test('a one-column grid disables the switch and says why', async ({ page }) => {
   await expect(page.getByRole('button', { name: m.calligraphy.adjustColumns })).toBeVisible();
 });
 
+test('a low band warns about small frames and raises the band to 6 mm', async ({ page }) => {
+  const link = `?v=1&m=pinyin-tian-16&pyh=5#${new URLSearchParams({ t: '你', so: '1' })}`;
+  await openEditor(page, 'en', link);
+  await openCharacters(page);
+  await expect(
+    page.getByText(
+      'With a 5 mm band, the character in the frames is 4.5 mm tall. To read the strokes clearly, use a band of 6 mm or more.',
+    ),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Use a 6 mm band' }).click();
+  await expect(page.locator('#gz-trace-strokes-message')).toHaveCount(0);
+  await expect.poll(() => page.url()).toContain('pyh=6');
+});
+
 for (const { locale, path } of LOCALE_CASES) {
   test(`the licenses page credits the Arphic data and serves its license (${locale})`, async ({
     page,

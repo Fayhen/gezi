@@ -8,6 +8,7 @@ import {
   MAX_TRACE_TEXT_LENGTH,
   type TraceConfig,
 } from '@/core/config/schema';
+import { STROKE_FRAME_MIN } from '@/core/layout/stroke-order';
 import { maxTraceCopies } from '@/core/layout/trace';
 import type { Warning, WarningCode } from '@/core/scene/types';
 import { withText } from '@/core/trace/overrides';
@@ -395,7 +396,7 @@ function strokeMessage(
   update: (trace: TraceConfig) => void,
   trace: TraceConfig,
 ): StrokeMessage {
-  const { m, t, plural } = i18n;
+  const { m, t, plural, num } = i18n;
   const rowsNeeded = Number(warning.params?.rowsNeeded);
   switch (warning.code) {
     case 'trace-stroke-order-needs-band':
@@ -419,6 +420,15 @@ function strokeMessage(
         code: warning.code,
         action: { label: m.calligraphy.adjustColumns, run: () => revealGrid('#gz-cols') },
       };
+    case 'trace-stroke-order-small-frame':
+      return {
+        tone: 'info',
+        code: warning.code,
+        action: {
+          label: t(m.calligraphy.useBand, { size: num(STROKE_FRAME_MIN) }),
+          run: () => state.edit({ pinyin: { height: STROKE_FRAME_MIN } }),
+        },
+      };
     case 'trace-stroke-order-sampled':
       return {
         tone: 'info',
@@ -441,6 +451,7 @@ const STROKE_WARNING_ORDER: readonly WarningCode[] = [
   'trace-stroke-order-needs-band',
   'trace-stroke-order-no-room',
   'trace-strokes-unavailable',
+  'trace-stroke-order-small-frame',
   'trace-stroke-order-sampled',
   'trace-missing-strokes',
 ];

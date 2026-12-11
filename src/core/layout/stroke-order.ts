@@ -16,6 +16,9 @@ export const STROKE_GLYPH_RATIO = 0.9;
 export const STROKE_NUMBER_SIZE: Mm = 2.2;
 export const STROKE_NUMBER_GAP: Mm = 0.8;
 export const STROKE_NUMBER_ROOM: Mm = STROKE_NUMBER_SIZE + STROKE_NUMBER_GAP;
+// Abaixo disso o caractere do quadro fica com menos de 5,4 mm (cerca de 15 pt) e os traços de
+// caracteres longos se misturam. O quadro segue a faixa, não a célula: trace-small-cell não serve.
+export const STROKE_FRAME_MIN: Mm = 6;
 // A faixa da célula 0 fica com o pinyin do modelo; os quadros começam na célula 1.
 const FIRST_FRAME_COL = 1;
 const PAPER_WHITE = '#FFFFFF';
@@ -262,6 +265,18 @@ function placementWarnings(grid: GridGeometry, plan: StrokeOrderPlan): Warning[]
   return undefined;
 }
 
+function smallFrameWarning(plan: StrokeOrderPlan): Warning[] {
+  const side = plan.frames?.side ?? 0;
+  if (side >= STROKE_FRAME_MIN) return [];
+  return [
+    {
+      code: 'trace-stroke-order-small-frame',
+      path: 'trace.strokeOrder',
+      params: { band: side, glyph: roundMm(side * STROKE_GLYPH_RATIO), min: STROKE_FRAME_MIN },
+    },
+  ];
+}
+
 export function strokeOrderWarnings(
   grid: GridGeometry,
   plan: StrokeOrderPlan,
@@ -281,6 +296,7 @@ export function strokeOrderWarnings(
       'trace-strokes-unavailable',
       chars.filter((char) => unavailable.has(char)),
     ),
+    ...smallFrameWarning(plan),
     ...sampledWarnings(characters, { grid, plan, rowsPerChar }),
   ];
 }

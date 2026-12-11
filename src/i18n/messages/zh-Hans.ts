@@ -201,6 +201,7 @@ export const zhHans: Messages = {
     strokeOrderHelp: '在拼音格里，每一笔一个小格',
     retry: '重试',
     useRows: '每字用 {rows}',
+    useBand: '拼音格改为 {size} mm',
     adjustColumns: '调整列数',
     loadingModels: '正在加载范字…',
     rows: { one: '1 行', other: '{count} 行' },
@@ -320,6 +321,8 @@ export const zhHans: Messages = {
     'trace-strokes-unavailable': '离线：无法下载笔顺，纸上不会有笔顺小格。',
     'trace-stroke-order-needs-band': '笔顺画在拼音格里，拼音格已关闭。',
     'trace-stroke-order-no-room': '笔顺从第 2 格上方开始，需要 2 列或更多。现在只有 {cols} 列。',
+    'trace-stroke-order-small-frame':
+      '拼音格为 {band} mm 时，笔顺小格里的字只有 {glyph} mm。要看清笔画，建议用 {min} mm 或更高的拼音格。',
     'trace-stroke-order-sampled': {
       one: '{char}有 {strokes} 画，拼音格有 {frames} 个小格，所以最后一格显示 {per} 笔新笔画。',
       other:

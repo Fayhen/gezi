@@ -288,3 +288,21 @@ describe('strokeSteps', () => {
     }
   });
 });
+
+describe('small frames', () => {
+  it('warns below a 6 mm band, because the frames follow the band, not the cell', () => {
+    const scene = layout(strokeSheet('你', { pinyin: { height: 5 } }), sources('你'));
+    expect(scene.warnings).toContainEqual({
+      code: 'trace-stroke-order-small-frame',
+      path: 'trace.strokeOrder',
+      params: { band: 5, glyph: 4.5, min: 6 },
+    });
+  });
+
+  it('does not warn at 6 mm, nor for a small cell with the default band', () => {
+    const atLimit = layout(strokeSheet('你', { pinyin: { height: 6 } }), sources('你'));
+    const smallCell = layout(strokeSheet('你', { grid: { cell: 8 } }), sources('你'));
+    expect(codes(atLimit.warnings)).not.toContain('trace-stroke-order-small-frame');
+    expect(codes(smallCell.warnings)).not.toContain('trace-stroke-order-small-frame');
+  });
+});

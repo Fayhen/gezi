@@ -202,6 +202,7 @@ export const ptBR: Messages = {
     strokeOrderHelp: 'Um quadro por traço na faixa de pinyin',
     retry: 'Tentar de novo',
     useRows: 'Usar {rows} por caractere',
+    useBand: 'Usar faixa de {size} mm',
     adjustColumns: 'Ajustar colunas',
     loadingModels: 'Carregando os modelos…',
     rows: { one: '1 linha', other: '{count} linhas' },
@@ -330,6 +331,8 @@ export const ptBR: Messages = {
       'A ordem dos traços usa a faixa de pinyin, que está desligada.',
     'trace-stroke-order-no-room':
       'A ordem dos traços começa sobre a 2ª célula e precisa de 2 colunas ou mais. A grade está com {cols}.',
+    'trace-stroke-order-small-frame':
+      'Com a faixa de {band} mm, o caractere nos quadros fica com {glyph} mm. Para ler os traços com clareza, use uma faixa de {min} mm ou mais.',
     'trace-stroke-order-sampled': {
       one: '{char} tem {strokes} traços e a faixa tem {frames} quadros, então o último quadro mostra {per} traços novos.',
       other:

@@ -200,6 +200,7 @@ export const en = {
     strokeOrderHelp: 'One frame per stroke in the pinyin band',
     retry: 'Try again',
     useRows: 'Use {rows} per character',
+    useBand: 'Use a {size} mm band',
     adjustColumns: 'Adjust columns',
     loadingModels: 'Loading the models…',
     rows: { one: '1 row', other: '{count} rows' },
@@ -326,6 +327,8 @@ export const en = {
     'trace-stroke-order-needs-band': 'The stroke order uses the pinyin band, which is off.',
     'trace-stroke-order-no-room':
       'The stroke order starts over the 2nd cell and needs 2 or more columns. The grid has {cols}.',
+    'trace-stroke-order-small-frame':
+      'With a {band} mm band, the character in the frames is {glyph} mm tall. To read the strokes clearly, use a band of {min} mm or more.',
     'trace-stroke-order-sampled': {
       one: '{char} has {strokes} strokes and the band has {frames} frames, so the last frame shows {per} new strokes.',
       other:
