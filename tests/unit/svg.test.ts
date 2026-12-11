@@ -114,19 +114,14 @@ describe('renderSvg', () => {
     expect(rendered.indexOf('<path')).toBeLessThan(rendered.indexOf('口'));
   });
 
-  it('fills overlay paths grouped by colour, one path per stroke, before the text', () => {
+  it('fills each overlay path with its colour, before the text', () => {
     const page: Page = {
       width: 20,
       height: 20,
       items: [],
       overlay: [
-        {
-          t: 'path',
-          d: [['M', 1, 1], ['L', 2, 1], ['C', 2, 2, 1, 2, 1, 1], ['Z']],
-          fill: '#BFBFBF',
-        },
-        { t: 'path', d: [['M', 3, 3], ['L', 4, 3], ['Z']], fill: '#D23F31' },
-        { t: 'path', d: [['M', 5, 5], ['L', 6, 5], ['Z']], fill: '#BFBFBF' },
+        { t: 'path', d: 'M1 1L2 1C2 2 1 2 1 1Z', fill: '#BFBFBF' },
+        { t: 'path', d: 'M3 3L4 3Z', fill: '#D23F31' },
         {
           t: 'text',
           x: 10,
@@ -141,9 +136,8 @@ describe('renderSvg', () => {
     };
     const rendered = renderSvg(page, styles, {});
     expect(rendered).toContain(
-      '<g fill="#BFBFBF"><path d="M1 1L2 1C2 2 1 2 1 1Z"/><path d="M5 5L6 5Z"/></g>',
+      '<path fill="#BFBFBF" d="M1 1L2 1C2 2 1 2 1 1Z"/><path fill="#D23F31" d="M3 3L4 3Z"/>',
     );
-    expect(rendered).toContain('<g fill="#D23F31"><path d="M3 3L4 3Z"/></g>');
-    expect(rendered.indexOf('<g fill')).toBeLessThan(rendered.indexOf('口'));
+    expect(rendered.indexOf('<path fill')).toBeLessThan(rendered.indexOf('口'));
   });
 });

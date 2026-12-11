@@ -18,7 +18,7 @@ import { lineCapFor } from '@/render/stroke';
 
 import { type ReadPath, type ReadText, readPdf } from '../support/pdf-reader';
 import { renderConfig } from '../support/render';
-import { strokeData, strokeIndex } from '../support/strokes';
+import { parsePath, strokeData, strokeIndex } from '../support/strokes';
 import { contextReadings, NIHAO, nihaoSheet, overlayPaths, withTrace } from '../support/trace';
 
 const TOLERANCE_MM = 0.01;
@@ -217,9 +217,10 @@ describe.each(Object.entries(CASES))('PDF of %s', (_, { config, options }) => {
       expected.forEach((path, index) => {
         const fill = page.fills[index];
         expect(fill?.color).toBe(path.fill.toUpperCase());
-        expect(fill?.segments.map(([op]) => op)).toEqual(path.d.map(([op]) => op));
+        const segments = parsePath(path.d);
+        expect(fill?.segments.map(([op]) => op)).toEqual(segments.map(([op]) => op));
         const actual = fill?.segments.flatMap(([, ...values]) => values) ?? [];
-        const wanted = path.d.flatMap(([, ...values]) => values);
+        const wanted = segments.flatMap(([, ...values]) => values);
         expect(
           Math.max(...actual.map((value, at) => Math.abs(value - (wanted[at] ?? 0)))),
         ).toBeLessThanOrEqual(TOLERANCE_MM);

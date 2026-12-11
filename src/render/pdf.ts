@@ -35,7 +35,6 @@ import type {
   OverlayItem,
   Page,
   PathItem,
-  PathSegment,
   RectItem,
   Scene,
   StyleKey,
@@ -134,36 +133,31 @@ function strokeOperators(group: StrokeGroup, styles: RenderStyles, pageHeight: n
   ];
 }
 
-function segmentOperator(segment: PathSegment, pageHeight: number): PDFOperator {
-  const x = (value: number) => mmToPt(value);
-  const y = (value: number) => mmToPt(pageHeight - value);
-  switch (segment[0]) {
-    case 'M':
-      return moveTo(x(segment[1]), y(segment[2]));
-    case 'L':
-      return lineTo(x(segment[1]), y(segment[2]));
-    case 'C':
-      return appendBezierCurve(
-        x(segment[1]),
-        y(segment[2]),
-        x(segment[3]),
-        y(segment[4]),
-        x(segment[5]),
-        y(segment[6]),
-      );
-    default:
-      return closePath();
+const PATH_TOKEN = /[MLCZ]|-?[\d.]+/g;
+
+type Coordinates = [number, number, number, number, number, number];
+
+function fillPathOperators(d: string, pageHeight: number): PDFOperator[] {
+  const operators: PDFOperator[] = [];
+  const tokens = d.match(PATH_TOKEN) ?? [];
+  const take = (count: number) =>
+    tokens
+      .splice(0, count)
+      .map((value, index) => mmToPt(index % 2 === 0 ? Number(value) : pageHeight - Number(value)));
+  while (tokens.length > 0) {
+    const op = tokens.shift();
+    if (op === 'M') operators.push(moveTo(...(take(2) as [number, number])));
+    else if (op === 'L') operators.push(lineTo(...(take(2) as [number, number])));
+    else if (op === 'C') operators.push(appendBezierCurve(...(take(6) as Coordinates)));
+    else operators.push(closePath());
   }
+  return operators;
 }
 
 // Cada traço é preenchido sozinho: juntar traços que se cruzam num caminho só poderia abrir
 // buracos pela regra de preenchimento.
 function fillOperators(item: PathItem, pageHeight: number): PDFOperator[] {
-  return [
-    setFillingRgbColor(...rgb(item.fill)),
-    ...item.d.map((segment) => segmentOperator(segment, pageHeight)),
-    fill(),
-  ];
+  return [setFillingRgbColor(...rgb(item.fill)), ...fillPathOperators(item.d, pageHeight), fill()];
 }
 
 function splitRuns(item: TextItem, allEntries: FontEntry[], missing: Set<string>): TextRun[] {

@@ -1,5 +1,5 @@
 import { roundMm } from '@/core/scene/round';
-import type { Mm, PathSegment } from '@/core/scene/types';
+import type { Mm } from '@/core/scene/types';
 
 // Os dados do hanzi-writer-data ficam numa caixa de 1024 unidades com o eixo Y para cima e a
 // linha de base em 900: o Hanzi Writer desenha com translate(0, 900) scale(1, -1).
@@ -52,16 +52,17 @@ function isValid({ op, values }: RawSegment): boolean {
   return values.length === ARITY[op];
 }
 
-// Um traço do hanzi-writer-data (path SVG absoluto, só M L Q C Z) em milímetros, dentro da caixa.
-export function strokeToMm(path: string, box: StrokeBox): PathSegment[] {
+// Um traço do hanzi-writer-data (path SVG absoluto, só M L Q C Z) em milímetros, dentro da caixa,
+// como path SVG só com M, L, C e Z.
+export function strokeToMm(path: string, box: StrokeBox): string {
   const place = toMm(box);
-  const segments: PathSegment[] = [];
+  const segments: string[] = [];
   let current: Point = [0, 0];
   let start: Point = [0, 0];
   for (const segment of tokenize(path).filter(isValid)) {
     const { op, values } = segment;
     if (op === 'Z') {
-      segments.push(['Z']);
+      segments.push('Z');
       current = start;
       continue;
     }
@@ -69,8 +70,8 @@ export function strokeToMm(path: string, box: StrokeBox): PathSegment[] {
     const end: Point = [values.at(-2) ?? 0, values.at(-1) ?? 0];
     const placed = place(cubic);
     if (op === 'M') start = end;
-    segments.push([op === 'Q' ? 'C' : op, ...placed] as PathSegment);
+    segments.push(`${op === 'Q' ? 'C' : op}${placed.join(' ')}`);
     current = end;
   }
-  return segments;
+  return segments.join('');
 }

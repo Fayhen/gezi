@@ -33,14 +33,9 @@ export type TextItem = {
 
 export type Item = LineItem | RectItem | TextItem;
 
-export type PathSegment =
-  | [op: 'M', x: Mm, y: Mm]
-  | [op: 'L', x: Mm, y: Mm]
-  | [op: 'C', x1: Mm, y1: Mm, x2: Mm, y2: Mm, x: Mm, y: Mm]
-  | [op: 'Z'];
-
-// Forma preenchida, só no overlay: um traço da ordem dos traços (M6).
-export type PathItem = { t: 'path'; d: PathSegment[]; fill: string };
+// Forma preenchida, só no overlay: um traço da ordem dos traços (M6). `d` é um path SVG absoluto
+// em mm, só com M, L, C e Z, para a prévia (na ilha do editor) só copiar o texto.
+export type PathItem = { t: 'path'; d: string; fill: string };
 
 export type OverlayItem = TextItem | PathItem;
 

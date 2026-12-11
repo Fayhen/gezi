@@ -11,7 +11,7 @@ import type { Item, OverlayItem, Page, PathItem } from '@/core/scene/types';
 import { traceCharacters } from '@/core/trace/characters';
 
 import { sheetConfigArbitrary, traceConfigArbitrary } from '../support/arbitraries';
-import { strokeData, strokeIndex } from '../support/strokes';
+import { pathPoints, strokeData, strokeIndex } from '../support/strokes';
 import { overlayPaths, overlayTexts } from '../support/trace';
 
 const TRACE_HAN = '你好世界着行了鹰一口的學習';
@@ -24,17 +24,8 @@ type Bounds = { left: number; top: number; right: number; bottom: number };
 
 type Drawn = Item | OverlayItem;
 
-function pathPoints(item: PathItem): [number, number][] {
-  return item.d.flatMap(([, ...values]) =>
-    Array.from({ length: values.length / 2 }, (_, index): [number, number] => [
-      values[2 * index] ?? 0,
-      values[2 * index + 1] ?? 0,
-    ]),
-  );
-}
-
 function points(item: Drawn): [number, number][] {
-  if (item.t === 'path') return pathPoints(item);
+  if (item.t === 'path') return pathPoints(item.d);
   if (item.t === 'line') {
     return [
       [item.x1, item.y1],
@@ -207,7 +198,7 @@ describe('layout properties', { timeout: PROPERTY_TIMEOUT_MS }, () => {
     const left = grid.colLefts[1];
     const right = (grid.colLefts.at(-1) ?? 0) + grid.cell;
     if (!band || left === undefined) return undefined;
-    const pts = pathPoints(path);
+    const pts = pathPoints(path.d);
     const minX = Math.min(...pts.map(([x]) => x));
     const maxX = Math.max(...pts.map(([x]) => x));
     const minY = Math.min(...pts.map(([, y]) => y));

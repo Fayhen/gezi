@@ -8,7 +8,7 @@ import { traceGray } from '@/core/layout/trace';
 import { applyOverrides, type PresetOverrides, resolvePreset } from '@/core/presets';
 import type { PathItem, Warning } from '@/core/scene/types';
 
-import { strokeData, strokeIndex } from '../support/strokes';
+import { pathPoints, strokeData, strokeIndex } from '../support/strokes';
 import { modelGlyphs, overlayPaths, withTrace } from '../support/trace';
 
 const OUTLINE = '#D23F31';
@@ -44,11 +44,11 @@ function frames(paths: PathItem[], config = strokeSheet('')): PathItem[][] {
 }
 
 function xs(path: PathItem): number[] {
-  return path.d.flatMap(([, ...values]) => values.filter((_, index) => index % 2 === 0));
+  return pathPoints(path.d).map(([x]) => x);
 }
 
 function ys(path: PathItem): number[] {
-  return path.d.flatMap(([, ...values]) => values.filter((_, index) => index % 2 === 1));
+  return pathPoints(path.d).map(([, y]) => y);
 }
 
 describe('stroke order frames (SPEC-07, M6)', () => {
