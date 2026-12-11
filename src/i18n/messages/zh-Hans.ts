@@ -198,6 +198,7 @@ export const zhHans: Messages = {
     turnOnBand: '打开拼音格',
     pickGrid: '选择其他格子',
     loadingModels: '正在加载范字…',
+    loadingSection: '正在加载汉字设置…',
     rows: { one: '1 行', other: '{count} 行' },
     copyCount: { one: '1 个', other: '{count} 个' },
     characters: { one: '1 个字', other: '{count} 个字' },

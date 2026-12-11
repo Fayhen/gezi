@@ -143,7 +143,13 @@ export default function Editor({ locale, messages }: EditorProps) {
       summary: calligraphyUi
         ? calligraphyUi.charactersSummary(config, editor.state.scene.value.summary.characters, i18n)
         : config.trace === undefined && m.panel.summaries.off,
-      content: calligraphyUi && <calligraphyUi.CharactersSection />,
+      content: calligraphyUi ? (
+        <calligraphyUi.CharactersSection />
+      ) : (
+        <p class="gz-help" role="status">
+          {m.calligraphy.loadingSection}
+        </p>
+      ),
     },
     { id: 'grid', title: m.panel.sections.grid, content: <GridSection /> },
     {

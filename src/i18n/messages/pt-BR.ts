@@ -199,6 +199,7 @@ export const ptBR: Messages = {
     turnOnBand: 'Ligar a faixa de pinyin',
     pickGrid: 'Escolher outra grade',
     loadingModels: 'Carregando os modelos…',
+    loadingSection: 'Carregando os controles de caracteres…',
     rows: { one: '1 linha', other: '{count} linhas' },
     copyCount: { one: '1 cópia', other: '{count} cópias' },
     characters: { one: '1 caractere', other: '{count} caracteres' },
