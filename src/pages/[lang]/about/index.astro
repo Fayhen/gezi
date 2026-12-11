@@ -21,6 +21,12 @@ const a = siteMessagesFor(locale).about;
   <article class="gz-text-page">
     <h1 class="gz-page-title">{a.title}</h1>
     <TextSections sections={Object.values(a.sections)} />
+    <p>
+      <a class="gz-see-all" href={GITHUB_URL}>
+        {a.github}
+        <Icon name="arrowRight" size={18} />
+      </a>
+    </p>
     <section>
       <h2>{a.version.title}</h2>
       <div class="gz-prose">
@@ -28,11 +34,5 @@ const a = siteMessagesFor(locale).about;
         <p><a href={RELEASES_URL}>{a.version.changes}</a></p>
       </div>
     </section>
-    <p>
-      <a class="gz-see-all" href={GITHUB_URL}>
-        {a.github}
-        <Icon name="arrowRight" size={18} />
-      </a>
-    </p>
   </article>
 </SitePage>
