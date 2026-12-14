@@ -26,7 +26,7 @@ export const zhHans: SiteMessages = {
     composition: '作文纸',
   },
   gallery: {
-    metaTitle: '汉字练习纸模板：田字格、米字格、拼音、作文纸 免费 PDF | Gézi',
+    metaTitle: '汉字练习纸模板：田字格、米字格、拼音、作文纸，免费 PDF | Gézi',
     metaDescription:
       '十五种免费汉字练习纸模板：田字格、米字格、四线三格和作文纸。A4 与 Letter 矢量 PDF，无需注册。',
     title: '练习纸模板',
@@ -58,7 +58,7 @@ export const zhHans: SiteMessages = {
     downloadLetter: '下载 Letter',
     customize: '在编辑器中调整',
     otherColors: '其他颜色',
-    colorLink: '下载{style}版 {paper}',
+    colorLink: '下载 {paper} {style}版',
     trust: { signup: '无需注册', ads: '没有广告', watermark: '没有水印' },
     facts: {
       label: '练习纸参数',
@@ -259,20 +259,20 @@ export const zhHans: SiteMessages = {
     sheets: {
       title: '练习纸',
       text: '你生成的练习纸以 CC0 1.0 发布：归你所有，不需要署名，也可用于商业用途，例如课堂教学和教材。',
-      strokesCaveat: '唯一的例外：笔顺图来自下方的文鼎数据，仍适用文鼎公众授权。',
+      strokesCaveat: '唯一的例外：笔顺图来自下方的文鼎数据，仍适用文鼎公众授权书。',
     },
     fonts: {
       title: '字体',
       intro:
-        '这三款字体都由本站自己提供，不经过任何第三方，采用 SIL 开源字体许可证 1.1。这三款字体也会嵌入 PDF，只包含每张练习纸用到的字符。',
+        '这三款字体都由本站自己提供，不经过任何第三方，采用 SIL 开源字体许可证 1.1。这三款字体也会嵌入 PDF，嵌入时只包含每张练习纸用到的字符。',
       sourceSans: 'Source Sans 3，Adobe 出品：界面和 PDF 的文字。',
       notoSansSc: 'Noto Sans SC，Google 与 Adobe 出品：练习纸页眉中的汉字。',
       wenkai: '霞鹜文楷（LXGW WenKai），霞鹜出品：界面中的汉字和书法练习纸上的范字。',
     },
     strokes: {
       title: '笔顺数据',
-      text: '笔顺来自 David Chanin 的 hanzi-writer-data，它源自 Make Me a Hanzi 项目，而后者基于文鼎科技（Arphic Technology）的 AR PL KaitiM 字体。这些数据采用文鼎公众授权（Arphic Public License），由本站原样提供，许可证文件放在一旁。只会下载练习纸上用到的字。不提供任何担保。',
-      licenseLink: '阅读文鼎公众授权',
+      text: '笔顺来自 David Chanin 的 hanzi-writer-data，它源自 Make Me a Hanzi 项目，而后者基于文鼎科技（Arphic Technology）的 AR PL KaitiM 字体。这些数据采用文鼎公众授权书（Arphic Public License），由本站原样提供，许可证文件随数据一并提供。只会下载练习纸上用到的字。不提供任何担保。',
+      licenseLink: '阅读文鼎公众授权书',
     },
     software: {
       title: '软件',
