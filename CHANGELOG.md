@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.1](https://github.com/Fayhen/gezi/compare/v1.3.0...v1.3.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **i18n:** apply the second review of the Chinese texts ([2afca3a](https://github.com/Fayhen/gezi/commit/2afca3ad831ef6fab971df7a817ad0cad95553b0))
+* **i18n:** apply the second review of the Chinese texts ([d21acf4](https://github.com/Fayhen/gezi/commit/d21acf49618154dc0957edf48e2a1a6fdfffd201)), closes [#59](https://github.com/Fayhen/gezi/issues/59)
+
 ## [1.3.0](https://github.com/Fayhen/gezi/compare/v1.2.0...v1.3.0) (2026-12-11)
 
 
