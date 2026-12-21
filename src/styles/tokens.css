@@ -75,7 +75,7 @@
   --gz-style-blue-line: #2F5FA7;   --gz-style-blue-guide: #9DB5DC;
 
   /* Tipografia */
-  --gz-font-ui: "Source Sans 3", system-ui, sans-serif;  /* cobre ǎ ǐ ǒ ǔ ǚ do pinyin */
+  --gz-font-ui: "Gezi Sans", system-ui, sans-serif;  /* cobre ǎ ǐ ǒ ǔ ǚ do pinyin */
   --gz-font-kai: "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", serif;  /* só para Hanzi */
   --gz-text-xs: 12px;  --gz-leading-xs: 16px;  /* legendas, tamanho nas miniaturas */
   --gz-text-sm: 14px;  --gz-leading-sm: 20px;  /* rótulos, resumos, ajuda */

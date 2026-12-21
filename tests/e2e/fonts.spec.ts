@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-import { openEditor } from './editor';
+import { siteMessagesFor } from '@/i18n/site';
+
+import { LOCALE_CASES, openEditor } from './editor';
 
 test('interface fonts come from the site, never from Google Fonts', async ({ page, baseURL }) => {
   const fontHosts = new Set<string>();
@@ -9,12 +11,14 @@ test('interface fonts come from the site, never from Google Fonts', async ({ pag
   });
   await openEditor(page);
   await page.evaluate(() => document.fonts.ready);
-  expect(await page.evaluate(() => document.fonts.check('16px "Source Sans 3"'))).toBe(true);
+  expect(await page.evaluate(() => document.fonts.check('16px "Gezi Sans"'))).toBe(true);
   expect(await page.evaluate(() => document.fonts.check('16px "LXGW WenKai"', '田'))).toBe(true);
   const loadedFaces = await page.evaluate(() =>
     [...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family),
   );
-  expect(loadedFaces).toContain('Source Sans 3');
+  expect(loadedFaces).toContain('Gezi Sans');
+  // A Adobe reserva o nome "Source": a interface só carrega o corte renomeado.
+  expect(loadedFaces).not.toContain('Source Sans 3');
   expect([...fontHosts]).toEqual([new URL(baseURL ?? '').host]);
   expect(
     await page.evaluate(() =>
@@ -56,3 +60,23 @@ test('header Hanzi in the preview use Noto Sans SC, loaded only with a header', 
   expect(loaded.length).toBeGreaterThan(0);
   expect(loaded.length).toBeLessThanOrEqual(HEADER_HANZI.length);
 });
+
+for (const { locale, path } of LOCALE_CASES) {
+  test(`the licenses page serves the font license with every copyright notice (${locale})`, async ({
+    page,
+    request,
+  }) => {
+    const l = siteMessagesFor(locale).licenses;
+    await page.goto(`${path}licenses/`);
+    const href = await page
+      .getByText(l.fonts.intro)
+      .getByRole('link', { name: l.licenseLink })
+      .getAttribute('href');
+    expect(href).toMatch(/\/fonts\/OFL\.txt$/);
+    const response = await request.get(href ?? '');
+    expect(response.status()).toBe(200);
+    const text = await response.text();
+    expect(text).toContain('SIL OPEN FONT LICENSE Version 1.1');
+    expect(text).toContain("Reserved Font Name '霞鹜'");
+  });
+}

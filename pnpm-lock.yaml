@@ -215,6 +215,9 @@ importers:
       hanzi-writer-data:
         specifier: 2.0.1
         version: 2.0.1
+      lxgw-wenkai-gb-web:
+        specifier: ^1.530.0
+        version: 1.530.0
       pinyin-pro:
         specifier: ^3.29.5
         version: 3.29.5
@@ -2013,6 +2016,9 @@ packages:
 
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
+
+  lxgw-wenkai-gb-web@1.530.0:
+    resolution: {integrity: sha512-hZ2FQTK56R40/UUMGxYrcoq8QP8KDKvTPLR7n3j6g/3Nj0l4RIAdqGnR9e/9hfel8sadCgmRaHBbHn5C+9y6ZQ==}
 
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
@@ -4357,6 +4363,8 @@ snapshots:
   lru-cache@5.1.1:
     dependencies:
       yallist: 3.1.1
+
+  lxgw-wenkai-gb-web@1.530.0: {}
 
   magic-string@0.30.21:
     dependencies:

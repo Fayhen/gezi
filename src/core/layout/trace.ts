@@ -19,7 +19,7 @@ export type TraceLayoutOptions = TraceSources;
 
 export const MODEL_SIZE_RATIO = 0.85;
 
-// Centro do corpo ideográfico da LXGW WenKai acima da linha de base, em em: OS/2 typoAscender 880
+// Centro do corpo ideográfico da LXGW WenKai GB acima da linha de base, em em: OS/2 typoAscender 880
 // e typoDescender −120 (unitsPerEm 1000). tests/unit/model-font.test.ts confere contra a fonte.
 export const MODEL_EM_CENTER = 0.38;
 

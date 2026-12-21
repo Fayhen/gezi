@@ -8,7 +8,11 @@ import subsetFont from 'subset-font';
 
 import { KAI_TEXT } from '@/i18n/kai-text.ts';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+import { addLicenseNames, LICENSE_NAME_IDS, renameFont } from './font-names.mjs';
+
+const SCRIPT = fileURLToPath(import.meta.url);
+const FONT_NAMES_MODULE = fileURLToPath(new URL('./font-names.mjs', import.meta.url));
+const root = join(dirname(SCRIPT), '..');
 const outDir = join(root, 'public', 'fonts');
 const stylesDir = join(root, 'src', 'styles', 'generated');
 const require = createRequire(import.meta.url);
@@ -19,11 +23,21 @@ const LATIN_1 = range(0xa0, 0xff);
 const COMMON_PUNCTUATION = '–—‘’“”…';
 const PINYIN_VOWELS = 'āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü';
 
+const UI_SANS_FAMILY = 'Gezi Sans';
+const UI_SANS_STYLES = { 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold' };
+
 const FAMILIES = [
+  // Os woff2 do Fontsource já são cortes do Google Fonts, e as conversões para sfnt também são
+  // versões modificadas; a Adobe reserva o nome "Source" (OFL). Tudo sai como Gezi Sans.
   {
     id: 'source-sans-3',
     package: '@fontsource/source-sans-3',
-    postscriptName: 'SourceSans3-Regular',
+    postscriptName: 'GeziSans-Regular',
+    servedAs: {
+      family: UI_SANS_FAMILY,
+      fullName: UI_SANS_FAMILY,
+      postscriptName: 'GeziSans-Regular',
+    },
   },
   { id: 'noto-sans-sc', package: '@fontsource/noto-sans-sc', postscriptName: 'NotoSansSC-Regular' },
 ];
@@ -49,13 +63,14 @@ function parseUnicodeRange(value) {
   });
 }
 
-async function readSlices(family) {
+async function readSlices(family, weight = 400) {
   const packageDir = dirname(require.resolve(`${family.package}/package.json`));
-  const css = await readFile(join(packageDir, '400.css'), 'utf8');
+  const css = await readFile(join(packageDir, `${weight}.css`), 'utf8');
   const faces = css.matchAll(/url\(\.\/files\/([^)]+\.woff2)\)[^;]*;\s*unicode-range:\s*([^;]+);/g);
   return [...faces].map(([, file, unicodeRange]) => ({
     family: family.id,
     postscriptName: family.postscriptName,
+    servedAs: family.servedAs,
     file,
     source: join(packageDir, 'files', file),
     ranges: parseUnicodeRange(unicodeRange),
@@ -87,12 +102,24 @@ function toRanges(codePoints) {
   return ranges;
 }
 
+function servedFont(sfnt, slice) {
+  return addLicenseNames(slice.servedAs ? renameFont(sfnt, slice.servedAs) : sfnt);
+}
+
+function toWoff2(sfnt) {
+  return subsetFont(sfnt, null, {
+    targetFormat: 'woff2',
+    keepAllGlyphs: true,
+    preserveNameIds: LICENSE_NAME_IDS,
+  });
+}
+
 async function cutBaseFont(name, slice, codePoints) {
   const target = join(outDir, name);
-  if (!(await isFresh(target, [slice.source, fileURLToPath(import.meta.url)]))) {
+  if (!(await isFresh(target, [slice.source, SCRIPT, FONT_NAMES_MODULE]))) {
     const text = String.fromCodePoint(...codePoints);
     const cut = await subsetFont(await readFile(slice.source), text, { targetFormat: 'sfnt' });
-    await writeFile(target, cut);
+    await writeFile(target, servedFont(cut, slice));
   }
   return { file: name, ranges: toRanges(codePoints), postscriptName: slice.postscriptName };
 }
@@ -141,16 +168,55 @@ async function convertSlices(slices) {
     slices.map(async (slice) => {
       const file = `slices/${slice.file.replace(/\.woff2$/, '.ttf')}`;
       const target = join(outDir, file);
-      if (!(await isFresh(target, [slice.source]))) {
+      if (!(await isFresh(target, [slice.source, SCRIPT, FONT_NAMES_MODULE]))) {
         const sfnt = await subsetFont(await readFile(slice.source), null, {
           targetFormat: 'sfnt',
           keepAllGlyphs: true,
         });
-        await writeFile(target, sfnt);
+        await writeFile(target, servedFont(sfnt, slice));
       }
       return { file, ranges: slice.ranges, postscriptName: POSTSCRIPT_NAMES[slice.family] };
     }),
   );
+}
+
+// A interface usa os quatro pesos com as fatias de unicode-range do Fontsource, renomeados.
+async function cutUiSans() {
+  const family = FAMILIES.find(({ id }) => id === 'source-sans-3');
+  const css = join(stylesDir, 'gezi-sans.css');
+  const dir = join(stylesDir, 'sans');
+  const weights = Object.keys(UI_SANS_STYLES).map(Number);
+  const faces = (
+    await Promise.all(
+      weights.map(async (weight) =>
+        (await readSlices(family, weight)).map((slice) => ({ ...slice, weight })),
+      ),
+    )
+  ).flat();
+  const sources = [...faces.map(({ source }) => source), SCRIPT, FONT_NAMES_MODULE];
+  const fresh = await Promise.all([css, dir].map((output) => isFresh(output, sources)));
+  if (fresh.every(Boolean)) return;
+  await rm(dir, { recursive: true, force: true });
+  await mkdir(dir, { recursive: true });
+  const rules = await Promise.all(
+    faces.map(async ({ file, source, ranges, weight }) => {
+      const style = UI_SANS_STYLES[weight];
+      const sfnt = await subsetFont(await readFile(source), null, {
+        targetFormat: 'sfnt',
+        keepAllGlyphs: true,
+      });
+      const renamed = renameFont(sfnt, {
+        family: UI_SANS_FAMILY,
+        subfamily: style,
+        fullName: `${UI_SANS_FAMILY} ${style}`,
+        postscriptName: `GeziSans-${style}`,
+      });
+      const served = file.replace(/^source-sans-3/, 'gezi-sans');
+      await writeFile(join(dir, served), await toWoff2(addLicenseNames(renamed)));
+      return `@font-face {\n  font-family: '${UI_SANS_FAMILY}';\n  font-style: normal;\n  font-display: swap;\n  font-weight: ${weight};\n  src: url('./sans/${served}') format('woff2');\n  unicode-range: ${unicodeRange(ranges)};\n}\n`;
+    }),
+  );
+  await writeFile(css, rules.join(''));
 }
 
 // O pacote da LXGW WenKai traz a fonte inteira (7 MB) num arquivo só; a interface
@@ -166,16 +232,21 @@ async function cutKaiFont() {
   } catch {
     builtText = undefined;
   }
-  if (builtText === KAI_TEXT && (await isFresh(target, [source]))) return;
+  const sources = [source, SCRIPT, FONT_NAMES_MODULE];
+  if (builtText === KAI_TEXT && (await isFresh(target, sources))) return;
   await mkdir(stylesDir, { recursive: true });
-  const cut = await subsetFont(await readFile(source), KAI_TEXT, { targetFormat: 'woff2' });
-  await writeFile(target, cut);
+  const cut = await subsetFont(await readFile(source), KAI_TEXT, { targetFormat: 'sfnt' });
+  await writeFile(target, await toWoff2(addLicenseNames(cut)));
   await writeFile(textFile, KAI_TEXT);
 }
 
 const MODEL_FAMILY = 'Gezi Model Kai';
+const MODEL_NAMES = {
+  family: MODEL_FAMILY,
+  fullName: MODEL_FAMILY,
+  postscriptName: 'GeziModelKai-Regular',
+};
 const HAN = /\p{Script=Han}/u;
-const MODEL_REMAINDER_SLICE = 250;
 
 function unicodeRange(ranges) {
   const hex = (codePoint) => codePoint.toString(16).toUpperCase();
@@ -184,59 +255,58 @@ function unicodeRange(ranges) {
     .join(', ');
 }
 
-// Fatias da fonte modelo pela mesma partição por frequência da Noto Sans SC; o que ela não cobre
-// vai em fatias de 250. A prévia baixa só as fatias woff2 dos caracteres digitados e o worker
-// embute a partir das fatias sfnt (o fontkit não corta woff2).
-function modelSliceMembers(codePoints, notoSlices) {
-  const assigned = new Set();
-  const slices = notoSlices.map((slice) => {
-    const members = codePoints.filter(
-      (codePoint) => !assigned.has(codePoint) && covers(slice, codePoint),
-    );
-    for (const codePoint of members) assigned.add(codePoint);
-    return members;
-  });
-  const rest = codePoints.filter((codePoint) => !assigned.has(codePoint));
-  for (let start = 0; start < rest.length; start += MODEL_REMAINDER_SLICE) {
-    slices.push(rest.slice(start, start + MODEL_REMAINDER_SLICE));
-  }
-  return slices.filter((members) => members.length > 0);
+// A LXGW WenKai GB segue o 通用规范汉字表, como o hanzi-writer-data (亠 com ponto em 六 文 市).
+// O pacote só traz a fonte já fatiada por frequência (cn-font-split); as fatias dele viram as
+// nossas, só com os Han.
+async function modelFontSlices() {
+  const packageDir = dirname(require.resolve('lxgw-wenkai-gb-web/package.json'));
+  const dir = join(packageDir, 'lxgwwenkaigb-regular');
+  const css = join(dir, 'result.css');
+  const files = [...(await readFile(css, 'utf8')).matchAll(/url\("\.\/(\d+)\.woff2"\)/g)]
+    .map(([, number]) => Number(number))
+    .sort((a, b) => a - b)
+    .map((number) => join(dir, `${number}.woff2`));
+  return { css, files };
 }
 
-async function cutModelFont(notoSlices) {
-  const packageDir = dirname(require.resolve('@fontsource/lxgw-wenkai/package.json'));
-  const source = join(packageDir, 'files', 'lxgw-wenkai-latin-500-normal.woff2');
-  const catalog = join(outDir, 'model.json');
-  const coverageFile = join(outDir, 'model-coverage.json');
-  const css = join(stylesDir, 'model-kai.css');
-  // A partição vem do CSS da Noto Sans SC; apagar uma pasta model/ também obriga a refazer.
-  const notoCss = join(dirname(dirname(notoSlices[0].source)), '400.css');
-  const sources = [source, notoCss, fileURLToPath(import.meta.url)];
-  const outputs = [catalog, coverageFile, css, join(outDir, 'model'), join(stylesDir, 'model')];
-  const fresh = await Promise.all(outputs.map((output) => isFresh(output, sources)));
-  if (fresh.every(Boolean)) return;
-  const full = await subsetFont(await readFile(source), null, {
+async function cutModelSlice(source) {
+  const sfnt = await subsetFont(await readFile(source), null, {
     targetFormat: 'sfnt',
     keepAllGlyphs: true,
   });
-  const font = fontkit.create(full);
   // Só os Han: uma fatia com U+0020 seria baixada em toda prévia, porque o navegador tira as
   // métricas da linha da face que cobre o espaço ("first available font" do CSS Fonts).
-  const codePoints = [...font.characterSet]
+  const members = [...fontkit.create(sfnt).characterSet]
     .filter((codePoint) => HAN.test(String.fromCodePoint(codePoint)))
     .sort((a, b) => a - b);
-  const slices = modelSliceMembers(codePoints, notoSlices);
+  if (members.length === 0) return undefined;
+  const text = String.fromCodePoint(...members);
+  const cut = addLicenseNames(
+    renameFont(await subsetFont(sfnt, text, { targetFormat: 'sfnt' }), MODEL_NAMES),
+  );
+  const woff2 = await toWoff2(cut);
+  return { members, sfnt: cut, woff2 };
+}
+
+// A prévia baixa só as fatias woff2 dos caracteres digitados e o worker embute a partir das
+// fatias sfnt (o fontkit não corta woff2).
+async function cutModelFont() {
+  const catalog = join(outDir, 'model.json');
+  const coverageFile = join(outDir, 'model-coverage.json');
+  const css = join(stylesDir, 'model-kai.css');
+  const { css: sourceCss, files: sourceFiles } = await modelFontSlices();
+  const sources = [sourceCss, SCRIPT, FONT_NAMES_MODULE];
+  // Apagar uma pasta model/ também obriga a refazer.
+  const outputs = [catalog, coverageFile, css, join(outDir, 'model'), join(stylesDir, 'model')];
+  const fresh = await Promise.all(outputs.map((output) => isFresh(output, sources)));
+  if (fresh.every(Boolean)) return;
+  const cuts = (await Promise.all(sourceFiles.map(cutModelSlice))).filter(Boolean);
   await rm(join(outDir, 'model'), { recursive: true, force: true });
   await rm(join(stylesDir, 'model'), { recursive: true, force: true });
   await mkdir(join(outDir, 'model'), { recursive: true });
   await mkdir(join(stylesDir, 'model'), { recursive: true });
   const files = await Promise.all(
-    slices.map(async (members, index) => {
-      const text = String.fromCodePoint(...members);
-      const [woff2, sfnt] = await Promise.all([
-        subsetFont(full, text, { targetFormat: 'woff2' }),
-        subsetFont(full, text, { targetFormat: 'sfnt' }),
-      ]);
+    cuts.map(async ({ members, sfnt, woff2 }, index) => {
       await writeFile(join(stylesDir, 'model', `model-${index}.woff2`), woff2);
       await writeFile(join(outDir, 'model', `model-${index}.ttf`), sfnt);
       return { index, ranges: toRanges(members) };
@@ -250,20 +320,71 @@ async function cutModelFont(notoSlices) {
   const entries = files.map(({ index, ranges }) => ({
     file: `model/model-${index}.ttf`,
     ranges,
-    postscriptName: font.postscriptName,
+    postscriptName: MODEL_NAMES.postscriptName,
   }));
   await writeFile(catalog, `${JSON.stringify(entries)}\n`);
   // A interface só precisa saber se a fonte tem o caractere: as faixas, sem as fatias.
+  const codePoints = cuts.flatMap(({ members }) => members);
   await writeFile(coverageFile, `${JSON.stringify(toRanges(codePoints))}\n`);
+}
+
+// A OFL pede o aviso de copyright e a licença junto de cada cópia (condição 2). Os cortes só
+// levam o aviso; os avisos saem das próprias fontes, porque o LICENSE do Fontsource da Source
+// Sans 3 e da Noto Sans SC diz só "Google Inc.".
+// OFL §4: o nome dos autores não pode endossar as versões modificadas.
+const MODIFIED_VERSIONS = `Modified Versions
+
+${UI_SANS_FAMILY} is Source Sans 3 and ${MODEL_FAMILY} is LXGW WenKai GB, renamed
+because their authors reserve the original names. The Noto Sans SC and LXGW
+WenKai files keep their names: Noto Sans SC reserves only "Source", which its
+name does not use, and the LXGW WenKai version served here reserves no name.
+All of these files are cut down, to the characters the site uses or to
+unicode-range slices, converted between WOFF2 and TrueType where needed, and
+carry this license in their metadata. They remain under the SIL Open Font
+License, Version 1.1. Neither Adobe, Google nor LXGW endorses these Modified
+Versions.`;
+
+async function writeFontLicense() {
+  const licensed = [
+    {
+      name: `Source Sans 3, served as ${UI_SANS_FAMILY}`,
+      file: join(outDir, 'ui-latin.ttf'),
+    },
+    { name: 'Noto Sans SC', file: join(outDir, 'ui-cjk-0.ttf') },
+    { name: 'LXGW WenKai', file: join(stylesDir, 'ui-kai.woff2') },
+    {
+      name: `LXGW WenKai GB, served as ${MODEL_FAMILY}`,
+      file: join(outDir, 'model', 'model-0.ttf'),
+    },
+  ];
+  const notices = await Promise.all(
+    licensed.map(async ({ name, file }) => {
+      const { copyright } = fontkit.create(await readFile(file));
+      return `${name}\n${copyright.replace(/\r/g, '')}`;
+    }),
+  );
+  const packageDir = dirname(require.resolve('@fontsource/noto-sans-sc/package.json'));
+  const license = (await readFile(join(packageDir, 'LICENSE'), 'utf8')).replace(/\r/g, '');
+  const licenseStart = license.indexOf('-----');
+  if (licenseStart === -1)
+    throw new Error('No OFL text after the copyright notice in the Noto Sans SC LICENSE');
+  const header =
+    'Gézi serves these fonts under the SIL Open Font License, Version 1.1.\n' +
+    'This license is copied below, and is also available with a FAQ at:\n' +
+    'https://openfontlicense.org';
+  const text = [header, ...notices, MODIFIED_VERSIONS, license.slice(licenseStart)].join('\n\n');
+  await writeFile(join(outDir, 'OFL.txt'), text);
 }
 
 await mkdir(outDir, { recursive: true });
 await cutKaiFont();
+await cutUiSans();
 const slicesByFamily = Object.fromEntries(
   await Promise.all(FAMILIES.map(async (family) => [family.id, await readSlices(family)])),
 );
-await cutModelFont(slicesByFamily['noto-sans-sc']);
+await cutModelFont();
 const base = await baseFonts(slicesByFamily);
 const slices = await convertSlices(FAMILIES.flatMap((family) => slicesByFamily[family.id]));
 await writeFile(join(outDir, 'base.json'), `${JSON.stringify(base)}\n`);
 await writeFile(join(outDir, 'slices.json'), `${JSON.stringify(slices)}\n`);
+await writeFontLicense();
