@@ -67,6 +67,8 @@
   --gz-preset-thumb-h-compact: 90px; /* bloco "Ver todos" da mesma faixa */
 
   /* Prévia e bandeja — 01-editor, 08-estados */
+  --gz-preview-pad-top: 72px; /* espaço da barra da prévia sobre a folha */
+  --gz-preview-pad-bottom: 150px; /* espaço da bandeja sob a folha */
   --gz-zoom-level-min-w: 52px;
   --gz-toolbar-divider-h: 24px;
   --gz-tray-divider-h: 28px;

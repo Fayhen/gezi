@@ -7,6 +7,7 @@ import { Icon } from '@/ui/icons/Icon';
 import { previewAlt } from '@/ui/sheet-text';
 import type { PreviewUnit } from '@/ui/state/storage';
 
+import { PageNavigation } from './PageNavigation';
 import { PreviewRulerControls } from './PreviewRulerControls';
 import { Ruler } from './Rulers';
 import { SheetPreview } from './SheetPreview';
@@ -124,10 +125,12 @@ export function PreviewViewport({ variant, onOpenFullscreen, onClose }: PreviewV
   const scroller = useRef<HTMLDivElement>(null);
   const [available, setAvailable] = useState<Size>({ width: 0, height: 0 });
   const [zoom, setZoom] = useState<Zoom>('fit');
+  const [selectedPage, setSelectedPage] = useState(0);
 
   const config = state.config.value;
   const scene = state.scene.value;
-  const page = scene.pages[0];
+  const pageIndex = Math.min(selectedPage, scene.pages.length - 1);
+  const page = scene.pages[pageIndex];
   const { rulers, unit } = preview.value;
   const measured = available.width > 0 && available.height > 0;
   const showRulers = rulers && measured;
@@ -157,22 +160,27 @@ export function PreviewViewport({ variant, onOpenFullscreen, onClose }: PreviewV
   const dimension = (mm: number) => (inches ? num(mm / MM_PER_INCH, 2) : num(mm, 1));
   const { margins } = config.page;
   const pages = num(scene.summary.pages);
+  const pageNumber = num(pageIndex + 1);
 
   return (
     <div class={`gz-viewport gz-viewport-${variant}`}>
       <div class="gz-preview-toolbar">
-        <p class="gz-page-info">
-          <span class="gz-page-info-long">
-            {t(m.preview.pageInfo, {
-              pages,
-              paper: config.page.size,
-              width: dimension(page.width),
-              height: dimension(page.height),
-              unit: inches ? m.units.in : m.units.mm,
-            })}
-          </span>
-          <span class="gz-page-info-short">{t(m.preview.pageCount, { pages })}</span>
-        </p>
+        <PageNavigation
+          id={`gz-page-thumbnails-${variant}`}
+          pages={scene.pages}
+          styles={config.style}
+          selected={pageIndex}
+          onSelect={setSelectedPage}
+          info={t(m.preview.pageInfo, {
+            page: pageNumber,
+            pages,
+            paper: config.page.size,
+            width: dimension(page.width),
+            height: dimension(page.height),
+            unit: inches ? m.units.in : m.units.mm,
+          })}
+          shortInfo={t(m.preview.pageCount, { page: pageNumber, pages })}
+        />
         <div class="gz-preview-tools">
           <ZoomControls scale={scale} zoom={zoom} onZoom={setZoom} />
           <div class={variant === 'stage' ? 'gz-desktop-only' : undefined}>

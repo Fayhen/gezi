@@ -235,8 +235,11 @@ export const en = {
   },
   preview: {
     label: 'Sheet preview',
-    pageInfo: 'Page 1 of {pages} · {paper}, {width} × {height} {unit}',
-    pageCount: '1 of {pages}',
+    pageInfo: 'Page {page} of {pages} · {paper}, {width} × {height} {unit}',
+    pageCount: '{page} of {pages}',
+    pages: 'Pages',
+    pageList: 'Sheet pages',
+    pageNumber: 'Page {page}',
     zoom: 'Zoom',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',

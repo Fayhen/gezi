@@ -234,8 +234,11 @@ export const zhHans: Messages = {
   },
   preview: {
     label: '纸张预览',
-    pageInfo: '第 1 页，共 {pages} 页 · {paper}，{width} × {height} {unit}',
-    pageCount: '1 / {pages}',
+    pageInfo: '第 {page} 页，共 {pages} 页 · {paper}，{width} × {height} {unit}',
+    pageCount: '{page} / {pages}',
+    pages: '页面',
+    pageList: '各页缩略图',
+    pageNumber: '第 {page} 页',
     zoom: '缩放',
     zoomIn: '放大',
     zoomOut: '缩小',

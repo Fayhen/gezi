@@ -27,6 +27,20 @@ test('the full-screen preview zooms so the guides stay readable', async ({ page 
   await expect(dialog).toBeHidden();
 });
 
+test('the full-screen preview opens another page of a 2-page sheet', async ({ page }) => {
+  await openEditor(page, 'en', '?v=1&m=composition-420-tian&pages=2');
+  await expect(
+    page.locator('.gz-stage').getByRole('button', { name: m.preview.pages }),
+  ).toBeHidden();
+  await page.getByRole('button', { name: m.preview.fullscreen }).click();
+  const dialog = page.getByRole('dialog', { name: m.preview.label });
+  await dialog.getByRole('button', { name: m.preview.pages, exact: true }).click();
+  const pages = dialog.getByRole('navigation', { name: m.preview.pageList });
+  await expect(pages).toBeInViewport();
+  await pages.getByRole('button', { name: 'Page 2', exact: true }).click();
+  await expect(dialog.getByText('2 of 2', { exact: true })).toBeVisible();
+});
+
 test('the drawer tabs follow the arrow keys and Download stays in view', async ({ page }) => {
   await openEditor(page);
   await expect(page.getByRole('button', { name: m.actions.download })).toBeInViewport();
