@@ -32,13 +32,12 @@ function PageThumbnails({ id, pages, styles, selected, onSelect }: PageThumbnail
               <button
                 type="button"
                 class="gz-page-thumbnail"
-                aria-label={t(m.preview.pageNumber, { page: number })}
                 aria-current={index === selected ? 'page' : undefined}
                 onClick={() => onSelect(index)}
               >
                 <SheetPreview page={page} styles={styles} class="gz-page-thumbnail-sheet" />
-                <span class="gz-page-thumbnail-number" aria-hidden="true">
-                  {number}
+                <span class="gz-page-thumbnail-label">
+                  {t(m.preview.pageNumber, { page: number })}
                 </span>
               </button>
             </li>
