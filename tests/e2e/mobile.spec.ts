@@ -55,6 +55,24 @@ test('the full-screen preview keeps the zoom on top and the pages at the bottom'
   await expect(count).toHaveText('1 of 2');
 });
 
+test('the page picked in full screen stays when it closes and opens again', async ({ page }) => {
+  await openEditor(page, 'en', '?v=1&m=composition-420-tian&pages=3');
+  const openFullscreen = page.getByRole('button', { name: m.preview.fullscreen });
+  const dialog = page.getByRole('dialog', { name: m.preview.label });
+  await openFullscreen.click();
+  const { count, next } = pageStepper(dialog, m);
+  await next.click();
+  await next.click();
+  await expect(count).toHaveText('3 of 3');
+
+  await dialog.getByRole('button', { name: m.preview.closeFullscreen }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.gz-stage .gz-page-info-short')).toHaveText('3 of 3');
+
+  await openFullscreen.click();
+  await expect(count).toHaveText('3 of 3');
+});
+
 test('the drawer tabs follow the arrow keys and Download stays in view', async ({ page }) => {
   await openEditor(page);
   await expect(page.getByRole('button', { name: m.actions.download })).toBeInViewport();

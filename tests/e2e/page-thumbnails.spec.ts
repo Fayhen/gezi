@@ -100,3 +100,21 @@ test('the page controls keep their touch targets when the thumbnails overflow', 
     expect((await control.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   }
 });
+
+test('after the sheet shrinks and grows back, the preview stays on the page it showed', async ({
+  page,
+}) => {
+  await openEditor(page, 'en', '?v=1&m=composition-420-tian&pages=5');
+  const { count, next } = pageStepper(stage(page), m);
+  for (let step = 0; step < 4; step++) await next.click();
+  await expect(count).toHaveText('5 of 5');
+
+  const heading = page.locator('#gz-heading-page');
+  if ((await heading.getAttribute('aria-expanded')) === 'false') await heading.click();
+  const fewer = page.getByRole('button', { name: m.page.fewerPages });
+  const more = page.getByRole('button', { name: m.page.morePages });
+  for (let step = 0; step < 3; step++) await fewer.click();
+  await expect(count).toHaveText('2 of 2');
+  for (let step = 0; step < 3; step++) await more.click();
+  await expect(count).toHaveText('2 of 5');
+});

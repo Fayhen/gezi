@@ -9,6 +9,7 @@ import type { PreviewUnit } from '@/ui/state/storage';
 
 import { PageNavigation } from './PageNavigation';
 import { PreviewRulerControls } from './PreviewRulerControls';
+import { clampedPage } from './page-selection';
 import { Ruler } from './Rulers';
 import { SheetPreview } from './SheetPreview';
 import { CSS_PX_PER_MM, fitZoom, type Zoom, zoomIn, zoomOut } from './zoom';
@@ -121,15 +122,14 @@ function PreviewRulers({ page, margins, pxPerMm, unit }: PreviewRulersProps) {
 export function PreviewViewport({ variant, onOpenFullscreen, onClose }: PreviewViewportProps) {
   const i18n = useI18n();
   const { m, t, num } = i18n;
-  const { state, preview } = useEditor();
+  const { state, preview, selectedPage } = useEditor();
   const scroller = useRef<HTMLDivElement>(null);
   const [available, setAvailable] = useState<Size>({ width: 0, height: 0 });
   const [zoom, setZoom] = useState<Zoom>('fit');
-  const [selectedPage, setSelectedPage] = useState(0);
 
   const config = state.config.value;
   const scene = state.scene.value;
-  const pageIndex = Math.min(selectedPage, scene.pages.length - 1);
+  const pageIndex = clampedPage(selectedPage.value, scene.pages.length);
   const page = scene.pages[pageIndex];
   const { rulers, unit } = preview.value;
   const measured = available.width > 0 && available.height > 0;
@@ -170,7 +170,9 @@ export function PreviewViewport({ variant, onOpenFullscreen, onClose }: PreviewV
           pages={scene.pages}
           styles={config.style}
           selected={pageIndex}
-          onSelect={setSelectedPage}
+          onSelect={(index) => {
+            selectedPage.value = index;
+          }}
           info={t(m.preview.pageInfo, {
             page: pageNumber,
             pages,

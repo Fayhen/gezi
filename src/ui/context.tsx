@@ -37,6 +37,7 @@ export type Editor = {
   state: EditorState;
   storage: EditorStorage;
   preview: Signal<PreviewPrefs>;
+  selectedPage: Signal<number>;
 };
 
 export function createPreviewPrefs(prefs: PreviewPrefs): Signal<PreviewPrefs> {
