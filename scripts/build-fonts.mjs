@@ -8,7 +8,7 @@ import subsetFont from 'subset-font';
 
 import { KAI_TEXT } from '@/i18n/kai-text.ts';
 
-import { renameFont } from './font-names.mjs';
+import { addLicenseNames, LICENSE_NAME_IDS, renameFont } from './font-names.mjs';
 
 const SCRIPT = fileURLToPath(import.meta.url);
 const FONT_NAMES_MODULE = fileURLToPath(new URL('./font-names.mjs', import.meta.url));
@@ -95,8 +95,16 @@ function toRanges(codePoints) {
   return ranges;
 }
 
-function withServedName(sfnt, slice) {
-  return slice.servedAs ? renameFont(sfnt, slice.servedAs) : sfnt;
+function servedFont(sfnt, slice) {
+  return addLicenseNames(slice.servedAs ? renameFont(sfnt, slice.servedAs) : sfnt);
+}
+
+function toWoff2(sfnt) {
+  return subsetFont(sfnt, null, {
+    targetFormat: 'woff2',
+    keepAllGlyphs: true,
+    preserveNameIds: LICENSE_NAME_IDS,
+  });
 }
 
 async function cutBaseFont(name, slice, codePoints) {
@@ -104,7 +112,7 @@ async function cutBaseFont(name, slice, codePoints) {
   if (!(await isFresh(target, [slice.source, SCRIPT, FONT_NAMES_MODULE]))) {
     const text = String.fromCodePoint(...codePoints);
     const cut = await subsetFont(await readFile(slice.source), text, { targetFormat: 'sfnt' });
-    await writeFile(target, withServedName(cut, slice));
+    await writeFile(target, servedFont(cut, slice));
   }
   return { file: name, ranges: toRanges(codePoints), postscriptName: slice.postscriptName };
 }
@@ -158,7 +166,7 @@ async function convertSlices(slices) {
           targetFormat: 'sfnt',
           keepAllGlyphs: true,
         });
-        await writeFile(target, withServedName(sfnt, slice));
+        await writeFile(target, servedFont(sfnt, slice));
       }
       return { file, ranges: slice.ranges, postscriptName: POSTSCRIPT_NAMES[slice.family] };
     }),
@@ -178,10 +186,11 @@ async function cutKaiFont() {
   } catch {
     builtText = undefined;
   }
-  if (builtText === KAI_TEXT && (await isFresh(target, [source]))) return;
+  const sources = [source, SCRIPT, FONT_NAMES_MODULE];
+  if (builtText === KAI_TEXT && (await isFresh(target, sources))) return;
   await mkdir(stylesDir, { recursive: true });
-  const cut = await subsetFont(await readFile(source), KAI_TEXT, { targetFormat: 'woff2' });
-  await writeFile(target, cut);
+  const cut = await subsetFont(await readFile(source), KAI_TEXT, { targetFormat: 'sfnt' });
+  await writeFile(target, await toWoff2(addLicenseNames(cut)));
   await writeFile(textFile, KAI_TEXT);
 }
 
@@ -226,8 +235,10 @@ async function cutModelSlice(source) {
     .sort((a, b) => a - b);
   if (members.length === 0) return undefined;
   const text = String.fromCodePoint(...members);
-  const cut = renameFont(await subsetFont(sfnt, text, { targetFormat: 'sfnt' }), MODEL_NAMES);
-  const woff2 = await subsetFont(cut, text, { targetFormat: 'woff2' });
+  const cut = addLicenseNames(
+    renameFont(await subsetFont(sfnt, text, { targetFormat: 'sfnt' }), MODEL_NAMES),
+  );
+  const woff2 = await toWoff2(cut);
   return { members, sfnt: cut, woff2 };
 }
 

@@ -10,6 +10,11 @@ const TYPOGRAPHIC_FAMILY = 16;
 const COMPATIBLE_FULL_NAME = 18;
 const WWS_FAMILY = 21;
 const VARIATIONS_POSTSCRIPT_PREFIX = 25;
+const LICENSE_DESCRIPTION = 13;
+const LICENSE_URL = 14;
+export const LICENSE_NAME_IDS = [LICENSE_DESCRIPTION, LICENSE_URL];
+const OFL_URL = 'https://openfontlicense.org';
+const OFL_DESCRIPTION = `This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: ${OFL_URL}`;
 const NAME_IDS_WITH_FAMILY = new Set([
   FAMILY,
   UNIQUE_ID,
@@ -160,21 +165,32 @@ function writeSfnt(version, tables) {
   return sfnt;
 }
 
-export function renameFont(sfnt, { family, fullName, postscriptName }) {
+function replaceNameRecords(sfnt, replacedIds, records, purpose) {
   const { version, tables } = readTables(new Uint8Array(sfnt));
-  if (!tables.has('name'))
-    throw new Error(`Cannot rename to ${family}: the font has no name table`);
+  if (!tables.has('name')) throw new Error(`Cannot ${purpose}: the font has no name table`);
   const kept = readNameRecords(tables.get('name')).filter(
-    (record) =>
-      !NAME_IDS_WITH_FAMILY.has(record.nameId) && record.languageId < FIRST_LANGUAGE_TAG_ID,
+    (record) => !replacedIds.has(record.nameId) && record.languageId < FIRST_LANGUAGE_TAG_ID,
   );
+  tables.set('name', writeNameTable([...kept, ...records].sort(compareRecords)));
+  return Buffer.from(writeSfnt(version, tables));
+}
+
+export function renameFont(sfnt, { family, fullName, postscriptName }) {
   const records = [
-    ...kept,
     windowsRecord(FAMILY, family),
     windowsRecord(UNIQUE_ID, postscriptName),
     windowsRecord(FULL_NAME, fullName),
     windowsRecord(POSTSCRIPT_NAME, postscriptName),
-  ].sort(compareRecords);
-  tables.set('name', writeNameTable(records));
-  return Buffer.from(writeSfnt(version, tables));
+  ];
+  return replaceNameRecords(sfnt, NAME_IDS_WITH_FAMILY, records, `rename to ${family}`);
+}
+
+// A OFL pede a licença junto de cada cópia; nos metadados, um arquivo baixado sozinho a leva.
+// O harfbuzz só mantém os nomes 0 a 6 ao cortar: estes entram depois do último corte.
+export function addLicenseNames(sfnt) {
+  const records = [
+    windowsRecord(LICENSE_DESCRIPTION, OFL_DESCRIPTION),
+    windowsRecord(LICENSE_URL, OFL_URL),
+  ];
+  return replaceNameRecords(sfnt, new Set(LICENSE_NAME_IDS), records, 'add the license');
 }

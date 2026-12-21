@@ -81,4 +81,12 @@ describe('fonts cut or converted by the build', () => {
     for (const { file, font } of fonts)
       expect(namesUsingReservedNames(file, font), file).toEqual([]);
   });
+
+  it('carry the license in their own metadata, for a file downloaded on its own', () => {
+    for (const file of files) {
+      const font = openFont(readFileSync(file));
+      expect(font.getName('license'), file).toContain('SIL Open Font License, Version 1.1');
+      expect(font.getName('licenseURL'), file).toBe('https://openfontlicense.org');
+    }
+  });
 });
