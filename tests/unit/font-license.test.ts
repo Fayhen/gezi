@@ -42,7 +42,12 @@ function nameStrings(records: unknown): string[] {
   return Object.values(records).flatMap(nameStrings);
 }
 
-function reservedNames(copyright: string): string[] {
+// Uma fonte pode declarar os nomes reservados só no arquivo de licença, fora da tabela name.
+const KNOWN_RESERVED_NAMES = ['LXGW', '霞鹜', '霞鶩', '落霞孤鹜', '落霞孤鶩', 'Source'];
+// A LXGW WenKai 1.311 do Fontsource não reserva nome nenhum (issue #68 a troca pela GB).
+const WITHOUT_RESERVED_NAMES = ['ui-kai.woff2'];
+
+function declaredReservedNames(copyright: string): string[] {
   const clause = copyright.match(/Reserved Font Names? (.*)/s)?.[1] ?? '';
   return [...clause.matchAll(/['‘’"]([^'‘’"]+)['‘’"]/g)].map(([, name]) => name ?? '');
 }
@@ -53,8 +58,11 @@ function fontFiles(dir: string, extension: string): string[] {
     .map((file) => join(dir, file));
 }
 
-function namesUsingReservedNames(font: Font): string[] {
-  const reserved = reservedNames(font.copyright ?? '');
+function namesUsingReservedNames(file: string, font: Font): string[] {
+  const known = WITHOUT_RESERVED_NAMES.some((name) => file.endsWith(name))
+    ? []
+    : KNOWN_RESERVED_NAMES;
+  const reserved = [...declaredReservedNames(font.copyright ?? ''), ...known];
   return nameStrings((font as unknown as NameTable).name.records).filter(
     (text) => text !== font.copyright && reserved.some((name) => text.includes(name)),
   );
@@ -67,9 +75,10 @@ describe('fonts cut or converted by the build', () => {
     expect(files.length).toBeGreaterThan(100);
     const fonts = files.map((file) => ({ file, font: openFont(readFileSync(file)) }));
     const withReservedNames = fonts.filter(
-      ({ font }) => reservedNames(font.copyright ?? '').length > 0,
+      ({ font }) => declaredReservedNames(font.copyright ?? '').length > 0,
     );
     expect(withReservedNames.length).toBeGreaterThan(0);
-    for (const { file, font } of fonts) expect(namesUsingReservedNames(font), file).toEqual([]);
+    for (const { file, font } of fonts)
+      expect(namesUsingReservedNames(file, font), file).toEqual([]);
   });
 });

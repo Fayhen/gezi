@@ -319,7 +319,7 @@ Dois renderizadores consomem a mesma `Scene`: SVG para a pré-visualização ao 
 - **Tracejado nativo:** usa o operador de tracejado do PDF, com pontas retas e cantos em esquina. Nunca desenhar o tracejado como retângulos preenchidos, que multiplicam o tamanho do arquivo (um 田字格 de 16 mm chega a 2.640 deles).
 - **Fontes:**
   - Uma fonte de interface pequena (OFL), pré-cortada no build com latim básico, Latin-1, a pontuação comum (– — ‘ ’ “ ” …), as vogais com tom do pinyin (ā á ǎ à, ē é ě è, ī í ǐ ì, ō ó ǒ ò, ū ú ǔ ù, ǖ ǘ ǚ ǜ ü, maiúsculas e minúsculas) e os rótulos fixos 姓名日期班级. Carrega com o app.
-  - O nome PostScript embutido é o da família no peso usado (`SourceSans3-Regular`, `NotoSansSC-Regular`), com o prefixo de subconjunto.
+  - O nome PostScript embutido é o da família no peso usado (`GeziSans-Regular`, o corte renomeado da Source Sans 3, e `NotoSansSC-Regular`), com o prefixo de subconjunto.
   - Títulos com outros caracteres chineses carregam a fonte completa sob demanda e embutem só os glifos usados.
 - **Arquivo pequeno:** páginas iguais PODEM reutilizar o mesmo conteúdo (Form XObject). Meta: 1 página ≤ 80 KB; 50 páginas ≤ 400 KB.
 - **Metadados:** título descritivo ("田字格 9 mm — A4"), `Creator: Gézi`. Nada de propaganda dentro do arquivo.

@@ -162,6 +162,8 @@ function writeSfnt(version, tables) {
 
 export function renameFont(sfnt, { family, fullName, postscriptName }) {
   const { version, tables } = readTables(new Uint8Array(sfnt));
+  if (!tables.has('name'))
+    throw new Error(`Cannot rename to ${family}: the font has no name table`);
   const kept = readNameRecords(tables.get('name')).filter(
     (record) =>
       !NAME_IDS_WITH_FAMILY.has(record.nameId) && record.languageId < FIRST_LANGUAGE_TAG_ID,

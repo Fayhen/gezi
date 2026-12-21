@@ -295,11 +295,14 @@ async function writeFontLicense() {
   );
   const packageDir = dirname(require.resolve('@fontsource/noto-sans-sc/package.json'));
   const license = (await readFile(join(packageDir, 'LICENSE'), 'utf8')).replace(/\r/g, '');
+  const licenseStart = license.indexOf('-----');
+  if (licenseStart === -1)
+    throw new Error('No OFL text after the copyright notice in the Noto Sans SC LICENSE');
   const header =
     'Gézi serves these fonts under the SIL Open Font License, Version 1.1.\n' +
     'This license is copied below, and is also available with a FAQ at:\n' +
     'https://openfontlicense.org';
-  const text = [header, ...notices, license.slice(license.indexOf('-----'))].join('\n\n');
+  const text = [header, ...notices, license.slice(licenseStart)].join('\n\n');
   await writeFile(join(outDir, 'OFL.txt'), text);
 }
 
