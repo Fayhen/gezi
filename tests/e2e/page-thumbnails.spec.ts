@@ -62,3 +62,13 @@ test('a single-page sheet has no page thumbnails', async ({ page }) => {
     0,
   );
 });
+
+test('the Pages button keeps its touch target when the thumbnails overflow', async ({ page }) => {
+  await openEditor(page, 'en', '?v=1&m=composition-420-tian&pages=12');
+  const pagesButton = stage(page).getByRole('button', { name: m.preview.pages, exact: true });
+  await pagesButton.click();
+  await expect(thumbnails(page).getByRole('button')).toHaveCount(12);
+  const overflows = await thumbnails(page).evaluate((nav) => nav.scrollHeight > nav.clientHeight);
+  expect(overflows).toBe(true);
+  expect((await pagesButton.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+});

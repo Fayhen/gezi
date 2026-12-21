@@ -1172,6 +1172,10 @@ legend.gz-label {
   box-shadow: var(--gz-shadow-sheet);
 }
 
+.gz-pages-toggle {
+  flex: none;
+}
+
 .gz-page-thumbnails {
   min-height: 0;
   overflow-y: auto;
