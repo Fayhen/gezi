@@ -276,10 +276,12 @@ export const en = {
     fonts: {
       title: 'Fonts',
       intro:
-        'All three fonts are served by the site itself, never by a third party, under the SIL Open Font License 1.1. All three are also embedded in the PDFs, only with the characters each sheet uses.',
+        'All four fonts are served by the site itself, never by a third party, under the SIL Open Font License 1.1. The three used on the sheets are also embedded in the PDFs, only with the characters each sheet uses.',
       sourceSans: 'Source Sans 3, by Adobe: interface and PDF text.',
       notoSansSc: 'Noto Sans SC, by Google and Adobe: Hanzi in sheet headers.',
-      wenkai: 'LXGW WenKai, by LXGW: Hanzi in the interface and models in calligraphy sheets.',
+      wenkai: 'LXGW WenKai, by LXGW: Hanzi in the interface.',
+      wenkaiGb:
+        'LXGW WenKai GB, by LXGW: models in calligraphy sheets, in the mainland standard forms. Served as Gezi Model Kai, since the license reserves the original name for the unmodified font.',
     },
     strokes: {
       title: 'Stroke order data',

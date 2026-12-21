@@ -8,9 +8,19 @@ import { coversCodePoint } from '@/core/trace/coverage';
 import { openFont } from '@/render/font-file';
 import type { FontFile } from '@/render/fonts';
 
-const FONTS = join(import.meta.dirname, '..', '..', 'public', 'fonts');
+const ROOT = join(import.meta.dirname, '..', '..');
+const FONTS = join(ROOT, 'public', 'fonts');
+const GENERATED_STYLES = join(ROOT, 'src', 'styles', 'generated');
 const catalog = JSON.parse(readFileSync(join(FONTS, 'model.json'), 'utf8')) as FontFile[];
 const coverage = catalog.flatMap((slice) => slice.ranges);
+
+type NameTable = { name: { records: unknown } };
+
+function nameStrings(records: unknown): string[] {
+  if (typeof records === 'string') return [records];
+  if (records === null || typeof records !== 'object') return [];
+  return Object.values(records).flatMap(nameStrings);
+}
 
 function expandRange([first, last]: [number, number]): number[] {
   return Array.from({ length: last - first + 1 }, (_, offset) => first + offset);
@@ -20,9 +30,12 @@ function sliceFor(char: string): FontFile | undefined {
   return catalog.find((slice) => coversCodePoint(slice.ranges, char.codePointAt(0) ?? 0));
 }
 
-describe('model font slices (LXGW WenKai)', () => {
-  it('covers simplified, traditional and the SPEC-07 check characters', () => {
-    for (const char of '你好世界一口鹰的着行了學習書寫讀龍') {
+const MODEL_FAMILY = 'Gezi Model Kai';
+const RESERVED_NAME = /LXGW|霞鹜|霞鶩|落霞孤/;
+
+describe('model font slices (LXGW WenKai GB)', () => {
+  it('covers simplified, traditional, rare and the SPEC-07 check characters', () => {
+    for (const char of '你好世界一口鹰的着行了學習書寫讀龍齉') {
       expect(coversCodePoint(coverage, char.codePointAt(0) ?? 0), char).toBe(true);
     }
   });
@@ -37,6 +50,21 @@ describe('model font slices (LXGW WenKai)', () => {
         expect(font.hasGlyphForCodePoint(last), `${slice.file} U+${last.toString(16)}`).toBe(true);
       }
     }
+  });
+
+  it('renames every slice, since the OFL reserves the LXGW names for the original font', () => {
+    catalog.forEach((slice, index) => {
+      const sfnt = openFont(readFileSync(join(FONTS, slice.file)));
+      const woff2 = openFont(readFileSync(join(GENERATED_STYLES, 'model', `model-${index}.woff2`)));
+      for (const font of [sfnt, woff2]) {
+        expect(font.familyName, slice.file).toBe(MODEL_FAMILY);
+        expect(font.postscriptName, slice.file).toBe(slice.postscriptName);
+        const names = nameStrings((font as unknown as NameTable).name.records);
+        const notCopyright = names.filter((text) => text !== font.copyright);
+        expect(notCopyright.length, slice.file).toBeGreaterThan(0);
+        for (const text of notCopyright) expect(text, slice.file).not.toMatch(RESERVED_NAME);
+      }
+    });
   });
 
   it('puts each code point in one slice only', () => {

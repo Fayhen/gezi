@@ -237,7 +237,7 @@ describe.each(Object.entries(CASES))('PDF of %s', (_, { config, options }) => {
     const { fonts, images } = await embeddedFonts(bytes);
     expect(images).toBe(0);
     for (const font of fonts) {
-      expect(font.name).toMatch(/^\/[A-Z]{6}\+(SourceSans3|NotoSansSC|LXGWWenKai)-Regular$/);
+      expect(font.name).toMatch(/^\/[A-Z]{6}\+(SourceSans3|NotoSansSC|GeziModelKai)-Regular$/);
     }
     // Contar glifos não basta: ǐ e ǎ são compostos e trazem os componentes para o subconjunto.
     const used = new Set(

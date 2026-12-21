@@ -8,6 +8,8 @@ import subsetFont from 'subset-font';
 
 import { KAI_TEXT } from '@/i18n/kai-text.ts';
 
+import { renameFont } from './font-names.mjs';
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'public', 'fonts');
 const stylesDir = join(root, 'src', 'styles', 'generated');
@@ -174,8 +176,12 @@ async function cutKaiFont() {
 }
 
 const MODEL_FAMILY = 'Gezi Model Kai';
+const MODEL_NAMES = {
+  family: MODEL_FAMILY,
+  fullName: MODEL_FAMILY,
+  postscriptName: 'GeziModelKai-Regular',
+};
 const HAN = /\p{Script=Han}/u;
-const MODEL_REMAINDER_SLICE = 250;
 
 function unicodeRange(ranges) {
   const hex = (codePoint) => codePoint.toString(16).toUpperCase();
@@ -184,59 +190,60 @@ function unicodeRange(ranges) {
     .join(', ');
 }
 
-// Fatias da fonte modelo pela mesma partição por frequência da Noto Sans SC; o que ela não cobre
-// vai em fatias de 250. A prévia baixa só as fatias woff2 dos caracteres digitados e o worker
-// embute a partir das fatias sfnt (o fontkit não corta woff2).
-function modelSliceMembers(codePoints, notoSlices) {
-  const assigned = new Set();
-  const slices = notoSlices.map((slice) => {
-    const members = codePoints.filter(
-      (codePoint) => !assigned.has(codePoint) && covers(slice, codePoint),
-    );
-    for (const codePoint of members) assigned.add(codePoint);
-    return members;
-  });
-  const rest = codePoints.filter((codePoint) => !assigned.has(codePoint));
-  for (let start = 0; start < rest.length; start += MODEL_REMAINDER_SLICE) {
-    slices.push(rest.slice(start, start + MODEL_REMAINDER_SLICE));
-  }
-  return slices.filter((members) => members.length > 0);
+// A LXGW WenKai GB segue o 通用规范汉字表, como o hanzi-writer-data (亠 com ponto em 六 文 市).
+// O pacote só traz a fonte já fatiada por frequência (cn-font-split); as fatias dele viram as
+// nossas, só com os Han.
+async function modelFontSlices() {
+  const packageDir = dirname(require.resolve('lxgw-wenkai-gb-web/package.json'));
+  const dir = join(packageDir, 'lxgwwenkaigb-regular');
+  const css = join(dir, 'result.css');
+  const files = [...(await readFile(css, 'utf8')).matchAll(/url\("\.\/(\d+)\.woff2"\)/g)]
+    .map(([, number]) => Number(number))
+    .sort((a, b) => a - b)
+    .map((number) => join(dir, `${number}.woff2`));
+  return { css, files };
 }
 
-async function cutModelFont(notoSlices) {
-  const packageDir = dirname(require.resolve('@fontsource/lxgw-wenkai/package.json'));
-  const source = join(packageDir, 'files', 'lxgw-wenkai-latin-500-normal.woff2');
-  const catalog = join(outDir, 'model.json');
-  const coverageFile = join(outDir, 'model-coverage.json');
-  const css = join(stylesDir, 'model-kai.css');
-  // A partição vem do CSS da Noto Sans SC; apagar uma pasta model/ também obriga a refazer.
-  const notoCss = join(dirname(dirname(notoSlices[0].source)), '400.css');
-  const sources = [source, notoCss, fileURLToPath(import.meta.url)];
-  const outputs = [catalog, coverageFile, css, join(outDir, 'model'), join(stylesDir, 'model')];
-  const fresh = await Promise.all(outputs.map((output) => isFresh(output, sources)));
-  if (fresh.every(Boolean)) return;
-  const full = await subsetFont(await readFile(source), null, {
+async function cutModelSlice(source) {
+  const sfnt = await subsetFont(await readFile(source), null, {
     targetFormat: 'sfnt',
     keepAllGlyphs: true,
   });
-  const font = fontkit.create(full);
   // Só os Han: uma fatia com U+0020 seria baixada em toda prévia, porque o navegador tira as
   // métricas da linha da face que cobre o espaço ("first available font" do CSS Fonts).
-  const codePoints = [...font.characterSet]
+  const members = [...fontkit.create(sfnt).characterSet]
     .filter((codePoint) => HAN.test(String.fromCodePoint(codePoint)))
     .sort((a, b) => a - b);
-  const slices = modelSliceMembers(codePoints, notoSlices);
+  if (members.length === 0) return undefined;
+  const text = String.fromCodePoint(...members);
+  const cut = renameFont(await subsetFont(sfnt, text, { targetFormat: 'sfnt' }), MODEL_NAMES);
+  const woff2 = await subsetFont(cut, text, { targetFormat: 'woff2' });
+  return { members, sfnt: cut, woff2 };
+}
+
+// A prévia baixa só as fatias woff2 dos caracteres digitados e o worker embute a partir das
+// fatias sfnt (o fontkit não corta woff2).
+async function cutModelFont() {
+  const catalog = join(outDir, 'model.json');
+  const coverageFile = join(outDir, 'model-coverage.json');
+  const css = join(stylesDir, 'model-kai.css');
+  const { css: sourceCss, files: sourceFiles } = await modelFontSlices();
+  const sources = [
+    sourceCss,
+    fileURLToPath(import.meta.url),
+    fileURLToPath(new URL('./font-names.mjs', import.meta.url)),
+  ];
+  // Apagar uma pasta model/ também obriga a refazer.
+  const outputs = [catalog, coverageFile, css, join(outDir, 'model'), join(stylesDir, 'model')];
+  const fresh = await Promise.all(outputs.map((output) => isFresh(output, sources)));
+  if (fresh.every(Boolean)) return;
+  const cuts = (await Promise.all(sourceFiles.map(cutModelSlice))).filter(Boolean);
   await rm(join(outDir, 'model'), { recursive: true, force: true });
   await rm(join(stylesDir, 'model'), { recursive: true, force: true });
   await mkdir(join(outDir, 'model'), { recursive: true });
   await mkdir(join(stylesDir, 'model'), { recursive: true });
   const files = await Promise.all(
-    slices.map(async (members, index) => {
-      const text = String.fromCodePoint(...members);
-      const [woff2, sfnt] = await Promise.all([
-        subsetFont(full, text, { targetFormat: 'woff2' }),
-        subsetFont(full, text, { targetFormat: 'sfnt' }),
-      ]);
+    cuts.map(async ({ members, sfnt, woff2 }, index) => {
       await writeFile(join(stylesDir, 'model', `model-${index}.woff2`), woff2);
       await writeFile(join(outDir, 'model', `model-${index}.ttf`), sfnt);
       return { index, ranges: toRanges(members) };
@@ -250,10 +257,11 @@ async function cutModelFont(notoSlices) {
   const entries = files.map(({ index, ranges }) => ({
     file: `model/model-${index}.ttf`,
     ranges,
-    postscriptName: font.postscriptName,
+    postscriptName: MODEL_NAMES.postscriptName,
   }));
   await writeFile(catalog, `${JSON.stringify(entries)}\n`);
   // A interface só precisa saber se a fonte tem o caractere: as faixas, sem as fatias.
+  const codePoints = cuts.flatMap(({ members }) => members);
   await writeFile(coverageFile, `${JSON.stringify(toRanges(codePoints))}\n`);
 }
 
@@ -262,7 +270,7 @@ await cutKaiFont();
 const slicesByFamily = Object.fromEntries(
   await Promise.all(FAMILIES.map(async (family) => [family.id, await readSlices(family)])),
 );
-await cutModelFont(slicesByFamily['noto-sans-sc']);
+await cutModelFont();
 const base = await baseFonts(slicesByFamily);
 const slices = await convertSlices(FAMILIES.flatMap((family) => slicesByFamily[family.id]));
 await writeFile(join(outDir, 'base.json'), `${JSON.stringify(base)}\n`);
