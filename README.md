@@ -66,4 +66,4 @@ The core works only in millimetres. Points are used only inside the PDF renderer
 
 ## License
 
-The code is under the [MIT License](LICENSE). The bundled fonts, Source Sans 3, LXGW WenKai, LXGW WenKai GB and Noto Sans SC, are under the SIL Open Font License 1.1. Credits for every font and library are on the site's [licenses page](https://fayhen.github.io/gezi/en/licenses/).
+The code is under the [MIT License](LICENSE). The bundled fonts, Source Sans 3, LXGW WenKai GB and Noto Sans SC, are under the SIL Open Font License 1.1. Credits for every font and library are on the site's [licenses page](https://fayhen.github.io/gezi/en/licenses/).

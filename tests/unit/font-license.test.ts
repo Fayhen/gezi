@@ -12,7 +12,7 @@ const GENERATED_STYLES = join(ROOT, 'src', 'styles', 'generated');
 const LICENSE_SAMPLES = [
   join(FONTS, 'ui-latin.ttf'),
   join(FONTS, 'ui-cjk-0.ttf'),
-  join(GENERATED_STYLES, 'ui-kai.woff2'),
+  join(GENERATED_STYLES, 'kai', 'ui-kai-0.woff2'),
   join(FONTS, 'model', 'model-0.ttf'),
 ];
 
@@ -26,8 +26,11 @@ describe('OFL.txt served next to the fonts', () => {
   });
 
   it('names the Modified Versions and says the authors do not endorse them (OFL §4)', () => {
-    expect(license).toContain('Gezi Sans is Source Sans 3 and Gezi Model Kai is LXGW WenKai GB');
-    expect(license).toContain('Neither Adobe, Google nor LXGW endorses these Modified');
+    const prose = license.replace(/\s+/g, ' ');
+    expect(prose).toContain(
+      'Gezi Sans is Source Sans 3, and Gezi Model Kai and Gezi Kai are LXGW WenKai GB, renamed',
+    );
+    expect(prose).toContain('Neither Adobe, Google nor LXGW endorses these Modified Versions.');
   });
 
   it('carries the copyright notice of every font the site serves', () => {
@@ -49,8 +52,6 @@ function nameStrings(records: unknown): string[] {
 
 // Uma fonte pode declarar os nomes reservados só no arquivo de licença, fora da tabela name.
 const KNOWN_RESERVED_NAMES = ['LXGW', '霞鹜', '霞鶩', '落霞孤鹜', '落霞孤鶩', 'Source'];
-// A LXGW WenKai 1.311 do Fontsource não reserva nome nenhum (issue #68 a troca pela GB).
-const WITHOUT_RESERVED_NAMES = ['ui-kai.woff2'];
 
 function declaredReservedNames(copyright: string): string[] {
   const clause = copyright.match(/Reserved Font Names? (.*)/s)?.[1] ?? '';
@@ -63,11 +64,8 @@ function fontFiles(dir: string, extension: string): string[] {
     .map((file) => join(dir, file));
 }
 
-function namesUsingReservedNames(file: string, font: Font): string[] {
-  const known = WITHOUT_RESERVED_NAMES.some((name) => file.endsWith(name))
-    ? []
-    : KNOWN_RESERVED_NAMES;
-  const reserved = [...declaredReservedNames(font.copyright ?? ''), ...known];
+function namesUsingReservedNames(font: Font): string[] {
+  const reserved = [...declaredReservedNames(font.copyright ?? ''), ...KNOWN_RESERVED_NAMES];
   return nameStrings((font as unknown as NameTable).name.records).filter(
     (text) => text !== font.copyright && reserved.some((name) => text.includes(name)),
   );
@@ -83,8 +81,7 @@ describe('fonts cut or converted by the build', () => {
       ({ font }) => declaredReservedNames(font.copyright ?? '').length > 0,
     );
     expect(withReservedNames.length).toBeGreaterThan(0);
-    for (const { file, font } of fonts)
-      expect(namesUsingReservedNames(file, font), file).toEqual([]);
+    for (const { file, font } of fonts) expect(namesUsingReservedNames(font), file).toEqual([]);
   });
 
   it('carry the license in their own metadata, for a file downloaded on its own', () => {

@@ -1,11 +1,4 @@
 /* Source Sans 3 renomeada Gezi Sans por scripts/build-fonts.mjs: a Adobe reserva o nome "Source". */
 @import "./generated/gezi-sans.css";
-
-/* Corte gerado por scripts/build-fonts.mjs só com os Hanzi de src/i18n/kai-text.ts. */
-@font-face {
-  font-family: "LXGW WenKai";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("./generated/ui-kai.woff2") format("woff2");
-}
+/* Hanzi de src/i18n/kai-text.ts, cortados da LXGW WenKai GB e renomeados Gezi Kai (nome reservado "LXGW"). */
+@import "./generated/gezi-kai.css";
