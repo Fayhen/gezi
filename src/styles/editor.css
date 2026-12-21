@@ -1071,6 +1071,7 @@ legend.gz-label {
 .gz-toolbar-toggle {
   height: var(--gz-target);
   padding: 0 var(--gz-space-3);
+  white-space: nowrap;
   border: 0;
   border-radius: var(--gz-radius-md);
   background: transparent;
@@ -1553,6 +1554,8 @@ legend.gz-label {
 
   .gz-viewport-fullscreen .gz-preview-tools {
     flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     align-items: center;
     margin-left: auto;
   }

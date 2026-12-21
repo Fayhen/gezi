@@ -83,3 +83,31 @@ test('the drawer has eight tabs, with Characters after Template', async ({ page 
   await expect(characters).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('switch', { name: m.calligraphy.fill })).toBeVisible();
 });
+
+test('at 320 px the full-screen toolbar keeps every label on one line', async ({ page }) => {
+  const zh = messagesFor('zh-Hans');
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openEditor(page, 'zh-Hans', '?v=1&m=composition-420-tian&pages=3');
+  await page.getByRole('button', { name: zh.preview.fullscreen }).click();
+  const dialog = page.getByRole('dialog', { name: zh.preview.label });
+  const fit = dialog.getByRole('button', { name: zh.preview.fit, exact: true });
+  const lines = await fit.evaluate((button) => {
+    const range = document.createRange();
+    range.selectNodeContents(button);
+    return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+  });
+  expect(lines).toBe(1);
+
+  const zoom = await dialog.getByRole('group', { name: zh.preview.zoom }).boundingBox();
+  const close = await dialog
+    .getByRole('button', { name: zh.preview.closeFullscreen })
+    .boundingBox();
+  if (!zoom || !close) throw new Error('toolbar not laid out');
+  const overlaps =
+    close.x < zoom.x + zoom.width &&
+    zoom.x < close.x + close.width &&
+    close.y < zoom.y + zoom.height &&
+    zoom.y < close.y + close.height;
+  expect(overlaps).toBe(false);
+  expect(close.x + close.width).toBeLessThanOrEqual(320);
+});
