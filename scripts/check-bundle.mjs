@@ -22,9 +22,15 @@ async function single(pattern) {
 // Gzip subiu para 42 KB no PR 2 da issue #32: a interface do modo fica no chunk preguiçoso, mas o
 // import() dele, o aviso de carregamento na prévia, ajuda e aviso no Stepper e as exportações entre
 // chunks ficam na ilha (119,8 KB, 41,3 KB gzip; a main estava em 118,4 KB, 40,5 KB gzip).
+// Subiu para 123 KB / 42,5 KB gzip na issue #63: setas, contagem e miniaturas das outras páginas
+// (122,7 KB, 42,2 KB gzip; a main estava em 120,7 KB, 41,7 KB gzip). Carregá-las por import() só
+// com 2 páginas ou mais deixou a ilha em 121,6 KB / 41,6 KB: também passava do limite, por um
+// chunk de 0,85 KB gzip e um carregador a mais.
+// Bruto subiu para 124 KB na revisão do #67: a página selecionada passou para o modelo do editor,
+// com o limite gravado de volta (123,0 KB, 42,3 KB gzip). O limite de 123 KB tinha só 0,3 KB de folga.
 const BUDGETS = [
   { name: 'PDF worker', files: () => single(/^pdf\.worker-.*\.js$/), raw: 660_000, gzip: 215_000 },
-  { name: 'Editor island', files: () => islandChunks(ASSETS), raw: 121_000, gzip: 42_000 },
+  { name: 'Editor island', files: () => islandChunks(ASSETS), raw: 124_000, gzip: 42_500 },
   // Chunks do modo caligrafia, carregados por import() (issue #32). Medidos no M5 sem a seção:
   // runtime 5,8 KB (2,7 KB gzip); pinyin-pro 287,7 KB (141,3 KB gzip). Runtime subiu para 6,3 KB
   // (2,8 KB gzip) na revisão do #33. No PR 2, runtime e seção Caracteres viraram um chunk só,

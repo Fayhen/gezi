@@ -1,4 +1,4 @@
-import { effect } from '@preact/signals';
+import { computed, effect, signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 
 import type { Locale, Messages } from '@/i18n';
@@ -20,6 +20,7 @@ import { PageSection } from './panel/sections/PageSection';
 import { PinyinSection } from './panel/sections/PinyinSection';
 import { PresetSection } from './panel/sections/PresetSection';
 import { PreviewViewport } from './preview/PreviewViewport';
+import { keepPageInRange } from './preview/page-selection';
 import { useHeaderFont } from './preview/use-header-font';
 import { createEditorState, openInitialSheet, sheetAddress } from './state/editor-state';
 import { browserStorage, defaultPreviewPrefs, editorStorage } from './state/storage';
@@ -38,6 +39,7 @@ function useEditorModel(messages: Messages): EditorModel {
       state: createEditorState({ headerLabels: messages.headerLabels }),
       storage,
       preview: createPreviewPrefs({ rulers: true, unit: 'mm' }),
+      selectedPage: signal(0),
     };
   }, [messages]);
 }
@@ -102,6 +104,14 @@ function usePreviewPrefs({ storage, preview }: EditorModel) {
   }, [storage, preview]);
 }
 
+// A prévia pequena e a tela cheia mostram a mesma página.
+function usePageSelection({ state, selectedPage }: EditorModel) {
+  useEffect(() => {
+    const pageCount = computed(() => state.scene.value.pages.length);
+    return keepPageInRange(selectedPage, pageCount);
+  }, [state, selectedPage]);
+}
+
 function useSheetSync({ state, storage }: EditorModel) {
   useEffect(() => {
     openInitialSheet(state, location.search, storage.lastSheet(), location.hash);
@@ -127,6 +137,7 @@ export default function Editor({ locale, messages }: EditorProps) {
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
   usePreviewPrefs(editor);
   useSheetSync(editor);
+  usePageSelection(editor);
   useHeaderFont(editor.state);
   const calligraphyUi = useCalligraphy(editor.state);
 

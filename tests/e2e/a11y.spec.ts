@@ -1,13 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
-import { LOCALE_CASES, openEditor } from './editor';
+import { LOCALE_CASES, openEditor, pageStepper } from './editor';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const BLOCKING = new Set(['serious', 'critical']);
 const WITH_WARNINGS = '?v=1&m=composition-420-tian&mt=3&ruler=1&mb=3&hd=1&ht=Lesson';
 // Pinyin automático sem a faixa (aviso com ação), um caractere ignorado e as leituras de 好 e 着.
 const CALLIGRAPHY = `?v=1&m=tian-16#${new URLSearchParams({ t: '你好A着' })}`;
+const SEVERAL_PAGES = '?v=1&m=composition-420-tian&pages=3';
 
 async function blockingViolations(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
@@ -67,6 +68,27 @@ for (const { locale, m } of LOCALE_CASES) {
         await showErrorState(page);
         expect(await blockingViolations(page)).toEqual([]);
         await page.getByRole('tab', { name: m.panel.sections.page }).click();
+        expect(await blockingViolations(page)).toEqual([]);
+      });
+
+      test('desktop with the page thumbnails open', async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await openEditor(page, locale, SEVERAL_PAGES);
+        const stage = page.locator('.gz-stage');
+        await pageStepper(stage, m).count.click();
+        const thumbnails = stage.getByRole('navigation', { name: m.preview.pageList });
+        await thumbnails.getByRole('button').nth(1).click();
+        await expect(thumbnails.locator('[aria-current="page"]')).toHaveCount(1);
+        expect(await blockingViolations(page)).toEqual([]);
+      });
+
+      test('phone full-screen preview with the page thumbnails open', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await openEditor(page, locale, SEVERAL_PAGES);
+        await page.getByRole('button', { name: m.preview.fullscreen }).click();
+        const dialog = page.getByRole('dialog', { name: m.preview.label });
+        await pageStepper(dialog, m).count.click();
+        await expect(dialog.getByRole('navigation', { name: m.preview.pageList })).toBeVisible();
         expect(await blockingViolations(page)).toEqual([]);
       });
     });
