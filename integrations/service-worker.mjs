@@ -22,7 +22,7 @@ const PRECACHE_PATTERNS = [
   /^(en|pt-br|zh)\/index\.html$/,
   /^index\.html$/,
   /^_astro\/.*\.(js|css)$/,
-  /^_astro\/(source-sans-3-latin(-ext)?-\d+-normal|ui-kai)\.[^/]+\.woff2$/,
+  /^_astro\/(gezi-sans-latin(-ext)?-\d+-normal|ui-kai-\d+)\.[^/]+\.woff2$/,
   /^fonts\/(base\.json|ui-[^/]+\.ttf)$/,
   /^(favicon\.svg|manifest\.webmanifest|icons\/[^/]+\.png)$/,
 ];

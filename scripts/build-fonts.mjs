@@ -219,27 +219,6 @@ async function cutUiSans() {
   await writeFile(css, rules.join(''));
 }
 
-// O pacote da LXGW WenKai traz a fonte inteira (7 MB) num arquivo só; a interface
-// usa só os Hanzi de KAI_TEXT, cortados aqui num woff2 de poucos KB.
-async function cutKaiFont() {
-  const packageDir = dirname(require.resolve('@fontsource/lxgw-wenkai/package.json'));
-  const source = join(packageDir, 'files', 'lxgw-wenkai-latin-500-normal.woff2');
-  const target = join(stylesDir, 'ui-kai.woff2');
-  const textFile = join(stylesDir, 'ui-kai.txt');
-  let builtText;
-  try {
-    builtText = await readFile(textFile, 'utf8');
-  } catch {
-    builtText = undefined;
-  }
-  const sources = [source, SCRIPT, FONT_NAMES_MODULE];
-  if (builtText === KAI_TEXT && (await isFresh(target, sources))) return;
-  await mkdir(stylesDir, { recursive: true });
-  const cut = await subsetFont(await readFile(source), KAI_TEXT, { targetFormat: 'sfnt' });
-  await writeFile(target, await toWoff2(addLicenseNames(cut)));
-  await writeFile(textFile, KAI_TEXT);
-}
-
 const MODEL_FAMILY = 'Gezi Model Kai';
 const MODEL_NAMES = {
   family: MODEL_FAMILY,
@@ -262,11 +241,17 @@ async function modelFontSlices() {
   const packageDir = dirname(require.resolve('lxgw-wenkai-gb-web/package.json'));
   const dir = join(packageDir, 'lxgwwenkaigb-regular');
   const css = join(dir, 'result.css');
-  const files = [...(await readFile(css, 'utf8')).matchAll(/url\("\.\/(\d+)\.woff2"\)/g)]
-    .map(([, number]) => Number(number))
-    .sort((a, b) => a - b)
-    .map((number) => join(dir, `${number}.woff2`));
-  return { css, files };
+  const faces = (await readFile(css, 'utf8')).matchAll(
+    /url\("\.\/(\d+)\.woff2"\)[^}]*?unicode-range:([^;}]+)/g,
+  );
+  const slices = [...faces]
+    .map(([, number, unicodeRange]) => ({
+      number: Number(number),
+      source: join(dir, `${number}.woff2`),
+      ranges: parseUnicodeRange(unicodeRange),
+    }))
+    .sort((a, b) => a.number - b.number);
+  return { css, slices };
 }
 
 async function cutModelSlice(source) {
@@ -294,13 +279,14 @@ async function cutModelFont() {
   const catalog = join(outDir, 'model.json');
   const coverageFile = join(outDir, 'model-coverage.json');
   const css = join(stylesDir, 'model-kai.css');
-  const { css: sourceCss, files: sourceFiles } = await modelFontSlices();
+  const { css: sourceCss, slices: sourceSlices } = await modelFontSlices();
   const sources = [sourceCss, SCRIPT, FONT_NAMES_MODULE];
   // Apagar uma pasta model/ também obriga a refazer.
   const outputs = [catalog, coverageFile, css, join(outDir, 'model'), join(stylesDir, 'model')];
   const fresh = await Promise.all(outputs.map((output) => isFresh(output, sources)));
   if (fresh.every(Boolean)) return;
-  const cuts = (await Promise.all(sourceFiles.map(cutModelSlice))).filter(Boolean);
+  const allCuts = await Promise.all(sourceSlices.map((slice) => cutModelSlice(slice.source)));
+  const cuts = allCuts.filter(Boolean);
   await rm(join(outDir, 'model'), { recursive: true, force: true });
   await rm(join(stylesDir, 'model'), { recursive: true, force: true });
   await mkdir(join(outDir, 'model'), { recursive: true });
@@ -328,21 +314,72 @@ async function cutModelFont() {
   await writeFile(coverageFile, `${JSON.stringify(toRanges(codePoints))}\n`);
 }
 
+const UI_KAI_FAMILY = 'Gezi Kai';
+const SPACE = 0x20;
+const UI_KAI_NAMES = {
+  family: UI_KAI_FAMILY,
+  fullName: UI_KAI_FAMILY,
+  postscriptName: 'GeziKai-Regular',
+};
+
+// Os Hanzi da interface (KAI_TEXT) saem da mesma LXGW WenKai GB do modelo, para a interface e a
+// folha mostrarem a mesma forma (文 方 音 com ponto). Um woff2 pequeno por fatia da GB que tem
+// algum deles: baixar as fatias inteiras da fonte modelo custaria ~400 KB na primeira pintura.
+async function cutKaiFont() {
+  const css = join(stylesDir, 'gezi-kai.css');
+  const dir = join(stylesDir, 'kai');
+  const textFile = join(stylesDir, 'ui-kai.txt');
+  const { css: sourceCss, slices } = await modelFontSlices();
+  let builtText;
+  try {
+    builtText = await readFile(textFile, 'utf8');
+  } catch {
+    builtText = undefined;
+  }
+  const sources = [sourceCss, SCRIPT, FONT_NAMES_MODULE];
+  const fresh = await Promise.all([css, dir].map((output) => isFresh(output, sources)));
+  if (builtText === KAI_TEXT && fresh.every(Boolean)) return;
+  // Corte da LXGW WenKai de antes da issue #68: se ficasse, o teste de nomes reservados o acharia.
+  await rm(join(stylesDir, 'ui-kai.woff2'), { force: true });
+  await rm(dir, { recursive: true, force: true });
+  await mkdir(dir, { recursive: true });
+  // Com o espaço, a Gezi Kai dá as métricas da linha ("first available font" do CSS Fonts),
+  // como o corte antigo sem unicode-range; sem ele, a linha usa a métrica de outra fonte.
+  const groups = groupBySlice([SPACE, ...codePointsOf(KAI_TEXT)], slices);
+  const rules = await Promise.all(
+    [...groups].map(async ([slice, codePoints], index) => {
+      const text = String.fromCodePoint(...codePoints);
+      const cut = await subsetFont(await readFile(slice.source), text, { targetFormat: 'sfnt' });
+      const font = fontkit.create(cut);
+      const missing = [...text].filter((char) => !font.hasGlyphForCodePoint(char.codePointAt(0)));
+      if (missing.length > 0)
+        throw new Error(`LXGW WenKai GB has no glyph for ${missing.join('')}`);
+      const file = `ui-kai-${index}.woff2`;
+      await writeFile(
+        join(dir, file),
+        await toWoff2(addLicenseNames(renameFont(cut, UI_KAI_NAMES))),
+      );
+      return `@font-face {\n  font-family: '${UI_KAI_FAMILY}';\n  font-style: normal;\n  font-weight: 400 700;\n  font-display: swap;\n  src: url('./kai/${file}') format('woff2');\n  unicode-range: ${unicodeRange(toRanges(codePoints))};\n}\n`;
+    }),
+  );
+  await writeFile(css, rules.join(''));
+  await writeFile(textFile, KAI_TEXT);
+}
+
 // A OFL pede o aviso de copyright e a licença junto de cada cópia (condição 2). Os cortes só
 // levam o aviso; os avisos saem das próprias fontes, porque o LICENSE do Fontsource da Source
 // Sans 3 e da Noto Sans SC diz só "Google Inc.".
 // OFL §4: o nome dos autores não pode endossar as versões modificadas.
 const MODIFIED_VERSIONS = `Modified Versions
 
-${UI_SANS_FAMILY} is Source Sans 3 and ${MODEL_FAMILY} is LXGW WenKai GB, renamed
-because their authors reserve the original names. The Noto Sans SC and LXGW
-WenKai files keep their names: Noto Sans SC reserves only "Source", which its
-name does not use, and the LXGW WenKai version served here reserves no name.
-All of these files are cut down, to the characters the site uses or to
-unicode-range slices, converted between WOFF2 and TrueType where needed, and
-carry this license in their metadata. They remain under the SIL Open Font
-License, Version 1.1. Neither Adobe, Google nor LXGW endorses these Modified
-Versions.`;
+${UI_SANS_FAMILY} is Source Sans 3, and ${MODEL_FAMILY} and ${UI_KAI_FAMILY} are LXGW
+WenKai GB, renamed because their authors reserve the original names. The Noto
+Sans SC files keep their name: Noto Sans SC reserves only "Source", which its
+name does not use. All of these files are cut down, to the characters the site
+uses or to unicode-range slices, converted between WOFF2 and TrueType where
+needed, and carry this license in their metadata. They remain under the SIL
+Open Font License, Version 1.1. Neither Adobe, Google nor LXGW endorses these
+Modified Versions.`;
 
 async function writeFontLicense() {
   const licensed = [
@@ -351,9 +388,8 @@ async function writeFontLicense() {
       file: join(outDir, 'ui-latin.ttf'),
     },
     { name: 'Noto Sans SC', file: join(outDir, 'ui-cjk-0.ttf') },
-    { name: 'LXGW WenKai', file: join(stylesDir, 'ui-kai.woff2') },
     {
-      name: `LXGW WenKai GB, served as ${MODEL_FAMILY}`,
+      name: `LXGW WenKai GB, served as ${MODEL_FAMILY} and ${UI_KAI_FAMILY}`,
       file: join(outDir, 'model', 'model-0.ttf'),
     },
   ];

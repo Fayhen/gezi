@@ -197,9 +197,6 @@ importers:
       '@cantoo/pdf-lib':
         specifier: ^2.11.1
         version: 2.11.1(html-entities@2.6.0)
-      '@fontsource/lxgw-wenkai':
-        specifier: ^5.3.0
-        version: 5.3.0
       '@fontsource/noto-sans-sc':
         specifier: ^5.3.1
         version: 5.3.1
@@ -852,9 +849,6 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
-
-  '@fontsource/lxgw-wenkai@5.3.0':
-    resolution: {integrity: sha512-+U5AAOXeaB7o+3G0Qm7I7Djz2Jd1hqNY+kClOZH8bTunyyGa2WxY12LZftt2AqUsxlfxwdQpd75Js1HQIt4H4g==}
 
   '@fontsource/noto-sans-sc@5.3.1':
     resolution: {integrity: sha512-YxZ/VWAWo9FWzH08Q6fGTzIW6vYNP2TMhUFCnfhlimbhdXnWrxJLrzX3KWt2FKnV0s8XiM5vjpGHQiyFRlTj0w==}
@@ -3333,8 +3327,6 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
-
-  '@fontsource/lxgw-wenkai@5.3.0': {}
 
   '@fontsource/noto-sans-sc@5.3.1': {}
 

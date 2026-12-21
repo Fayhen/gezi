@@ -17,6 +17,17 @@ test('the editor works offline after the first visit', async ({ page, context })
   await expect
     .poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null))
     .toBe(true);
+  // A primeira visita baixa as fontes antes de o service worker controlar a página: sem o
+  // pré-cache, só as que alguma página pediu depois chegam ao cache.
+  const precache = await page.evaluate(async () => {
+    const source = await (await fetch(navigator.serviceWorker.controller?.scriptURL ?? '')).text();
+    const kaiFaces = [...document.fonts].filter((face) => face.family === 'Gezi Kai').length;
+    return { source, kaiFaces };
+  });
+  expect(precache.source.match(/\/gezi-sans-latin(-ext)?-\d+-normal\.[^"]+\.woff2/g)).toHaveLength(
+    8,
+  );
+  expect(precache.source.match(/\/ui-kai-\d+\.[^"]+\.woff2/g)).toHaveLength(precache.kaiFaces);
 
   await context.setOffline(true);
   await openEditor(page, 'en', '?v=1&m=tian-16');
