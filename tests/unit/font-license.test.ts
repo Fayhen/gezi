@@ -25,6 +25,11 @@ describe('OFL.txt served next to the fonts', () => {
     expect(license).not.toContain('\r');
   });
 
+  it('names the Modified Versions and says the authors do not endorse them (OFL §4)', () => {
+    expect(license).toContain('Gezi Sans is Source Sans 3 and Gezi Model Kai is LXGW WenKai GB');
+    expect(license).toContain('Neither Adobe, Google nor LXGW endorses these Modified');
+  });
+
   it('carries the copyright notice of every font the site serves', () => {
     for (const file of LICENSE_SAMPLES) {
       const { copyright } = openFont(readFileSync(file));

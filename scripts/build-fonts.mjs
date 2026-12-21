@@ -331,10 +331,23 @@ async function cutModelFont() {
 // A OFL pede o aviso de copyright e a licença junto de cada cópia (condição 2). Os cortes só
 // levam o aviso; os avisos saem das próprias fontes, porque o LICENSE do Fontsource da Source
 // Sans 3 e da Noto Sans SC diz só "Google Inc.".
+// OFL §4: o nome dos autores não pode endossar as versões modificadas.
+const MODIFIED_VERSIONS = `Modified Versions
+
+${UI_SANS_FAMILY} is Source Sans 3 and ${MODEL_FAMILY} is LXGW WenKai GB, renamed
+because their authors reserve the original names. The Noto Sans SC and LXGW
+WenKai files keep their names: Noto Sans SC reserves only "Source", which its
+name does not use, and the LXGW WenKai version served here reserves no name.
+All of these files are cut down, to the characters the site uses or to
+unicode-range slices, converted between WOFF2 and TrueType where needed, and
+carry this license in their metadata. They remain under the SIL Open Font
+License, Version 1.1. Neither Adobe, Google nor LXGW endorses these Modified
+Versions.`;
+
 async function writeFontLicense() {
   const licensed = [
     {
-      name: 'Source Sans 3, served as Gezi Sans in the cuts for the PDFs',
+      name: `Source Sans 3, served as ${UI_SANS_FAMILY}`,
       file: join(outDir, 'ui-latin.ttf'),
     },
     { name: 'Noto Sans SC', file: join(outDir, 'ui-cjk-0.ttf') },
@@ -359,7 +372,7 @@ async function writeFontLicense() {
     'Gézi serves these fonts under the SIL Open Font License, Version 1.1.\n' +
     'This license is copied below, and is also available with a FAQ at:\n' +
     'https://openfontlicense.org';
-  const text = [header, ...notices, license.slice(licenseStart)].join('\n\n');
+  const text = [header, ...notices, MODIFIED_VERSIONS, license.slice(licenseStart)].join('\n\n');
   await writeFile(join(outDir, 'OFL.txt'), text);
 }
 

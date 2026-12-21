@@ -280,11 +280,11 @@ export const ptBR: SiteMessages = {
       intro:
         'As quatro fontes são servidas pelo próprio site, nunca por terceiros, sob a SIL Open Font License 1.1. As três usadas nas folhas também vão embutidas nos PDFs, só com os caracteres que cada folha usa.',
       sourceSans:
-        'Source Sans 3, da Adobe: textos da interface e do PDF. Os cortes usados nos PDFs levam o nome Gezi Sans, porque a licença reserva o nome “Source”.',
+        'Source Sans 3, da Adobe: textos da interface e do PDF. Servida com o nome Gezi Sans, porque a licença reserva o nome “Source”.',
       notoSansSc: 'Noto Sans SC, do Google e da Adobe: Hanzi do cabeçalho das folhas.',
       wenkai: 'LXGW WenKai, do LXGW: Hanzi da interface.',
       wenkaiGb:
-        'LXGW WenKai GB, do LXGW: modelos das folhas de caligrafia, na forma padrão da China continental. Servida com o nome Gezi Model Kai, porque a licença reserva o nome original para a fonte sem modificação.',
+        'LXGW WenKai GB, do LXGW: modelos das folhas de caligrafia, na forma padrão da China continental. Os cortes servidos pelo site levam o nome Gezi Model Kai, para nunca serem confundidos com a fonte original.',
     },
     strokes: {
       title: 'Dados da ordem dos traços',
