@@ -239,6 +239,8 @@ export const zhHans: Messages = {
     pages: '页面',
     pageList: '各页缩略图',
     pageNumber: '第 {page} 页',
+    previousPage: '上一页',
+    nextPage: '下一页',
     zoom: '缩放',
     zoomIn: '放大',
     zoomOut: '缩小',

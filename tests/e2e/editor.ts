@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 
-import type { Download, Page } from '@playwright/test';
+import type { Download, Locator, Page } from '@playwright/test';
 
-import { LOCALE_PATHS, LOCALES, type Locale, messagesFor } from '@/i18n';
+import { LOCALE_PATHS, LOCALES, type Locale, type Messages, messagesFor } from '@/i18n';
 
 import { readPdf } from '../support/pdf-reader';
 
@@ -24,4 +24,14 @@ export async function pdfOf(download: Download) {
 
 export function sheet(page: Page) {
   return page.locator('.gz-stage .gz-sheet-main svg');
+}
+
+export function pageStepper(root: Locator, m: Messages) {
+  const group = root.getByRole('group', { name: m.preview.pages, exact: true });
+  return {
+    group,
+    count: group.locator('button[aria-expanded]'),
+    previous: group.getByRole('button', { name: m.preview.previousPage }),
+    next: group.getByRole('button', { name: m.preview.nextPage }),
+  };
 }

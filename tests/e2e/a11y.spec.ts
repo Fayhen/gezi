@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
-import { LOCALE_CASES, openEditor } from './editor';
+import { LOCALE_CASES, openEditor, pageStepper } from './editor';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const BLOCKING = new Set(['serious', 'critical']);
@@ -75,7 +75,7 @@ for (const { locale, m } of LOCALE_CASES) {
         await page.setViewportSize({ width: 1440, height: 900 });
         await openEditor(page, locale, SEVERAL_PAGES);
         const stage = page.locator('.gz-stage');
-        await stage.getByRole('button', { name: m.preview.pages, exact: true }).click();
+        await pageStepper(stage, m).count.click();
         const thumbnails = stage.getByRole('navigation', { name: m.preview.pageList });
         await thumbnails.getByRole('button').nth(1).click();
         await expect(thumbnails.locator('[aria-current="page"]')).toHaveCount(1);
@@ -87,7 +87,7 @@ for (const { locale, m } of LOCALE_CASES) {
         await openEditor(page, locale, SEVERAL_PAGES);
         await page.getByRole('button', { name: m.preview.fullscreen }).click();
         const dialog = page.getByRole('dialog', { name: m.preview.label });
-        await dialog.getByRole('button', { name: m.preview.pages, exact: true }).click();
+        await pageStepper(dialog, m).count.click();
         await expect(dialog.getByRole('navigation', { name: m.preview.pageList })).toBeVisible();
         expect(await blockingViolations(page)).toEqual([]);
       });

@@ -179,13 +179,15 @@ export function PreviewViewport({ variant, onOpenFullscreen, onClose }: PreviewV
             height: dimension(page.height),
             unit: inches ? m.units.in : m.units.mm,
           })}
-          shortInfo={t(m.preview.pageCount, { page: pageNumber, pages })}
+          count={t(m.preview.pageCount, { page: pageNumber, pages })}
         />
         <div class="gz-preview-tools">
           <ZoomControls scale={scale} zoom={zoom} onZoom={setZoom} />
-          <div class={variant === 'stage' ? 'gz-desktop-only' : undefined}>
-            <PreviewRulerControls variant="toolbar" />
-          </div>
+          {variant === 'stage' && (
+            <div class="gz-desktop-only">
+              <PreviewRulerControls variant="toolbar" />
+            </div>
+          )}
           {variant === 'stage' && onOpenFullscreen && (
             <button
               type="button"

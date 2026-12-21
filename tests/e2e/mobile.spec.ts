@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { messagesFor } from '@/i18n';
 
-import { openEditor } from './editor';
+import { openEditor, pageStepper } from './editor';
 
 const m = messagesFor('en');
 
@@ -27,18 +27,32 @@ test('the full-screen preview zooms so the guides stay readable', async ({ page 
   await expect(dialog).toBeHidden();
 });
 
-test('the full-screen preview opens another page of a 2-page sheet', async ({ page }) => {
+test('the full-screen preview keeps the zoom on top and the pages at the bottom', async ({
+  page,
+}) => {
   await openEditor(page, 'en', '?v=1&m=composition-420-tian&pages=2');
-  await expect(
-    page.locator('.gz-stage').getByRole('button', { name: m.preview.pages }),
-  ).toBeHidden();
+  await expect(pageStepper(page.locator('.gz-stage'), m).group).toBeHidden();
   await page.getByRole('button', { name: m.preview.fullscreen }).click();
   const dialog = page.getByRole('dialog', { name: m.preview.label });
-  await dialog.getByRole('button', { name: m.preview.pages, exact: true }).click();
-  const pages = dialog.getByRole('navigation', { name: m.preview.pageList });
-  await expect(pages).toBeInViewport();
-  await pages.getByRole('button', { name: 'Page 2', exact: true }).click();
-  await expect(dialog.getByText('2 of 2', { exact: true })).toBeVisible();
+  await expect(dialog.getByRole('group', { name: m.preview.rulersGroup })).toHaveCount(0);
+  const { group, count, next } = pageStepper(dialog, m);
+  const zoom = await dialog.getByRole('group', { name: m.preview.zoom }).boundingBox();
+  const close = await dialog.getByRole('button', { name: m.preview.closeFullscreen }).boundingBox();
+  const pages = await group.boundingBox();
+  expect(close?.y).toBeLessThan((zoom?.y ?? 0) + (zoom?.height ?? 0));
+  expect(pages?.y).toBeGreaterThan(844 / 2);
+
+  await next.click();
+  await expect(count).toHaveText('2 of 2');
+  await count.click();
+  const thumbnails = dialog.getByRole('navigation', { name: m.preview.pageList });
+  await expect(thumbnails).toBeInViewport();
+  const strip = await thumbnails.boundingBox();
+  const sheet = await dialog.locator('.gz-sheet-main').boundingBox();
+  expect((strip?.y ?? 0) + (strip?.height ?? 0)).toBeLessThanOrEqual(pages?.y ?? 0);
+  expect((sheet?.y ?? 0) + (sheet?.height ?? 0)).toBeLessThanOrEqual(strip?.y ?? 0);
+  await thumbnails.getByRole('button', { name: 'Page 1', exact: true }).click();
+  await expect(count).toHaveText('1 of 2');
 });
 
 test('the drawer tabs follow the arrow keys and Download stays in view', async ({ page }) => {

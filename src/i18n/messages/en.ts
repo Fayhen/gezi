@@ -240,6 +240,8 @@ export const en = {
     pages: 'Pages',
     pageList: 'Sheet pages',
     pageNumber: 'Page {page}',
+    previousPage: 'Previous page',
+    nextPage: 'Next page',
     zoom: 'Zoom',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',

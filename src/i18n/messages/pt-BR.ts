@@ -242,6 +242,8 @@ export const ptBR: Messages = {
     pages: 'Páginas',
     pageList: 'Páginas da folha',
     pageNumber: 'Página {page}',
+    previousPage: 'Página anterior',
+    nextPage: 'Próxima página',
     zoom: 'Zoom',
     zoomIn: 'Aumentar zoom',
     zoomOut: 'Diminuir zoom',

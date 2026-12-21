@@ -2,11 +2,12 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { messagesFor } from '@/i18n';
 
-import { openEditor, sheet } from './editor';
+import { openEditor, pageStepper, sheet } from './editor';
 
 const m = messagesFor('en');
 
 const TWO_PAGES = '?v=1&m=composition-420-tian&pages=2';
+const THREE_PAGES = '?v=1&m=composition-420-tian&pages=3';
 const TEXT_ON_SEVERAL_PAGES = `?v=1&m=pinyin-tian-16#${new URLSearchParams({ t: '一二三四五六七八九十百千万上下左右中' })}`;
 
 function stage(page: Page) {
@@ -26,12 +27,13 @@ function thumbnail(page: Page, number: number) {
 
 test('a 2-page sheet shows the other page as a thumbnail on request', async ({ page }) => {
   await openEditor(page, 'en', TWO_PAGES);
-  const pagesButton = stage(page).getByRole('button', { name: m.preview.pages, exact: true });
+  const { count } = pageStepper(stage(page), m);
   await expect(stage(page).getByText('Page 1 of 2')).toBeVisible();
+  await expect(count).toHaveText('1 of 2');
   await expect(thumbnails(page)).toHaveCount(0);
 
-  await pagesButton.click();
-  await expect(pagesButton).toHaveAttribute('aria-expanded', 'true');
+  await count.click();
+  await expect(count).toHaveAttribute('aria-expanded', 'true');
   await expect(thumbnails(page).getByRole('button')).toHaveCount(2);
   await expect(thumbnail(page, 1)).toHaveAttribute('aria-current', 'page');
 
@@ -39,14 +41,35 @@ test('a 2-page sheet shows the other page as a thumbnail on request', async ({ p
   await expect(thumbnail(page, 2)).toHaveAttribute('aria-current', 'page');
   await expect(stage(page).getByText('Page 2 of 2')).toBeVisible();
 
-  await pagesButton.click();
+  await count.click();
+  await expect(count).toHaveAttribute('aria-expanded', 'false');
   await expect(thumbnails(page)).toHaveCount(0);
-  await expect(stage(page).getByText('Page 2 of 2')).toBeVisible();
+  await expect(count).toHaveText('2 of 2');
+});
+
+test('the arrows step through the pages and stop at both ends', async ({ page }) => {
+  await openEditor(page, 'en', THREE_PAGES);
+  const { count, previous, next } = pageStepper(stage(page), m);
+  await expect(previous).toHaveAttribute('aria-disabled', 'true');
+
+  await next.click();
+  await expect(count).toHaveText('2 of 3');
+  await next.click();
+  await expect(count).toHaveText('3 of 3');
+  await expect(next).toHaveAttribute('aria-disabled', 'true');
+  await next.press('Enter');
+  await expect(count).toHaveText('3 of 3');
+  await expect(next).toBeFocused();
+
+  await previous.click();
+  await expect(count).toHaveText('2 of 3');
+  await expect(stage(page).getByText('Page 2 of 3')).toBeVisible();
+  await expect(thumbnails(page)).toHaveCount(0);
 });
 
 test('the selected page opens large', async ({ page }) => {
   await openEditor(page, 'en', TEXT_ON_SEVERAL_PAGES);
-  await stage(page).getByRole('button', { name: m.preview.pages, exact: true }).click();
+  await pageStepper(stage(page), m).count.click();
   const firstPage = await thumbnail(page, 1).locator('svg').textContent();
   const secondPage = await thumbnail(page, 2).locator('svg').textContent();
   expect(secondPage).not.toBe(firstPage);
@@ -54,21 +77,26 @@ test('the selected page opens large', async ({ page }) => {
 
   await thumbnail(page, 2).click();
   await expect(sheet(page)).toHaveText(secondPage ?? '');
+
+  await pageStepper(stage(page), m).previous.click();
+  await expect(sheet(page)).toHaveText(firstPage ?? '');
 });
 
-test('a single-page sheet has no page thumbnails', async ({ page }) => {
+test('a single-page sheet has no page controls', async ({ page }) => {
   await openEditor(page, 'en');
-  await expect(stage(page).getByRole('button', { name: m.preview.pages, exact: true })).toHaveCount(
-    0,
-  );
+  await expect(pageStepper(stage(page), m).group).toHaveCount(0);
 });
 
-test('the Pages button keeps its touch target when the thumbnails overflow', async ({ page }) => {
+test('the page controls keep their touch targets when the thumbnails overflow', async ({
+  page,
+}) => {
   await openEditor(page, 'en', '?v=1&m=composition-420-tian&pages=12');
-  const pagesButton = stage(page).getByRole('button', { name: m.preview.pages, exact: true });
-  await pagesButton.click();
+  const { count, previous, next } = pageStepper(stage(page), m);
+  await count.click();
   await expect(thumbnails(page).getByRole('button')).toHaveCount(12);
   const overflows = await thumbnails(page).evaluate((nav) => nav.scrollHeight > nav.clientHeight);
   expect(overflows).toBe(true);
-  expect((await pagesButton.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  for (const control of [previous, count, next]) {
+    expect((await control.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  }
 });

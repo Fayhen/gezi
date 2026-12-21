@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Page } from '@/core/scene/types';
 import type { SvgStyles } from '@/render/svg';
 import { useI18n } from '@/ui/context';
+import { Icon } from '@/ui/icons/Icon';
 
 import { SheetPreview } from './SheetPreview';
 
@@ -48,6 +49,54 @@ function PageThumbnails({ id, pages, styles, selected, onSelect }: PageThumbnail
   );
 }
 
+type PageStepperProps = {
+  id: string;
+  count: string;
+  selected: number;
+  total: number;
+  open: boolean;
+  onToggle: () => void;
+  onSelect: (index: number) => void;
+};
+
+function PageStepper({ id, count, selected, total, open, onToggle, onSelect }: PageStepperProps) {
+  const { m } = useI18n();
+  const isFirst = selected === 0;
+  const isLast = selected === total - 1;
+  return (
+    <fieldset class="gz-toolbar-group gz-page-stepper" aria-label={m.preview.pages}>
+      <button
+        type="button"
+        class="gz-icon-button"
+        aria-label={m.preview.previousPage}
+        aria-disabled={isFirst ? 'true' : undefined}
+        onClick={() => !isFirst && onSelect(selected - 1)}
+      >
+        <Icon name="chevronLeft" />
+      </button>
+      <button
+        type="button"
+        class="gz-toolbar-toggle gz-page-count"
+        aria-expanded={open ? 'true' : 'false'}
+        aria-controls={id}
+        onClick={onToggle}
+      >
+        {count}
+        <Icon name="chevronDown" size={18} class="gz-page-count-chevron" />
+      </button>
+      <button
+        type="button"
+        class="gz-icon-button"
+        aria-label={m.preview.nextPage}
+        aria-disabled={isLast ? 'true' : undefined}
+        onClick={() => !isLast && onSelect(selected + 1)}
+      >
+        <Icon name="chevronRight" />
+      </button>
+    </fieldset>
+  );
+}
+
 type PageNavigationProps = {
   id: string;
   pages: Page[];
@@ -55,31 +104,37 @@ type PageNavigationProps = {
   selected: number;
   onSelect: (index: number) => void;
   info: string;
-  shortInfo: string;
+  count: string;
 };
 
-export function PageNavigation({ id, info, shortInfo, ...thumbnails }: PageNavigationProps) {
-  const { m } = useI18n();
+export function PageNavigation({ id, info, count, ...thumbnails }: PageNavigationProps) {
+  const { m, t, num } = useI18n();
   const [open, setOpen] = useState(false);
-  const hasManyPages = thumbnails.pages.length > 1;
+  const total = thumbnails.pages.length;
+  const hasManyPages = total > 1;
   const showThumbnails = hasManyPages && open;
 
   return (
     <div class="gz-page-nav">
       <p class="gz-page-info">
         <span class="gz-page-info-long">{info}</span>
-        <span class="gz-page-info-short">{shortInfo}</span>
+        <span class="gz-page-info-short">{count}</span>
       </p>
       {hasManyPages && (
-        <button
-          type="button"
-          class="gz-toolbar-toggle gz-raised-button gz-pages-toggle"
-          aria-expanded={showThumbnails ? 'true' : 'false'}
-          aria-controls={id}
-          onClick={() => setOpen(!open)}
-        >
-          {m.preview.pages}
-        </button>
+        <>
+          <PageStepper
+            id={id}
+            count={count}
+            selected={thumbnails.selected}
+            total={total}
+            open={showThumbnails}
+            onToggle={() => setOpen(!open)}
+            onSelect={thumbnails.onSelect}
+          />
+          <span class="gz-visually-hidden" aria-live="polite">
+            {t(m.preview.pageNumber, { page: num(thumbnails.selected + 1) })}
+          </span>
+        </>
       )}
       {showThumbnails && <PageThumbnails id={id} {...thumbnails} />}
     </div>
