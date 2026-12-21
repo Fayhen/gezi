@@ -23,14 +23,21 @@ const LATIN_1 = range(0xa0, 0xff);
 const COMMON_PUNCTUATION = '–—‘’“”…';
 const PINYIN_VOWELS = 'āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü';
 
+const UI_SANS_FAMILY = 'Gezi Sans';
+const UI_SANS_STYLES = { 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold' };
+
 const FAMILIES = [
-  // Os cortes e as conversões para sfnt são versões modificadas, e a Adobe reserva o nome
-  // "Source" (OFL): saem como Gezi Sans. Os woff2 do Fontsource seguem sem alteração.
+  // Os woff2 do Fontsource já são cortes do Google Fonts, e as conversões para sfnt também são
+  // versões modificadas; a Adobe reserva o nome "Source" (OFL). Tudo sai como Gezi Sans.
   {
     id: 'source-sans-3',
     package: '@fontsource/source-sans-3',
     postscriptName: 'GeziSans-Regular',
-    servedAs: { family: 'Gezi Sans', fullName: 'Gezi Sans', postscriptName: 'GeziSans-Regular' },
+    servedAs: {
+      family: UI_SANS_FAMILY,
+      fullName: UI_SANS_FAMILY,
+      postscriptName: 'GeziSans-Regular',
+    },
   },
   { id: 'noto-sans-sc', package: '@fontsource/noto-sans-sc', postscriptName: 'NotoSansSC-Regular' },
 ];
@@ -56,9 +63,9 @@ function parseUnicodeRange(value) {
   });
 }
 
-async function readSlices(family) {
+async function readSlices(family, weight = 400) {
   const packageDir = dirname(require.resolve(`${family.package}/package.json`));
-  const css = await readFile(join(packageDir, '400.css'), 'utf8');
+  const css = await readFile(join(packageDir, `${weight}.css`), 'utf8');
   const faces = css.matchAll(/url\(\.\/files\/([^)]+\.woff2)\)[^;]*;\s*unicode-range:\s*([^;]+);/g);
   return [...faces].map(([, file, unicodeRange]) => ({
     family: family.id,
@@ -171,6 +178,45 @@ async function convertSlices(slices) {
       return { file, ranges: slice.ranges, postscriptName: POSTSCRIPT_NAMES[slice.family] };
     }),
   );
+}
+
+// A interface usa os quatro pesos com as fatias de unicode-range do Fontsource, renomeados.
+async function cutUiSans() {
+  const family = FAMILIES.find(({ id }) => id === 'source-sans-3');
+  const css = join(stylesDir, 'gezi-sans.css');
+  const dir = join(stylesDir, 'sans');
+  const weights = Object.keys(UI_SANS_STYLES).map(Number);
+  const faces = (
+    await Promise.all(
+      weights.map(async (weight) =>
+        (await readSlices(family, weight)).map((slice) => ({ ...slice, weight })),
+      ),
+    )
+  ).flat();
+  const sources = [...faces.map(({ source }) => source), SCRIPT, FONT_NAMES_MODULE];
+  const fresh = await Promise.all([css, dir].map((output) => isFresh(output, sources)));
+  if (fresh.every(Boolean)) return;
+  await rm(dir, { recursive: true, force: true });
+  await mkdir(dir, { recursive: true });
+  const rules = await Promise.all(
+    faces.map(async ({ file, source, ranges, weight }) => {
+      const style = UI_SANS_STYLES[weight];
+      const sfnt = await subsetFont(await readFile(source), null, {
+        targetFormat: 'sfnt',
+        keepAllGlyphs: true,
+      });
+      const renamed = renameFont(sfnt, {
+        family: UI_SANS_FAMILY,
+        subfamily: style,
+        fullName: `${UI_SANS_FAMILY} ${style}`,
+        postscriptName: `GeziSans-${style}`,
+      });
+      const served = file.replace(/^source-sans-3/, 'gezi-sans');
+      await writeFile(join(dir, served), await toWoff2(addLicenseNames(renamed)));
+      return `@font-face {\n  font-family: '${UI_SANS_FAMILY}';\n  font-style: normal;\n  font-display: swap;\n  font-weight: ${weight};\n  src: url('./sans/${served}') format('woff2');\n  unicode-range: ${unicodeRange(ranges)};\n}\n`;
+    }),
+  );
+  await writeFile(css, rules.join(''));
 }
 
 // O pacote da LXGW WenKai traz a fonte inteira (7 MB) num arquivo só; a interface
@@ -319,6 +365,7 @@ async function writeFontLicense() {
 
 await mkdir(outDir, { recursive: true });
 await cutKaiFont();
+await cutUiSans();
 const slicesByFamily = Object.fromEntries(
   await Promise.all(FAMILIES.map(async (family) => [family.id, await readSlices(family)])),
 );

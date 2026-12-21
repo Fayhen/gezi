@@ -17,7 +17,7 @@ export function lineCapFor(style: StyleKey, styles: RenderStyles): LineCap {
   return dotted ? 'round' : 'butt';
 }
 
-export const UI_FONT_FAMILY = "'Source Sans 3', 'Noto Sans SC', sans-serif";
+export const UI_FONT_FAMILY = "'Gezi Sans', 'Noto Sans SC', sans-serif";
 
 // Nome próprio para as fatias da fonte modelo não se misturarem com o corte 'LXGW WenKai'
 // da interface, que só tem os Hanzi dos botões.

@@ -11,12 +11,14 @@ test('interface fonts come from the site, never from Google Fonts', async ({ pag
   });
   await openEditor(page);
   await page.evaluate(() => document.fonts.ready);
-  expect(await page.evaluate(() => document.fonts.check('16px "Source Sans 3"'))).toBe(true);
+  expect(await page.evaluate(() => document.fonts.check('16px "Gezi Sans"'))).toBe(true);
   expect(await page.evaluate(() => document.fonts.check('16px "LXGW WenKai"', '田'))).toBe(true);
   const loadedFaces = await page.evaluate(() =>
     [...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family),
   );
-  expect(loadedFaces).toContain('Source Sans 3');
+  expect(loadedFaces).toContain('Gezi Sans');
+  // A Adobe reserva o nome "Source": a interface só carrega o corte renomeado.
+  expect(loadedFaces).not.toContain('Source Sans 3');
   expect([...fontHosts]).toEqual([new URL(baseURL ?? '').host]);
   expect(
     await page.evaluate(() =>

@@ -3,10 +3,12 @@
 // https://openfontlicense.org/open-font-license-official-text/
 
 const FAMILY = 1;
+const SUBFAMILY = 2;
 const UNIQUE_ID = 3;
 const FULL_NAME = 4;
 const POSTSCRIPT_NAME = 6;
 const TYPOGRAPHIC_FAMILY = 16;
+const TYPOGRAPHIC_SUBFAMILY = 17;
 const COMPATIBLE_FULL_NAME = 18;
 const WWS_FAMILY = 21;
 const VARIATIONS_POSTSCRIPT_PREFIX = 25;
@@ -175,14 +177,19 @@ function replaceNameRecords(sfnt, replacedIds, records, purpose) {
   return Buffer.from(writeSfnt(version, tables));
 }
 
-export function renameFont(sfnt, { family, fullName, postscriptName }) {
+export function renameFont(sfnt, { family, subfamily, fullName, postscriptName }) {
   const records = [
     windowsRecord(FAMILY, family),
     windowsRecord(UNIQUE_ID, postscriptName),
     windowsRecord(FULL_NAME, fullName),
     windowsRecord(POSTSCRIPT_NAME, postscriptName),
   ];
-  return replaceNameRecords(sfnt, NAME_IDS_WITH_FAMILY, records, `rename to ${family}`);
+  if (subfamily === undefined) {
+    return replaceNameRecords(sfnt, NAME_IDS_WITH_FAMILY, records, `rename to ${family}`);
+  }
+  const replaced = new Set([...NAME_IDS_WITH_FAMILY, SUBFAMILY, TYPOGRAPHIC_SUBFAMILY]);
+  records.push(windowsRecord(SUBFAMILY, subfamily));
+  return replaceNameRecords(sfnt, replaced, records, `rename to ${family} ${subfamily}`);
 }
 
 // A OFL pede a licença junto de cada cópia; nos metadados, um arquivo baixado sozinho a leva.
