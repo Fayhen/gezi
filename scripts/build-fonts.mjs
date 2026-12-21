@@ -265,6 +265,35 @@ async function cutModelFont() {
   await writeFile(coverageFile, `${JSON.stringify(toRanges(codePoints))}\n`);
 }
 
+// A OFL pede o aviso de copyright e a licença junto de cada cópia (condição 2). Os cortes só
+// levam o aviso; os avisos saem das próprias fontes, porque o LICENSE do Fontsource da Source
+// Sans 3 e da Noto Sans SC diz só "Google Inc.".
+async function writeFontLicense() {
+  const licensed = [
+    { name: 'Source Sans 3', file: join(outDir, 'ui-latin.ttf') },
+    { name: 'Noto Sans SC', file: join(outDir, 'ui-cjk-0.ttf') },
+    { name: 'LXGW WenKai', file: join(stylesDir, 'ui-kai.woff2') },
+    {
+      name: `LXGW WenKai GB, served as ${MODEL_FAMILY}`,
+      file: join(outDir, 'model', 'model-0.ttf'),
+    },
+  ];
+  const notices = await Promise.all(
+    licensed.map(async ({ name, file }) => {
+      const { copyright } = fontkit.create(await readFile(file));
+      return `${name}\n${copyright.replace(/\r/g, '')}`;
+    }),
+  );
+  const packageDir = dirname(require.resolve('@fontsource/noto-sans-sc/package.json'));
+  const license = (await readFile(join(packageDir, 'LICENSE'), 'utf8')).replace(/\r/g, '');
+  const header =
+    'Gézi serves these fonts under the SIL Open Font License, Version 1.1.\n' +
+    'This license is copied below, and is also available with a FAQ at:\n' +
+    'https://openfontlicense.org';
+  const text = [header, ...notices, license.slice(license.indexOf('-----'))].join('\n\n');
+  await writeFile(join(outDir, 'OFL.txt'), text);
+}
+
 await mkdir(outDir, { recursive: true });
 await cutKaiFont();
 const slicesByFamily = Object.fromEntries(
@@ -275,3 +304,4 @@ const base = await baseFonts(slicesByFamily);
 const slices = await convertSlices(FAMILIES.flatMap((family) => slicesByFamily[family.id]));
 await writeFile(join(outDir, 'base.json'), `${JSON.stringify(base)}\n`);
 await writeFile(join(outDir, 'slices.json'), `${JSON.stringify(slices)}\n`);
+await writeFontLicense();
