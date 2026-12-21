@@ -279,7 +279,8 @@ export const ptBR: SiteMessages = {
       title: 'Fontes',
       intro:
         'As quatro fontes são servidas pelo próprio site, nunca por terceiros, sob a SIL Open Font License 1.1. As três usadas nas folhas também vão embutidas nos PDFs, só com os caracteres que cada folha usa.',
-      sourceSans: 'Source Sans 3, da Adobe: textos da interface e do PDF.',
+      sourceSans:
+        'Source Sans 3, da Adobe: textos da interface e do PDF. Os cortes usados nos PDFs levam o nome Gezi Sans, porque a licença reserva o nome “Source”.',
       notoSansSc: 'Noto Sans SC, do Google e da Adobe: Hanzi do cabeçalho das folhas.',
       wenkai: 'LXGW WenKai, do LXGW: Hanzi da interface.',
       wenkaiGb:

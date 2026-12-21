@@ -1,6 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import type { Font } from '@cantoo/fontkit';
 import { describe, expect, it } from 'vitest';
 
 import { openFont } from '@/render/font-file';
@@ -30,5 +31,45 @@ describe('OFL.txt served next to the fonts', () => {
       expect(copyright, file).toBeTruthy();
       expect(license, file).toContain((copyright ?? '').replace(/\r/g, ''));
     }
+  });
+});
+
+type NameTable = { name: { records: unknown } };
+
+function nameStrings(records: unknown): string[] {
+  if (typeof records === 'string') return [records];
+  if (records === null || typeof records !== 'object') return [];
+  return Object.values(records).flatMap(nameStrings);
+}
+
+function reservedNames(copyright: string): string[] {
+  const clause = copyright.match(/Reserved Font Names? (.*)/s)?.[1] ?? '';
+  return [...clause.matchAll(/['‘’"]([^'‘’"]+)['‘’"]/g)].map(([, name]) => name ?? '');
+}
+
+function fontFiles(dir: string, extension: string): string[] {
+  return readdirSync(dir, { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith(extension))
+    .map((file) => join(dir, file));
+}
+
+function namesUsingReservedNames(font: Font): string[] {
+  const reserved = reservedNames(font.copyright ?? '');
+  return nameStrings((font as unknown as NameTable).name.records).filter(
+    (text) => text !== font.copyright && reserved.some((name) => text.includes(name)),
+  );
+}
+
+describe('fonts cut or converted by the build', () => {
+  const files = [...fontFiles(FONTS, '.ttf'), ...fontFiles(GENERATED_STYLES, '.woff2')];
+
+  it('keep a Reserved Font Name only in the copyright notice, as the OFL requires', () => {
+    expect(files.length).toBeGreaterThan(100);
+    const fonts = files.map((file) => ({ file, font: openFont(readFileSync(file)) }));
+    const withReservedNames = fonts.filter(
+      ({ font }) => reservedNames(font.copyright ?? '').length > 0,
+    );
+    expect(withReservedNames.length).toBeGreaterThan(0);
+    for (const { file, font } of fonts) expect(namesUsingReservedNames(font), file).toEqual([]);
   });
 });

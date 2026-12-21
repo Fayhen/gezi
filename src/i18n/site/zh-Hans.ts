@@ -265,7 +265,8 @@ export const zhHans: SiteMessages = {
       title: '字体',
       intro:
         '这四款字体都由本站自己提供，不经过任何第三方，采用 SIL 开源字体许可证 1.1。练习纸用到的三款字体也会嵌入 PDF，嵌入时只包含每张练习纸用到的字符。',
-      sourceSans: 'Source Sans 3，Adobe 出品：界面和 PDF 的文字。',
+      sourceSans:
+        'Source Sans 3，Adobe 出品：界面和 PDF 的文字。许可证保留了“Source”这一名称，因此 PDF 中使用的裁剪版以 Gezi Sans 的名称提供。',
       notoSansSc: 'Noto Sans SC，Google 与 Adobe 出品：练习纸页眉中的汉字。',
       wenkai: '霞鹜文楷（LXGW WenKai），霞鹜出品：界面中的汉字。',
       wenkaiGb:

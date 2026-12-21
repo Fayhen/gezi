@@ -10,7 +10,9 @@ import { KAI_TEXT } from '@/i18n/kai-text.ts';
 
 import { renameFont } from './font-names.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SCRIPT = fileURLToPath(import.meta.url);
+const FONT_NAMES_MODULE = fileURLToPath(new URL('./font-names.mjs', import.meta.url));
+const root = join(dirname(SCRIPT), '..');
 const outDir = join(root, 'public', 'fonts');
 const stylesDir = join(root, 'src', 'styles', 'generated');
 const require = createRequire(import.meta.url);
@@ -22,10 +24,13 @@ const COMMON_PUNCTUATION = '–—‘’“”…';
 const PINYIN_VOWELS = 'āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü';
 
 const FAMILIES = [
+  // Os cortes e as conversões para sfnt são versões modificadas, e a Adobe reserva o nome
+  // "Source" (OFL): saem como Gezi Sans. Os woff2 do Fontsource seguem sem alteração.
   {
     id: 'source-sans-3',
     package: '@fontsource/source-sans-3',
-    postscriptName: 'SourceSans3-Regular',
+    postscriptName: 'GeziSans-Regular',
+    servedAs: { family: 'Gezi Sans', fullName: 'Gezi Sans', postscriptName: 'GeziSans-Regular' },
   },
   { id: 'noto-sans-sc', package: '@fontsource/noto-sans-sc', postscriptName: 'NotoSansSC-Regular' },
 ];
@@ -58,6 +63,7 @@ async function readSlices(family) {
   return [...faces].map(([, file, unicodeRange]) => ({
     family: family.id,
     postscriptName: family.postscriptName,
+    servedAs: family.servedAs,
     file,
     source: join(packageDir, 'files', file),
     ranges: parseUnicodeRange(unicodeRange),
@@ -89,12 +95,16 @@ function toRanges(codePoints) {
   return ranges;
 }
 
+function withServedName(sfnt, slice) {
+  return slice.servedAs ? renameFont(sfnt, slice.servedAs) : sfnt;
+}
+
 async function cutBaseFont(name, slice, codePoints) {
   const target = join(outDir, name);
-  if (!(await isFresh(target, [slice.source, fileURLToPath(import.meta.url)]))) {
+  if (!(await isFresh(target, [slice.source, SCRIPT, FONT_NAMES_MODULE]))) {
     const text = String.fromCodePoint(...codePoints);
     const cut = await subsetFont(await readFile(slice.source), text, { targetFormat: 'sfnt' });
-    await writeFile(target, cut);
+    await writeFile(target, withServedName(cut, slice));
   }
   return { file: name, ranges: toRanges(codePoints), postscriptName: slice.postscriptName };
 }
@@ -143,12 +153,12 @@ async function convertSlices(slices) {
     slices.map(async (slice) => {
       const file = `slices/${slice.file.replace(/\.woff2$/, '.ttf')}`;
       const target = join(outDir, file);
-      if (!(await isFresh(target, [slice.source]))) {
+      if (!(await isFresh(target, [slice.source, SCRIPT, FONT_NAMES_MODULE]))) {
         const sfnt = await subsetFont(await readFile(slice.source), null, {
           targetFormat: 'sfnt',
           keepAllGlyphs: true,
         });
-        await writeFile(target, sfnt);
+        await writeFile(target, withServedName(sfnt, slice));
       }
       return { file, ranges: slice.ranges, postscriptName: POSTSCRIPT_NAMES[slice.family] };
     }),
@@ -228,11 +238,7 @@ async function cutModelFont() {
   const coverageFile = join(outDir, 'model-coverage.json');
   const css = join(stylesDir, 'model-kai.css');
   const { css: sourceCss, files: sourceFiles } = await modelFontSlices();
-  const sources = [
-    sourceCss,
-    fileURLToPath(import.meta.url),
-    fileURLToPath(new URL('./font-names.mjs', import.meta.url)),
-  ];
+  const sources = [sourceCss, SCRIPT, FONT_NAMES_MODULE];
   // Apagar uma pasta model/ também obriga a refazer.
   const outputs = [catalog, coverageFile, css, join(outDir, 'model'), join(stylesDir, 'model')];
   const fresh = await Promise.all(outputs.map((output) => isFresh(output, sources)));
@@ -270,7 +276,10 @@ async function cutModelFont() {
 // Sans 3 e da Noto Sans SC diz só "Google Inc.".
 async function writeFontLicense() {
   const licensed = [
-    { name: 'Source Sans 3', file: join(outDir, 'ui-latin.ttf') },
+    {
+      name: 'Source Sans 3, served as Gezi Sans in the cuts for the PDFs',
+      file: join(outDir, 'ui-latin.ttf'),
+    },
     { name: 'Noto Sans SC', file: join(outDir, 'ui-cjk-0.ttf') },
     { name: 'LXGW WenKai', file: join(stylesDir, 'ui-kai.woff2') },
     {

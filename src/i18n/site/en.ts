@@ -277,7 +277,8 @@ export const en = {
       title: 'Fonts',
       intro:
         'All four fonts are served by the site itself, never by a third party, under the SIL Open Font License 1.1. The three used on the sheets are also embedded in the PDFs, only with the characters each sheet uses.',
-      sourceSans: 'Source Sans 3, by Adobe: interface and PDF text.',
+      sourceSans:
+        'Source Sans 3, by Adobe: interface and PDF text. The cuts used in the PDFs are named Gezi Sans, since the license reserves the name “Source”.',
       notoSansSc: 'Noto Sans SC, by Google and Adobe: Hanzi in sheet headers.',
       wenkai: 'LXGW WenKai, by LXGW: Hanzi in the interface.',
       wenkaiGb:
