@@ -379,7 +379,7 @@ O editor é uma tela só: controles de um lado, a folha em proporção real do o
 
 ### Acessibilidade (DEVE)
 
-- WCAG 2.2 AA: contraste, foco visível, alvos de toque ≥ 44 px, tudo operável por teclado.
+- WCAG 2.2 AA: contraste, foco visível, alvos de toque ≥ 44 px, tudo operável por teclado. No celular, a barra de ações nunca esconde o controle em foco na gaveta (2.4.11): o que cabe acima dela aparece inteiro.
 - Todo controle tem rótulo; campos numéricos dizem a unidade ("milímetros").
 - Respeita `prefers-reduced-motion` e `prefers-color-scheme` (tema escuro na interface; a folha continua branca).
 
