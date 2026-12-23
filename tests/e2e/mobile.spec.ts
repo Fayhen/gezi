@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { messagesFor } from '@/i18n';
 
@@ -129,3 +129,56 @@ test('at 320 px the full-screen toolbar keeps every label on one line', async ({
   expect(overlaps).toBe(false);
   expect(close.x + close.width).toBeLessThanOrEqual(320);
 });
+
+type FocusedControl = { name: string; hidden: boolean; covered: boolean; fits: boolean };
+
+function focusedDrawerControl(page: Page): Promise<FocusedControl | undefined> {
+  return page.evaluate(() => {
+    const focused = document.activeElement;
+    const drawer = focused?.closest('.gz-sections');
+    const tray = document.querySelector('.gz-tray');
+    if (!focused || !drawer || !tray) return undefined;
+    const drawnByLabel = getComputedStyle(focused).opacity === '0';
+    const control = (drawnByLabel && focused.closest('label')) || focused;
+    const { top, bottom, height } = control.getBoundingClientRect();
+    const trayTop = tray.getBoundingClientRect().top;
+    return {
+      name: focused.id || focused.getAttribute('aria-label') || (focused.textContent ?? ''),
+      hidden: top >= trayTop,
+      covered: bottom > trayTop,
+      fits: height <= trayTop - drawer.getBoundingClientRect().top,
+    };
+  });
+}
+
+async function tabThroughSection(page: Page, tab: Locator): Promise<FocusedControl[]> {
+  await tab.click();
+  const controls: FocusedControl[] = [];
+  await page.keyboard.press('Tab');
+  let control = await focusedDrawerControl(page);
+  while (control) {
+    controls.push(control);
+    await page.keyboard.press('Tab');
+    control = await focusedDrawerControl(page);
+  }
+  return controls;
+}
+
+for (const { locale, width, height } of [
+  { locale: 'en', width: 390, height: 844 },
+  { locale: 'pt-BR', width: 320, height: 700 },
+] as const) {
+  test(`at ${width} px the action bar never hides the focused control of the drawer`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await openEditor(page, locale, `?v=1&m=pinyin-tian-16#${new URLSearchParams({ t: '你好' })}`);
+    await expect(page.locator('#gz-trace-text')).toBeAttached();
+    for (const tab of await page.getByRole('tab').all()) {
+      const controls = await tabThroughSection(page, tab);
+      expect(controls.length).toBeGreaterThan(0);
+      expect(controls.filter(({ hidden }) => hidden)).toEqual([]);
+      expect(controls.filter(({ covered, fits }) => covered && fits)).toEqual([]);
+    }
+  });
+}
