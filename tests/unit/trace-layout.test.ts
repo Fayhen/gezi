@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { layout } from '@/core/layout';
 import { computeGrid } from '@/core/layout/grid';
 import {
+  fillPage,
+  fillsPage,
   MODEL_EM_CENTER,
   MODEL_SIZE_RATIO,
   MODEL_TEXT_COLOR,
@@ -206,5 +208,57 @@ describe('calligraphy layout (SPEC-07)', () => {
   it('leaves the scene without trace unchanged', () => {
     const scene = layout(resolvePreset('tian-16'));
     expect(scene.pages.every((page) => !('overlay' in page))).toBe(true);
+  });
+});
+
+describe('fill the page (SPEC-07)', () => {
+  function filledSheet(text: string, grid: { cols?: number; rows?: number } = {}) {
+    const paper = withTrace(applyOverrides(resolvePreset('tian-16'), { grid }), { text });
+    const geometry = computeGrid(paper);
+    return { geometry, config: { ...paper, trace: fillPage(paper.trace, geometry) } };
+  }
+
+  it('fills every cell of one page with one character', () => {
+    const { geometry, config } = filledSheet('永');
+    const scene = layout(config);
+    expect(scene.pages).toHaveLength(1);
+    const glyphs = modelGlyphs(scene.pages[0]?.overlay);
+    expect(new Set(glyphs.map(({ x, y }) => `${x},${y}`)).size).toBe(geometry.cols * geometry.rows);
+  });
+
+  it('gives each character its own full page', () => {
+    const { geometry, config } = filledSheet('你好世界');
+    const pages = layout(config).pages.map((page) => modelGlyphs(page.overlay));
+    expect(pages.map((glyphs) => new Set(glyphs.map(({ text }) => text)))).toEqual(
+      [...'你好世界'].map((char) => new Set([char])),
+    );
+    expect(pages.every((glyphs) => glyphs.length === geometry.cols * geometry.rows)).toBe(true);
+  });
+
+  it('fills a single-column grid with the model alone, without a warning', () => {
+    const { geometry, config } = filledSheet('永', { cols: 1 });
+    const scene = layout(config);
+    expect(modelGlyphs(scene.pages[0]?.overlay)).toHaveLength(geometry.rows);
+    expect(scene.warnings.map(({ path }) => path)).not.toContain('trace.traceCopies');
+  });
+
+  it('keeps a valid row count when no row fits', () => {
+    const { config } = filledSheet('永');
+    expect(fillPage(config.trace, { cols: 0, rows: 0 })).toMatchObject({
+      rowsPerChar: 1,
+      traceCopies: 0,
+    });
+  });
+
+  it('knows when the page is already full', () => {
+    const { trace } = filledSheet('永').config;
+    const grid = { cols: 5, rows: 4 };
+    const full = fillPage(trace, grid);
+    expect(fillsPage(full, grid)).toBe(true);
+    expect(fillsPage({ ...full, traceCopies: 0 }, grid)).toBe(true);
+    expect(fillsPage(full, { cols: 4, rows: 3 })).toBe(true);
+    expect(fillsPage(full, { cols: 6, rows: 4 })).toBe(false);
+    expect(fillsPage(full, { cols: 5, rows: 5 })).toBe(false);
+    expect(fillsPage({ ...full, traceCopies: 3 }, grid)).toBe(false);
   });
 });

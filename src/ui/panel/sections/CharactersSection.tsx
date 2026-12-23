@@ -9,7 +9,7 @@ import {
   type TraceConfig,
 } from '@/core/config/schema';
 import { STROKE_FRAME_MIN } from '@/core/layout/stroke-order';
-import { maxTraceCopies } from '@/core/layout/trace';
+import { fillPage, fillsPage, maxTraceCopies } from '@/core/layout/trace';
 import type { Warning, WarningCode } from '@/core/scene/types';
 import { withText } from '@/core/trace/overrides';
 import { GRID_NAMES } from '@/i18n/grid-names';
@@ -31,6 +31,7 @@ const OPACITY_MIN = 0.15;
 const OPACITY_MAX = 0.4;
 const UNAVAILABLE_ID = 'gz-trace-unavailable';
 const BAND_MESSAGE_ID = 'gz-trace-pinyin-message';
+const FILL_PAGE_HELP_ID = 'gz-trace-fill-page-help';
 const STROKE_MESSAGE_ID = 'gz-trace-strokes-message';
 
 type TraceControlProps = { trace: TraceConfig; update: (trace: TraceConfig) => void };
@@ -292,6 +293,27 @@ function RowSteppers({ trace, update }: TraceControlProps) {
         onValue={(traceCopies) => update({ ...trace, traceCopies })}
       />
     </>
+  );
+}
+
+function FillPageButton({ trace, update }: TraceControlProps) {
+  const { m } = useI18n();
+  const { state } = useEditor();
+  const { summary } = state.scene.value;
+  const filled = state.validation.value.ok && fillsPage(trace, summary);
+  return (
+    <div class="gz-field">
+      <button
+        type="button"
+        class="gz-button gz-button-secondary"
+        aria-disabled={filled ? 'true' : undefined}
+        aria-describedby={FILL_PAGE_HELP_ID}
+        onClick={() => !filled && update(fillPage(trace, summary))}
+      >
+        {m.calligraphy.fillPage}
+      </button>
+      <FieldMessage id={FILL_PAGE_HELP_ID} tone="help" text={m.calligraphy.fillPageHelp} />
+    </div>
   );
 }
 
@@ -571,6 +593,7 @@ export function CharactersSection() {
           <legend class="gz-visually-hidden">{m.panel.sections.characters}</legend>
           <TextField trace={trace} update={update} />
           <RowSteppers trace={trace} update={update} />
+          <FillPageButton trace={trace} update={update} />
           <IntensityControl trace={trace} update={update} />
           <PinyinSwitches trace={trace} update={update} />
           <ReadingPicker trace={trace} onChange={update} />

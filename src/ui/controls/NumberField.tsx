@@ -121,6 +121,7 @@ function useDraftText({ path, value, onValue, integer, displayScale }: DraftOpti
     if (!focused.current) {
       setText(shown(value));
       setTextError(undefined);
+      state.setTextError(path, false);
     }
   }, [value, displayScale]);
 

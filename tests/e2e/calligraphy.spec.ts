@@ -268,3 +268,59 @@ test('after Restore default, turning the mode back on starts with no text', asyn
   await fill.click();
   await expect(text).toHaveValue('');
 });
+
+test('Fill the page gives each character a full page and keeps the focus', async ({ page }) => {
+  await openEditor(page, 'en', `${SHEET}#${new URLSearchParams({ t: '你好' })}`);
+  await modelGlyphsReady(page);
+  await openCharacters(page);
+  const fillPage = page.getByRole('button', { name: m.calligraphy.fillPage });
+  const copies = page.getByRole('textbox', { name: m.calligraphy.copiesField });
+  const rows = page.getByRole('textbox', { name: m.calligraphy.rowsPerCharField });
+  await fillPage.focus();
+  await page.keyboard.press('Enter');
+
+  await expect(fillPage).toHaveAttribute('aria-disabled', 'true');
+  await expect(fillPage).toBeFocused();
+  const cells = (Number(await copies.inputValue()) + 1) * Number(await rows.inputValue());
+  await expect(sheet(page).getByText('你', { exact: true })).toHaveCount(cells);
+  await expect(sheet(page).getByText('好', { exact: true })).toHaveCount(0);
+  await expect
+    .poll(() => new URLSearchParams(new URL(page.url()).hash.slice(1)).get('tc'))
+    .toBe(await copies.inputValue());
+  const heading = page.locator('#gz-heading-page');
+  if ((await heading.getAttribute('aria-expanded')) === 'false') await heading.click();
+  await expect(page.locator('#gz-pages')).toHaveValue('2');
+
+  await openCharacters(page);
+  await page.getByRole('button', { name: m.calligraphy.fewerCopies }).click();
+  await expect(fillPage).not.toHaveAttribute('aria-disabled');
+});
+
+test('Fill the page replaces an unreadable row count and unblocks the download', async ({
+  page,
+}) => {
+  await openEditor(page, 'en', `${SHEET}#${new URLSearchParams({ t: '你' })}`);
+  await modelGlyphsReady(page);
+  await openCharacters(page);
+  const download = page.getByRole('button', { name: m.actions.download });
+  await page.getByRole('textbox', { name: m.calligraphy.rowsPerCharField }).fill('abc');
+  await expect(download).toHaveAttribute('aria-disabled', 'true');
+
+  await page.getByRole('button', { name: m.calligraphy.fillPage }).click();
+  await expect(download).not.toHaveAttribute('aria-disabled');
+});
+
+test('Fill the page stays available while the row count is out of range', async ({ page }) => {
+  await openEditor(page, 'en', `${SHEET}#${new URLSearchParams({ t: '你', tc: '0' })}`);
+  await modelGlyphsReady(page);
+  await openCharacters(page);
+  const rows = page.getByRole('textbox', { name: m.calligraphy.rowsPerCharField });
+  await rows.fill('99');
+  await expect(rows).toHaveAttribute('aria-invalid', 'true');
+
+  const fillPage = page.getByRole('button', { name: m.calligraphy.fillPage });
+  await expect(fillPage).not.toHaveAttribute('aria-disabled');
+  await fillPage.click();
+  await expect(rows).not.toHaveAttribute('aria-invalid');
+  await expect(fillPage).toHaveAttribute('aria-disabled', 'true');
+});
