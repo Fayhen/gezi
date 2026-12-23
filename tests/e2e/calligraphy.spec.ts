@@ -295,3 +295,17 @@ test('Fill the page gives each character a full page and keeps the focus', async
   await page.getByRole('button', { name: m.calligraphy.fewerCopies }).click();
   await expect(fillPage).not.toHaveAttribute('aria-disabled');
 });
+
+test('Fill the page replaces an unreadable row count and unblocks the download', async ({
+  page,
+}) => {
+  await openEditor(page, 'en', `${SHEET}#${new URLSearchParams({ t: '你' })}`);
+  await modelGlyphsReady(page);
+  await openCharacters(page);
+  const download = page.getByRole('button', { name: m.actions.download });
+  await page.getByRole('textbox', { name: m.calligraphy.rowsPerCharField }).fill('abc');
+  await expect(download).toHaveAttribute('aria-disabled', 'true');
+
+  await page.getByRole('button', { name: m.calligraphy.fillPage }).click();
+  await expect(download).not.toHaveAttribute('aria-disabled');
+});
