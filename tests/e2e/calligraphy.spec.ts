@@ -309,3 +309,18 @@ test('Fill the page replaces an unreadable row count and unblocks the download',
   await page.getByRole('button', { name: m.calligraphy.fillPage }).click();
   await expect(download).not.toHaveAttribute('aria-disabled');
 });
+
+test('Fill the page stays available while the row count is out of range', async ({ page }) => {
+  await openEditor(page, 'en', `${SHEET}#${new URLSearchParams({ t: '你', tc: '0' })}`);
+  await modelGlyphsReady(page);
+  await openCharacters(page);
+  const rows = page.getByRole('textbox', { name: m.calligraphy.rowsPerCharField });
+  await rows.fill('99');
+  await expect(rows).toHaveAttribute('aria-invalid', 'true');
+
+  const fillPage = page.getByRole('button', { name: m.calligraphy.fillPage });
+  await expect(fillPage).not.toHaveAttribute('aria-disabled');
+  await fillPage.click();
+  await expect(rows).not.toHaveAttribute('aria-invalid');
+  await expect(fillPage).toHaveAttribute('aria-disabled', 'true');
+});

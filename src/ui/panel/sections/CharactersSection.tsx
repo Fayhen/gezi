@@ -300,7 +300,7 @@ function FillPageButton({ trace, update }: TraceControlProps) {
   const { m } = useI18n();
   const { state } = useEditor();
   const { summary } = state.scene.value;
-  const filled = fillsPage(trace, summary);
+  const filled = state.validation.value.ok && fillsPage(trace, summary);
   return (
     <div class="gz-field">
       <button
