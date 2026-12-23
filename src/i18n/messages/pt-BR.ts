@@ -186,6 +186,8 @@ export const ptBR: Messages = {
     fewerCopies: 'Menos uma cópia',
     moreCopies: 'Mais uma cópia',
     copiesToMax: 'Usar {copies}, o máximo da linha',
+    fillPage: 'Preencher a página',
+    fillPageHelp: 'Uma página por caractere',
     intensity: 'Intensidade do cinza',
     intensitySlider: 'Intensidade do cinza, controle deslizante',
     autoPinyin: 'Pinyin automático',

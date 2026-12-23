@@ -62,6 +62,16 @@ function copiesPerRow(trace: TraceConfig, cols: number): number {
   return fillsWholeRow(trace) ? room : Math.min(trace.traceCopies, room);
 }
 
+type PageGrid = Pick<GridGeometry, 'cols' | 'rows'>;
+
+export function fillPage(trace: TraceConfig, { cols, rows }: PageGrid): TraceConfig {
+  return { ...trace, traceCopies: maxTraceCopies(cols), rowsPerChar: Math.max(1, rows) };
+}
+
+export function fillsPage(trace: TraceConfig, { cols, rows }: PageGrid): boolean {
+  return copiesPerRow(trace, cols) === maxTraceCopies(cols) && trace.rowsPerChar >= rows;
+}
+
 function modelText(x: Mm, y: Mm, char: string, size: Mm, color: string): TextItem {
   return {
     t: 'text',

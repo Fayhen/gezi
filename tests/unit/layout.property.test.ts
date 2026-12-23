@@ -1,18 +1,19 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
+import { MAX_PAGES } from '@/core/config/limits';
 import { validateConfig } from '@/core/config/validate';
 import { layout } from '@/core/layout';
 import { COUNTER_SIZE } from '@/core/layout/counter';
 import { computeGrid } from '@/core/layout/grid';
 import { STROKE_FRAME_GAP_RATIO } from '@/core/layout/stroke-order';
-import { MODEL_TEXT_COLOR } from '@/core/layout/trace';
+import { fillPage, MODEL_TEXT_COLOR } from '@/core/layout/trace';
 import type { Item, OverlayItem, Page, PathItem } from '@/core/scene/types';
 import { traceCharacters } from '@/core/trace/characters';
 
 import { sheetConfigArbitrary, traceConfigArbitrary } from '../support/arbitraries';
 import { pathPoints, strokeData, strokeIndex } from '../support/strokes';
-import { bandMasks, frameOutlines, overlayTexts, strokePaths } from '../support/trace';
+import { bandMasks, frameOutlines, modelGlyphs, overlayTexts, strokePaths } from '../support/trace';
 
 const TRACE_HAN = '你好世界着行了鹰一口的學習';
 
@@ -264,6 +265,27 @@ describe('layout properties', { timeout: PROPERTY_TIMEOUT_MS }, () => {
         expect(placed.length).toBe(
           Math.min(expected.length, 50 * Math.floor(grid.rows / rowsPerChar)),
         );
+      }),
+      { numRuns: RUNS },
+    );
+  });
+
+  it('fills every cell with one page per character after "Fill the page"', () => {
+    fc.assert(
+      fc.property(tracedSheet, (config) => {
+        const grid = computeGrid(config);
+        if (grid.rows === 0) return;
+        const filled = { ...config, trace: fillPage(config.trace, grid) };
+        const { characters } = traceCharacters(filled.trace);
+        const drawn = layout(filled).pages.map((page) => modelGlyphs(page.overlay));
+        expect(drawn).toHaveLength(Math.max(1, Math.min(characters.length, MAX_PAGES)));
+        if (characters.length === 0) return;
+        drawn.forEach((glyphs, page) => {
+          expect(glyphs).toHaveLength(grid.cols * grid.rows);
+          expect(new Set(glyphs.map(({ text }) => text))).toEqual(
+            new Set([characters[page]?.char]),
+          );
+        });
       }),
       { numRuns: RUNS },
     );

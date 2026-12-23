@@ -184,6 +184,8 @@ export const en = {
     fewerCopies: 'One copy fewer',
     moreCopies: 'One copy more',
     copiesToMax: 'Use {copies}, the most a row fits',
+    fillPage: 'Fill the page',
+    fillPageHelp: 'One page per character',
     intensity: 'Gray intensity',
     intensitySlider: 'Gray intensity, slider',
     autoPinyin: 'Automatic pinyin',

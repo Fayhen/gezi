@@ -464,6 +464,7 @@ type TraceConfig = {
 - **Fonte do pinyin:** precisa ter ǖ ǘ ǚ ǜ; teste automático verifica esses glifos.
 - **Paginação:** os caracteres preenchem as linhas em ordem; um caractere nunca é partido entre páginas.
 - **Limites de cópias e linhas:** saem da grade, não de um teto fixo. As cópias vão até `colunas − 1` (a primeira célula é do modelo) e as linhas por caractere até as linhas da página. Os controles acompanham a grade. O valor salvo não muda quando a grade encolhe: o layout reduz o que não cabe e avisa (`trace-copies-reduced`, `trace-rows-per-char-reduced`; numa grade de uma coluna, `trace-no-room-for-copies`), e o valor volta a valer se a grade crescer. Acima do limite, o botão de diminuir leva direto ao máximo e diz isso no nome acessível. O schema só barra o que nenhuma grade comporta: 49 células, o lado maior do A4 com a célula mínima de 6 mm e margens zero.
+- **Preencher a página:** o botão, depois de "Cópias em cinza", põe `traceCopies` em `colunas − 1` e `rowsPerChar` nas linhas da página. Um caractere ocupa a página inteira; N caracteres dão N páginas, porque um caractere nunca é partido (até o limite de 50 páginas, com o aviso `trace-text-truncated`). É uma ação, não um modo: se a grade mudar depois, os valores ficam como estão e valem os limites acima. Com a página já cheia, o botão fica com `aria-disabled` e mantém o foco.
 - **Listas prontas** (PODE): atalhos como "números 1–10" e "20 caracteres para começar", com a fonte de cada lista citada.
 
 ### Ordem dos traços (FASE 3)
@@ -500,6 +501,7 @@ type TraceConfig = {
 ### Critérios de aceitação
 
 - [ ] "你好世界" com 1 cópia gera 4 linhas no padrão modelo / cinza / vazias, com pinyin nǐ hǎo shì jiè.
+- [ ] "Preencher a página" com um caractere ocupa todas as células de uma página; com N caracteres, gera N páginas (teste de unidade e de propriedades).
 - [ ] O PDF embute só os glifos usados: 10 caracteres somam menos de 150 KB de fonte.
 - [ ] Sem o modo caligrafia aberto, a fonte modelo completa nunca é baixada; só o corte da interface (SPEC-01) carrega (verificado no Playwright).
 
@@ -904,6 +906,7 @@ O export do Claude Design em `docs/design/` é referência visual. Onde ele dive
 | Correções de pinyin ao editar o texto | O índice de `pinyinOverrides` é a posição entre os caracteres chineses do texto, antes do `dedupe` (que mantém a 1ª ocorrência e a correção dela). Ao editar, compara prefixo e sufixo comuns: correções antes do trecho editado ficam, as depois acompanham o deslocamento, as de dentro somem (M5) |
 | Liberação do modo caligrafia | Liberado para todos: a seção Caracteres aparece sempre, sem o opt-in `?labs=calligraphy` que valeu desde o M5. O título e o resumo da seção estão na ilha desde a primeira pintura; o resto do modo segue num chunk por `import()` dinâmico, baixado depois da hidratação e pré-carregado pelo service worker. A fonte modelo e o pinyin-pro só baixam quando a folha tem caracteres. Links antigos com `?labs=calligraphy` abrem a mesma folha. O opt-in virou um módulo genérico, `src/ui/labs.ts` (`?labs=<nome>`, guardado; `?labs=off` esquece), sem uso por enquanto, para os próximos recursos em teste público |
 | Limites de cópias e linhas por caractere | O design pede steppers de 1 a 5 linhas e 0 a 10 cópias. O teto passou a sair da grade (colunas − 1 e linhas da página), com aviso quando a grade encolhe abaixo do valor escolhido. Abre caminho para cópias diferentes por caractere numa versão futura (v1.1) |
+| Preencher a página com vários caracteres | Uma página por caractere. Dividir a página entre eles foi descartado: as linhas que sobram ficam desiguais. O botão não está no design; usa o botão secundário existente (issue #64) |
 | Cópias em cinza e avisos do modo | O design pede opacidade; ficou o cinza sólido, sem transparência no PDF. Os avisos `trace-*` usam a redação do design, com os números (célula e modelo em mm, caracteres que cabem e que ficaram de fora) (M5) |
 | Orçamento da ilha com a interface do modo | 121 KB / 42 KB gzip. Seção, páginas calculadas e runtime num chunk só, `calligraphy-section` (M5) |
 | Orçamento da ilha com as outras páginas na prévia | 124 KB / 42,5 KB gzip: os controles de página ficam na ilha, porque carregá-los por `import()` também passava de 121 KB e economizava 0,6 KB gzip; a página selecionada, comum à prévia e à tela cheia, levou o bruto de 123 para 124 KB (issue #63, PR #67) |

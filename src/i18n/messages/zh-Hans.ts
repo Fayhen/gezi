@@ -185,6 +185,8 @@ export const zhHans: Messages = {
     fewerCopies: '减少一个',
     moreCopies: '增加一个',
     copiesToMax: '改为每行最多 {copies}',
+    fillPage: '填满整页',
+    fillPageHelp: '每个字占一页',
     intensity: '灰度',
     intensitySlider: '灰度，滑块',
     autoPinyin: '自动拼音',
